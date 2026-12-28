@@ -33,6 +33,20 @@ Même voiture, axe du circuit, pas de 0,5 m. Les deux dernières colonnes retire
 | fast | touring_race | 80,386 | 81,747 | +1,69 % | 277 | 277 | 80,976 | 81,707 |
 | fast | prototype | 64,098 | 66,434 | +3,65 % | 322 | 319 | 64,423 | 66,464 |
 
+Accélérations maximales (m/s²), 1.0 puis 2.0. « Ellipse » est l'utilisation la plus forte de l'adhérence à un nœud avec le modèle 2.0, au pas de 0,5 m puis de 0,125 m : l'excès vient du maillage et disparaît avec lui. « Appui » est l'effet de 10 % d'appui en plus, sans traînée supplémentaire.
+
+| Circuit | Véhicule | Accélération | Freinage | Latérale | Ellipse | Appui 1.0 (s) | Appui 2.0 (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| oval | club_sport | 2,6 → 2,7 | 11,6 → 11,3 | 10,4 → 10,1 | 1,006 → 1,001 | -0,010 | -0,010 |
+| oval | touring_race | 5,0 → 5,2 | 22,6 → 22,6 | 17,1 → 16,1 | 1,007 → 1,002 | -0,260 | -0,226 |
+| oval | prototype | 6,9 → 7,8 | 42,3 → 42,2 | 28,2 → 24,4 | 1,009 → 1,002 | -0,772 | -0,585 |
+| technical | club_sport | 5,8 → 6,2 | 11,5 → 11,2 | 10,3 → 10,2 | 1,022 → 1,006 | -0,005 | -0,004 |
+| technical | touring_race | 9,1 → 9,9 | 22,4 → 22,1 | 14,9 → 14,5 | 1,023 → 1,006 | -0,133 | -0,112 |
+| technical | prototype | 12,1 → 12,1 | 41,7 → 39,6 | 18,1 → 17,4 | 1,022 → 1,006 | -0,370 | -0,333 |
+| fast | club_sport | 2,8 → 2,8 | 12,0 → 11,5 | 10,4 → 10,1 | 1,008 → 1,002 | -0,026 | -0,025 |
+| fast | touring_race | 6,0 → 6,3 | 23,3 → 23,3 | 19,9 → 18,4 | 1,009 → 1,002 | -0,544 | -0,459 |
+| fast | prototype | 8,3 → 9,4 | 43,3 → 43,2 | 42,6 → 38,1 | 1,010 → 1,002 | -1,295 | -1,143 |
+
 ## Trajectoires
 
 Marge de 1,2 m, un paramètre tous les 20 m, budget de 300 évaluations du temps au tour, graine 0. Le gain se compare à l'axe. Le nombre d'évaluations inclut les itérations de courbure minimale, qui ne calculent aucun temps. Quinze recherches tournaient en parallèle : seules, elles sont plus rapides.
@@ -150,6 +164,28 @@ Valeurs initiales et retenues de l'appui, du rapport final et de la part avant d
 | fast | touring_race | temps minimal | 1,20 → 1,60* | 3,60 → 4,04 | 0,67 → 0,76 | 75,110 | 74,255 | 0,855 | 279 → 270 | 156 |
 | fast | prototype | axe | 2,40 → 2,80* | 3,40 → 3,79 | 0,60 → 0,62 | 66,434 | 65,611 | 0,824 | 319 → 311 | 153 |
 | fast | prototype | temps minimal | 2,40 → 2,61 | 3,40 → 3,66 | 0,60 → 0,65 | 60,041 | 59,905 | 0,136 | 326 → 320 | 187 |
+
+### Rapport final
+
+Effet du seul rapport final, les autres réglages restant ceux d'origine. L'accélération se mesure en ligne droite, de 100 à 160 km/h. La vitesse de pointe est celle que la voiture atteindrait sur une ligne droite infinie.
+
+| Véhicule | Rapport | 100 à 160 km/h (s) | V de pointe (km/h) | Tour oval (s) | Tour technical (s) | Tour fast (s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| club_sport | 3,28 | 7,57 | 222 | 43,188 | 78,867 | 107,565 |
+| club_sport | 3,74 | 7,57 | 226 | 43,122 | 78,806 | 107,444 |
+| club_sport | 4,20 | 7,47 | 227 | 43,089 | 78,735 | 107,307 |
+| club_sport | 4,66 | 7,41 | 224 | 43,102 | 78,548 | 107,305 |
+| club_sport | 5,12 | 7,34 | 205 | 43,057 | 78,415 | 107,244 |
+| touring_race | 2,88 | 2,57 | 292 | 33,498 | 63,294 | 81,830 |
+| touring_race | 3,29 | 2,53 | 292 | 33,502 | 62,787 | 81,784 |
+| touring_race | 3,69 | 2,54 | 293 | 33,481 | 62,702 | 81,739 |
+| touring_race | 4,09 | 2,52 | 280 | 33,479 | 62,708 | 81,716 |
+| touring_race | 4,50 | 2,51 | 255 | 33,470 | 62,677 | 82,142 |
+| prototype | 2,72 | 1,48 | 329 | 27,421 | 56,479 | 66,527 |
+| prototype | 3,10 | 1,49 | 329 | 27,415 | 56,436 | 66,462 |
+| prototype | 3,48 | 1,48 | 328 | 27,397 | 56,425 | 66,433 |
+| prototype | 3,87 | 1,47 | 319 | 27,388 | 56,388 | 66,405 |
+| prototype | 4,25 | 1,47 | 290 | 27,384 | 56,391 | 67,666 |
 
 ## Pilotes virtuels
 

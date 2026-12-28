@@ -85,6 +85,34 @@ def main() -> None:
         2,
     )
 
+    out += [
+        "Accélérations maximales (m/s²), 1.0 puis 2.0. « Ellipse » est l'utilisation la plus forte "
+        "de l'adhérence à un nœud avec le modèle 2.0, au pas de 0,5 m puis de 0,125 m : l'excès "
+        "vient du maillage et disparaît avec lui. « Appui » est l'effet de 10 % d'appui en plus, "
+        "sans traînée supplémentaire.",
+    ]
+    out += table(
+        "Circuit | Véhicule | Accélération | Freinage | Latérale | Ellipse | Appui 1.0 (s) | "
+        "Appui 2.0 (s)",
+        [
+            [
+                r["track"],
+                r["vehicle"],
+                *(
+                    f"{number(r[f'model_1_max_{key}_mps2'], 1)} → "
+                    f"{number(r[f'model_2_max_{key}_mps2'], 1)}"
+                    for key in ("acceleration", "deceleration", "lateral_acceleration")
+                ),
+                f"{number(r['model_2_max_nodal_grip_usage'], 3)} → "
+                f"{number(r['model_2_max_nodal_grip_usage_fine'], 3)}",
+                number(r["model_1_effect_of_10_percent_downforce_s"], 3, True),
+                number(r["model_2_effect_of_10_percent_downforce_s"], 3, True),
+            ]
+            for r in read("physics")
+        ],
+        2,
+    )
+
     lines = read("trajectories")
     out += [
         "## Trajectoires",
@@ -203,6 +231,33 @@ def main() -> None:
             for r in read("setups")
         ],
         3,
+    )
+
+    drives = read("final_drive")
+    laps = {(r["track"], r["vehicle"], r["final_drive_ratio"]): r["lap_time_s"] for r in drives}
+    tracks = list(dict.fromkeys(r["track"] for r in drives))
+    out += [
+        "### Rapport final",
+        "",
+        "Effet du seul rapport final, les autres réglages restant ceux d'origine. L'accélération "
+        "se mesure en ligne droite, de 100 à 160 km/h. La vitesse de pointe est celle que la "
+        "voiture atteindrait sur une ligne droite infinie.",
+    ]
+    out += table(
+        "Véhicule | Rapport | 100 à 160 km/h (s) | V de pointe (km/h) | "
+        + " | ".join(f"Tour {track} (s)" for track in tracks),
+        [
+            [
+                r["vehicle"],
+                number(r["final_drive_ratio"], 2),
+                number(r["time_100_to_160_kmh_s"], 2),
+                kmh(r["vehicle_top_speed_mps"]),
+                *(number(laps[t, r["vehicle"], r["final_drive_ratio"]], 3) for t in tracks),
+            ]
+            for r in drives
+            if r["track"] == tracks[0]
+        ],
+        1,
     )
 
     out += [

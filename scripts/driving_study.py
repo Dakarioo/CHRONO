@@ -28,6 +28,7 @@ from typing import Any
 
 import numpy as np
 import scipy
+from scipy.integrate import trapezoid
 from scipy.optimize import minimize
 
 from chrono import (
@@ -72,25 +73,67 @@ Row = dict[str, Any]
 
 def physics(case: tuple[str, str]) -> Row:
     """Model 1.0, model 2.0, and model 2.0 without each of its two new effects."""
-    track, name = load_track(case[0]), load_vehicle(case[1])
-    old = simulate_lap(name, track, settings=SimulationSettings(physics_model="1.0.0"))
-    new = simulate_lap(name, track)
+    track, vehicle = load_track(case[0]), load_vehicle(case[1])
     constant = {"chassis.tire_load_sensitivity": 0.0}
     rigid = {"chassis.center_of_gravity_height_m": 0.0}
-    row = {"track": case[0], "vehicle": case[1]}
-    for label, lap in (("model_1", old), ("model_2", new)):
+    more = {"aerodynamics.downforce_coefficient": 1.1 * vehicle.aerodynamics.downforce_coefficient}
+    row: Row = {"track": case[0], "vehicle": case[1]}
+    times = {}
+    for label, version in (("model_1", "1.0.0"), ("model_2", "2.0.0")):
+        settings = SimulationSettings(physics_model=version)
+        lap = simulate_lap(vehicle, track, settings=settings)
+        fine = simulate_lap(
+            vehicle, track, settings=SimulationSettings(step_m=0.125, physics_model=version)
+        )
+        longitudinal = lap.telemetry["longitudinal_acceleration_mps2"]
+        times[label] = lap.lap_time_s
         row |= {
             f"{label}_lap_time_s": lap.lap_time_s,
             f"{label}_max_speed_mps": lap.max_speed_mps,
             f"{label}_min_speed_mps": lap.min_speed_mps,
-            f"{label}_max_deceleration_mps2": float(
-                -lap.telemetry["longitudinal_acceleration_mps2"].min()
+            f"{label}_max_acceleration_mps2": float(longitudinal.max()),
+            f"{label}_max_deceleration_mps2": float(-longitudinal.min()),
+            f"{label}_max_lateral_acceleration_mps2": float(
+                np.abs(lap.telemetry["lateral_acceleration_mps2"]).max()
             ),
+            # On each segment, then at each node, where the mesh allows a small excess.
+            f"{label}_max_grip_usage": float(lap.telemetry["grip_usage"].max()),
+            f"{label}_max_nodal_grip_usage": lap.profile.diagnostics.max_nodal_grip_usage,
+            f"{label}_max_nodal_grip_usage_fine": fine.profile.diagnostics.max_nodal_grip_usage,
+            # The drag does not change: this is the effect of the vertical load alone.
+            f"{label}_effect_of_10_percent_downforce_s": simulate_lap(
+                vehicle.with_overrides(more), track, settings=settings
+            ).lap_time_s
+            - lap.lap_time_s,
         }
-    row["difference_percent"] = 100 * (new.lap_time_s / old.lap_time_s - 1)
-    row["no_load_sensitivity_s"] = simulate_lap(name.with_overrides(constant), track).lap_time_s
-    row["no_load_transfer_s"] = simulate_lap(name.with_overrides(rigid), track).lap_time_s
+    row["difference_percent"] = 100 * (times["model_2"] / times["model_1"] - 1)
+    row["no_load_sensitivity_s"] = simulate_lap(vehicle.with_overrides(constant), track).lap_time_s
+    row["no_load_transfer_s"] = simulate_lap(vehicle.with_overrides(rigid), track).lap_time_s
     return row
+
+
+def final_drive(job: tuple[str, str, float]) -> Row:
+    """Effect of the final drive on acceleration, top speed and lap time, with nothing else."""
+    track, name, share = job
+    vehicle = load_vehicle(name)
+    if vehicle.setup is None:
+        raise ValueError(f"{name}: no range for the final drive")
+    low, high = vehicle.setup.final_drive_ratio
+    ratio = low + share * (high - low)
+    car = vehicle.with_setup(final_drive_ratio=ratio)
+    dynamics = create_dynamics(car, Environment(), "2.0.0")
+    speeds = np.linspace(100 / 3.6, 160 / 3.6, 601)
+    slowness = [1 / dynamics.max_acceleration(float(v * v), 0.0) for v in speeds]
+    lap = simulate_lap(car, load_track(track))
+    return {
+        "track": track,
+        "vehicle": name,
+        "final_drive_ratio": ratio,
+        "time_100_to_160_kmh_s": float(trapezoid(slowness, speeds)),
+        "vehicle_top_speed_mps": dynamics.top_speed_mps,
+        "max_speed_on_track_mps": lap.max_speed_mps,
+        "lap_time_s": lap.lap_time_s,
+    }
 
 
 def steering_rate(lap: LapResult, window_s: float = 0.1) -> float:
@@ -394,6 +437,8 @@ def main(processes: int) -> None:
     with ProcessPoolExecutor(processes) as pool:
         first = pool.map(lines, CASES)
         write("physics", list(pool.map(physics, CASES)))
+        ratios = [(*case, share) for case in CASES for share in (0.0, 0.25, 0.5, 0.75, 1.0)]
+        write("final_drive", list(pool.map(final_drive, ratios)))
         results = {}
         rows = []
         for case, (found, result) in zip(CASES, first, strict=True):
