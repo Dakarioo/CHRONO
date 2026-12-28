@@ -5,15 +5,23 @@ export précédent dans le même dossier est remplacé.
 
 | Commande | Fichiers | Format et version |
 | --- | --- | --- |
-| `simulate` | `telemetry.csv`, `summary.json` | `schema_version` 1.1.0 |
-| `optimize` | les précédents, `trajectory.json`, `trajectory.csv`, `optimization.json`, `convergence.csv` | `chrono-trajectory` 1.0.0, `chrono-optimization` 1.0.0 |
+| `simulate` | `telemetry.csv`, `summary.json` | `schema_version` 1.2.0 |
+| `optimize` | les précédents, `trajectory.json`, `trajectory.csv`, `optimization.json`, `convergence.csv` | `chrono-trajectory` 1.0.0, `chrono-optimization` 1.1.0 |
 | `setup` | ceux de `simulate`, `setup.json`, `sensitivity.csv`, `vehicle.json` | `chrono-setup` 1.0.0 |
-| `drive`, `session` | `session.json`, `laps.csv`, `events.csv`, `lap_NNN.csv` | `chrono-session` 1.0.0 |
-| `compare` | `comparison.json`, `comparison.csv` | `chrono-comparison` 1.0.0 |
+| `drive`, `session` | `session.json`, `laps.csv`, `zones.csv`, `events.csv`, `lap_NNN.csv`, dossier `engine` | `chrono-session` 1.1.0 |
+| `compare` | `comparisons.json`, `deltas.csv`, et un sous-dossier par tour avec `comparison.json`, `comparison.csv` | `chrono-comparisons` 1.0.0, `chrono-comparison` 1.1.0 |
+| `analyze` | `analysis.json`, `parts.csv` | `chrono-analysis` 1.0.0 |
+| `diagnose` | `diagnosis.json`, `findings.csv` ; avec `--causes`, `counterfactual.json` et `counterfactual_zones.csv` ; avec `--setup`, `setup_findings.json` | `chrono-diagnosis`, `chrono-counterfactual` 1.0.0 |
+| `engineer` | `report.json`, `report.md` | `chrono-report` 1.0.0 |
+| `multicar` | `multicar.json`, `positions.csv`, `laps.csv`, `events.csv` | `chrono-multicar` 1.0.0 |
 
 Chaque fichier JSON porte aussi la version de CHRONO et celle du modèle physique utilisé. Le fichier
 `vehicle.json` d'un réglage et le fichier `trajectory.json` d'une ligne servent d'entrée aux autres
 commandes.
+
+**Anciens exports.** Les fichiers des versions 0.1.0 et 0.2.0 restent lisibles. Ce qu'ils ne contiennent pas est
+signalé, jamais inventé : sans le dossier `engine`, un diagnostic utilise le meilleur tour comme référence. Un
+numéro de version majeur inconnu est refusé.
 
 ## Un tour du moteur
 
@@ -24,10 +32,11 @@ commandes.
 | `telemetry.csv` | Série complète du tour, une ligne par nœud du maillage |
 | `summary.json` | Paramètres, résultats, diagnostics, avertissements et métadonnées |
 
-La version du format est `schema_version` dans `summary.json`, actuellement **1.1.0**. Elle change dès
+La version du format est `schema_version` dans `summary.json`, actuellement **1.2.0**. Elle change dès
 qu'une colonne ou un champ est ajouté, ou change de nom, d'unité ou de sens. La version 1.1.0 ajoute six
 colonnes à la fin du fichier : les 19 colonnes de la version 1.0.0 gardent leur nom, leur ordre et leur
-sens. Une grandeur que le modèle physique ne calcule pas reste vide.
+sens. La version 1.2.0 ajoute à `summary.json` la section `layout`, qui décrit les secteurs et les virages. Les
+colonnes ne changent pas. Une grandeur que le modèle physique ne calcule pas reste vide.
 
 ## `telemetry.csv`
 
@@ -138,7 +147,9 @@ sur tous les tours.
 
 - `laps.csv` : temps, secteurs, validité, nombre d'erreurs, vitesse maximale et écart quadratique moyen à
   la ligne, un tour par ligne. Un tour abandonné n'a pas de temps.
+- `zones.csv` : temps de chaque virage et de chaque ligne droite, un tour par ligne.
 - `events.csv` : une erreur par ligne, avec le virage, la distance et l'ampleur.
+- `engine/` : export du tour du moteur sur la même ligne, référence des diagnostics.
 - `lap_007.csv` : télémétrie du tour 7. Par défaut, seul le meilleur tour est écrit ;
   `--telemetry all` les écrit tous.
 
@@ -189,4 +200,35 @@ référence ». Les fichiers `telemetry.csv` de la version 1.0.0 restent lisible
 l'abscisse, mais leurs tours suivaient l'axe.
 
 `chrono compare` accepte plusieurs tours après la référence. Il affiche alors un tableau des écarts, et
-l'option `--output` crée un sous-dossier par tour comparé : `01_nom`, `02_nom`, etc.
+l'option `--output` crée un sous-dossier par tour comparé : `01_nom`, `02_nom`, etc. `deltas.csv` réunit les écarts
+de tous les tours : pour chaque position, `delta_N_s` est l'écart cumulé et `speed_difference_N_mps` l'écart de
+vitesse du tour `N`. La référence peut être `best` ou `median`.
+
+## Analyses, diagnostics et rapports
+
+| Fichier | Contenu | Schéma | Document |
+| --- | --- | --- | --- |
+| `analysis.json` | Statistiques d'une session, par secteur et par zone | [analysis](schemas/analysis.schema.json) | [STATISTICS.md](STATISTICS.md) |
+| `comparisons.json` | Plusieurs tours face à une référence | [comparisons](schemas/comparisons.schema.json) | [SECTORS.md](SECTORS.md) |
+| `diagnosis.json` | Diagnostics, preuves, bilan des pertes | [diagnosis](schemas/diagnosis.schema.json) | [DIAGNOSTICS.md](DIAGNOSTICS.md) |
+| `counterfactual.json` | Effet de chaque imperfection | [counterfactual](schemas/counterfactual.schema.json) | [DIAGNOSTICS.md](DIAGNOSTICS.md#analyse-contrefactuelle) |
+| `report.json` | Rapport de l'ingénieur, mesures et sources | [report](schemas/report.schema.json) | [ENGINEER.md](ENGINEER.md) |
+| `multicar.json` | Voitures, états, ordre de progression | [multicar](schemas/multicar.schema.json) | [MULTICAR_ARCHITECTURE.md](MULTICAR_ARCHITECTURE.md) |
+
+`parts.csv`, `findings.csv` et `zones.csv` donnent les mêmes résultats en tableaux. Les positions sont des mètres le
+long de l'axe depuis la ligne de départ. Pour une zone qui franchit la ligne, `end_m` est plus petit que `start_m`.
+
+### `positions.csv`
+
+| Colonne | Unité | Description |
+| --- | --- | --- |
+| `time_s` | s | Horloge commune à toutes les voitures |
+| `car` | texte | Nom de la voiture |
+| `lap` | 1 | Tour en cours, à partir de 1 |
+| `x_m`, `y_m` | m | Position dans le repère local du circuit |
+| `track_distance_m` | m | Position dans le tour, le long de l'axe |
+| `lateral_offset_m` | m | Écart à l'axe, positif à gauche |
+| `progress_m` | m | Position le long de l'axe cumulée sur tous les tours |
+| `driven_m` | m | Distance réellement parcourue |
+| `speed_mps` | m/s | Vitesse |
+| `acceleration_mps2` | m/s² | Accélération longitudinale |

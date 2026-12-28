@@ -14,6 +14,7 @@ sur des pilotes réels.
 | `grip_usage` | 1 | 0,5 à 1 | Part de l'adhérence que le pilote vise en moyenne |
 | `grip_variation` | 1 | 0 à 0,1 | Régularité : écart type de cette part d'un virage à l'autre |
 | `braking_precision_s` | s | 0 à 0,5 | Écart type du point de freinage. À 50 m/s, 0,04 s font 2 m |
+| `braking_bias_s` | s | −0,5 à 0,5 | Décalage moyen du point de freinage. Négatif : le pilote freine trop tôt |
 | `reaction_time_s` | s | 0 à 0,5 | Retard avant de corriger un écart ou une glissade |
 | `command_time_s` | s | 0 à 1 | Progressivité : durée pour passer de zéro au plus fort freinage |
 | `lateral_precision_m` | m | 0 à 1 | Écart type de la distance à la ligne voulue |
@@ -86,6 +87,8 @@ Avec les mêmes versions de CHRONO, de NumPy et de Python sur la même machine, 
 identiques. D'une machine à l'autre, les derniers chiffres peuvent changer. Une glissade se joue parfois
 à un seuil : une petite différence peut alors grandir dans le reste du tour.
 
+`restore_session` rejoue une session exportée et refuse le résultat si son identifiant est différent.
+
 ## Sessions
 
 ```python
@@ -102,7 +105,8 @@ session.export("outputs/session_attacker")
 chrono session prototype technical attacker --laps 50 --seed 42 -o outputs/session_attacker
 ```
 
-Les tours sont des tours lancés indépendants. Le pilote prend la piste au dernier virage avant la ligne :
+Les tours sont des tours lancés indépendants. Pour des tours enchaînés, ou plusieurs voitures, voir
+[MULTICAR_ARCHITECTURE.md](MULTICAR_ARCHITECTURE.md). Le pilote prend la piste au dernier virage avant la ligne :
 sa vitesse au départ du chronomètre résulte donc de sa conduite. Un tour est **valide** s'il est terminé
 et si le centre de la voiture n'a jamais dépassé un bord. Un tour est **abandonné** au-delà de 15 m
 d'écart, car une position relative à la ligne n'y aurait plus de sens. Les fichiers produits sont décrits
@@ -116,4 +120,6 @@ dans [TELEMETRY.md](TELEMETRY.md#une-session).
   qui glisse. Une faute coûte sans doute moins cher que dans la réalité.
 - L'adhérence hors piste est celle de la piste. Le temps d'un tour non valide n'a pas de portée.
 - Le pilote suit une ligne fixée d'avance. Il ne la modifie pas après une erreur.
-- Les secteurs ont la même longueur, faute de secteurs définis pour ces circuits.
+- **Ils sont trop réguliers.** Face à deux pilotes réels, leurs temps et leurs points de freinage sont près de
+  quatre fois moins dispersés : voir [VALIDATION.md](VALIDATION.md#régularité-des-pilotes).
+- Aucun défaut des pilotes fournis n'a été calé sur un pilote réel.

@@ -6,15 +6,19 @@
 | --- | --- |
 | `chrono.core` | Exceptions, contrôles de valeurs, lecture stricte du YAML et du JSON |
 | `chrono.vehicles` | Paramètres d'un véhicule et leur validation, sans aucun calcul physique |
-| `chrono.tracks` | Géométrie continue d'un circuit, puis échantillonnage régulier |
+| `chrono.tracks` | Géométrie continue d'un circuit, échantillonnage régulier, secteurs et virages |
 | `chrono.physics` | Environnement, chaîne de traction, forces et limites d'accélération |
 | `chrono.simulation` | Profil de vitesse, tour complet, dérivées du temps au tour, relecture indépendante |
-| `chrono.telemetry` | Canaux, résultat structuré, export CSV et JSON, comparaison de tours |
+| `chrono.telemetry` | Canaux, résultat structuré, export CSV et JSON, trace d'un tour, comparaison de deux tours |
 | `chrono.trajectories` | Lignes décalées de l'axe, contrôles géométriques, fichiers |
 | `chrono.optimization` | Recherche d'une ligne ou d'un réglage |
-| `chrono.drivers` | Pilotes virtuels, conduite dans le temps, sessions |
+| `chrono.drivers` | Pilotes virtuels, voiture conduite pas à pas, sessions |
+| `chrono.analysis` | Statistiques, mesures par virage, comparaison de plusieurs tours, simulations contrefactuelles |
+| `chrono.diagnostics` | Règles, seuils et diagnostics |
+| `chrono.engineer` | Rapport dont chaque phrase cite ses mesures |
+| `chrono.multicar` | Plusieurs voitures sur une horloge commune |
 | `chrono.validation` | Solutions exactes, benchmark, convergence, figures statiques |
-| `chrono.cli` | Ligne de commande : lit les options, appelle le moteur, affiche |
+| `chrono.cli`, `chrono.commands`, `chrono.console` | Ligne de commande : lit les options, appelle le moteur, affiche |
 
 Les fichiers des véhicules, circuits et pilotes fournis sont dans `chrono/configs/`. Ils se trouvent dans le
 paquet, et non à la racine du dépôt, pour rester disponibles après une installation par `pip`.
@@ -32,7 +36,8 @@ paquet, et non à la racine du dépôt, pour rester disponibles après une insta
 
 ```text
 core  <  vehicles, tracks  <  physics  <  simulation, telemetry  <  trajectories
-      <  optimization, drivers  <  validation, cli
+      <  optimization, drivers  <  analysis  <  diagnostics  <  engineer
+      <  multicar  <  validation, cli
 ```
 
 Un module n'importe que ceux qui le précèdent. Le solveur ne sait donc rien des trajectoires ni des
@@ -51,9 +56,23 @@ description peut être simulé. Un circuit et une trajectoire le respectent tous
 | `trajectory.py` | Départs, budget, contrôles, comparaison, export |
 | `setup.py` | Recherche d'un réglage |
 
-`chrono.drivers` sépare le pilote (`model.py`), ses intentions pour un tour (`plan.py`), la conduite
-(`driving.py`), les statistiques (`session.py`) et les canaux (`telemetry.py`). Le plan utilise le solveur
-du moteur avec l'adhérence à laquelle le pilote croit ; la conduite utilise la vraie.
+`chrono.drivers` sépare le pilote (`model.py`), ses intentions pour un tour (`plan.py`), la voiture conduite pas à pas
+(`car.py`), un tour entier (`driving.py`), les sessions (`session.py`) et les canaux (`telemetry.py`). Le plan utilise
+le solveur du moteur avec l'adhérence à laquelle le pilote croit ; la conduite utilise la vraie.
+
+## Modules d'analyse
+
+| Étape | Fonction | Ce qu'elle garantit |
+| --- | --- | --- |
+| Tour commun | `lap_trace` | Tour calculé, piloté ou relu d'un fichier : même objet, même axe |
+| Mesure | `corner_metrics`, `decompose` | Les phases couvrent le tour une fois |
+| Statistiques | `analyze_session`, `compare_sessions` | Tours valides seulement, intervalles calibrés |
+| Simulation | `explain_session` | Mêmes tirages avec et sans l'imperfection |
+| Diagnostic | `diagnose_session` | Règles par tour, bilan qui s'additionne |
+| Rapport | `engineer_report` | Aucun nombre sans mesure enregistrée |
+
+Les analyses ne lisent que des `LapTrace` et des `SessionData`. Elles ne savent pas si les tours viennent d'un
+calcul, d'un export ou d'une simulation à plusieurs voitures.
 
 ## Choix de conception
 
@@ -73,9 +92,15 @@ temps sur le circuit technique, mais une ligne plus lente de 0,49 s sur le rapid
 l'ovale : voir les [mesures](../reports/benchmarks/phase_02/RESULTS.md). La méthode retenue tient en
 200 lignes, sans dépendance supplémentaire.
 
-**Pas de compilation à la volée.** Sur le circuit le plus long, un tour prend environ 0,4 s et une
-évaluation de trajectoire 0,1 s. Une recherche complète dure de 20 à 75 s selon le circuit. Numba ou JAX
-n'ont pas été ajoutés : le gain ne justifie pas encore une dépendance de plus.
+**Pas de compilation à la volée.** Sur le circuit le plus long, un tour prend environ 0,4 s et une évaluation de
+trajectoire 0,1 s. Une recherche complète dure environ 15 s sur le circuit technique et 30 s sur le rapide. Numba ou
+JAX n'ont pas été ajoutés : le gain ne justifie pas encore une dépendance de plus.
+
+**Une seule conduite.** Une session et une simulation à plusieurs voitures appellent la même fonction
+`DrivenCar.step`. Il n'y a pas deux moteurs à garder d'accord.
+
+**Phrases sans chiffre.** Le rapport refuse un modèle de phrase qui contient un chiffre. Une valeur ne peut donc
+pas être écrite sans la mesure dont elle vient.
 
 **Résultats transmissibles.** Tous les résultats se sérialisent avec `pickle` : une étude peut répartir ses
 calculs entre plusieurs processus. Fixer alors `OPENBLAS_NUM_THREADS=1`, sinon les processus se gênent.
@@ -96,10 +121,14 @@ facultatif, dans l'extra `plots`.
 | Charger | `load_vehicle`, `load_track`, `load_driver`, `load_trajectory`, `list_vehicles`, `list_tracks`, `list_drivers` | `Vehicle`, `Track`, `Driver`, `Trajectory` |
 | Simuler | `simulate_lap`, `simulate_session`, `replay_lap` | `LapResult`, `SessionResult` |
 | Chercher | `optimize_trajectory`, `optimize_setup` | `OptimizationResult`, `SetupResult` |
-| Comparer | `compare_laps` | `LapComparison` |
+| Décrire un circuit | `track_layout`, `detect_corners` | `TrackLayout` |
+| Comparer | `compare_laps`, `compare_many`, `compare_sessions` | `LapComparison`, et résultats des modules d'analyse |
+| Analyser | `analyze_session`, `explain_session`, `restore_session` | `SessionAnalysis`, `CounterfactualAnalysis`, `SessionResult` |
+| Diagnostiquer | `diagnose_performance`, `diagnose_session`, `diagnose_setup`, `engineer_report` | `Diagnosis`, `Finding`, `EngineerReport` |
+| Plusieurs voitures | `simulate_together`, `MultiCarSimulation`, `CarEntry` | `MultiCarResult` |
 
-S'y ajoutent `Environment`, `SimulationSettings` et `ChronoError`. Le reste peut changer sans préavis avant
-la version 1.0.
+S'y ajoutent `Environment`, `SimulationSettings`, `DiagnosticThresholds` et `ChronoError`. Le reste peut changer sans
+préavis avant la version 1.0.
 
 ## Erreurs
 
@@ -121,4 +150,5 @@ formats d'export. Chaque fichier JSON contient ceux dont il dépend.
 
 `PHYSICS_MODEL_VERSION` change dès que les mêmes entrées peuvent donner un autre résultat. Neuf tours de
 référence par version du modèle signalent tout changement involontaire. Le modèle 1.0.0 reproduit les
-siens à moins de 10⁻⁹ s près.
+siens à moins de 10⁻⁹ s près. Des sessions de la version 0.2.0 jouent le même rôle pour les pilotes, et des fichiers
+exportés par cette version sont relus par les tests.

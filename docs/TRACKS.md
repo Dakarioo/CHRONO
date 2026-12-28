@@ -12,10 +12,16 @@ l'axe.
 | `width_m` | non | Largeur totale, partagée également de chaque côté de l'axe |
 | `width_left_m`, `width_right_m` | non | Distance de l'axe à chaque bord, à la place de `width_m` |
 | `points_noise_m` | non | Écart type du bruit des `points`, ou `auto` |
+| `sectors_m` | non | Frontières entre secteurs, depuis la ligne de départ |
+| `corners` | non | Virages nommés |
+| `format_version` | non | Version du format, actuellement 1.1.0 |
 
 La largeur est nécessaire pour chercher une trajectoire ou détecter une sortie de piste. Elle ne change pas
 un tour simulé sur l'axe. `width_left_m` et `width_right_m` vont ensemble. Chacune est un nombre, ou une
 liste `[[position, largeur], ...]` interpolée linéairement le long du circuit.
+
+Les secteurs et les virages sont décrits dans [SECTORS.md](SECTORS.md). Ils ne changent aucun tour. Un fichier
+de la version 0.2.0 reste lisible sans modification.
 
 ## Format `segments`
 
@@ -75,9 +81,22 @@ tirages, dont les graines n'ont pas servi à la mise au point :
 
 L'objectif de moins de 0,3 % avec 5 cm de bruit est atteint pour deux voitures sur trois, **pas pour le
 prototype**. Sa forte adhérence à haute vitesse le rend sensible au moindre défaut de courbure, et un point
-tous les 15 m décrit mal les entrées de virage : même sans bruit, il lui reste 0,26 % d'écart. Deux autres
-méthodes ont été essayées, avec le même résultat pour cette voiture. Pour refaire la mesure :
-`uv run python scripts/point_noise_study.py`.
+tous les 15 m décrit mal les entrées de virage : même sans bruit, il lui reste 0,26 % d'écart. Pour refaire la
+mesure : `uv run python scripts/point_noise_study.py`.
+
+**Cause.** Une erreur de 1 % sur la courbure change le temps du prototype de 0,40 %, contre 0,28 % pour les deux
+autres voitures. Le lissage, nécessaire contre le bruit, efface aussi un peu de courbure réelle. Quatre pistes ont
+été mesurées pour le prototype, avec 5 cm de bruit :
+
+| Piste | Écart médian |
+| --- | ---: |
+| Un relevé, un point tous les 15 m | +0,58 % |
+| Moyenne de deux relevés, de quatre relevés | +0,48 %, +0,47 % |
+| Un point tous les 10 m, tous les 5 m | +0,66 %, +0,45 % |
+| Correction du biais par simulation du bruit | +0,52 % |
+
+Aucune ne descend sous 0,3 %. **Pour une voiture à fort appui, décrire le circuit avec `segments`.** Mesures :
+`uv run python scripts/reserves_study.py noise`.
 
 ## Contrôles
 
