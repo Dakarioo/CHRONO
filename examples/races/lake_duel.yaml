@@ -1,0 +1,23 @@
+# Example of a race file. The paths start from the directory of this file (see docs/RACING.md).
+name: Duel au lac
+description: Quatre voitures sur un circuit d'exemple, avec un véhicule et un pilote décrits à part.
+track: ../tracks/named_corners.yaml
+laps: 2
+seed: 8
+settings:
+  grid: {columns: 2, spacing_m: 9.0, pole_side: right}
+  rules: {classified_share: 0.5}
+  sampling_s: 0.2             # positions every 0.2 s in the export
+entries:
+  - {number: 7, car: club_sport, driver: racer_patient}
+  - {number: 12, car: touring_race, driver: racer_steady}
+  # A driver can be described in the race file itself.
+  - number: 31
+    car: ../vehicles/hill_climb.json
+    driver:
+      id: guest
+      name: Invité
+      grip_usage: 0.95
+      race: {following_time_s: 0.6, overtaking_lead_m: 3.0}
+  # This one is entered but does not start.
+  - {number: 44, car: club_sport, driver: racer_rookie, starts: false}
