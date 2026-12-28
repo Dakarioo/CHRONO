@@ -5,12 +5,13 @@
 
 CHRONO est un moteur Python de simulation de tours de circuit. À partir d'un véhicule et d'un tracé, il
 calcule le profil de vitesse le plus rapide permis par les limites physiques du modèle, le temps au tour
-et une télémétrie complète. Il cherche aussi des trajectoires et des réglages plus rapides, et fait rouler
-des pilotes virtuels imparfaits.
+et une télémétrie complète. Il cherche aussi des trajectoires et des réglages plus rapides, fait rouler des pilotes
+virtuels imparfaits, et explique où et pourquoi ils perdent du temps.
 
-**CHRONO est un moteur expérimental.** Ce n'est pas un simulateur professionnel certifié. Les
-véhicules, les circuits et les pilotes fournis sont fictifs, et aucun résultat n'a été comparé à des mesures
-réelles. Les temps servent à comparer des configurations entre elles.
+**CHRONO est un moteur expérimental.** Ce n'est pas un simulateur professionnel certifié. Les véhicules, les
+circuits et les pilotes fournis sont fictifs. Face aux mesures d'une vraie voiture, le moteur est
+[6,9 % trop rapide](docs/VALIDATION.md#comparaison-à-des-mesures-réelles) et ne respecte qu'un critère sur six. Les
+temps servent à comparer des configurations entre elles.
 
 ![Vitesse et accélération des trois véhicules sur le circuit technique](reports/figures/profile_technical.png)
 
@@ -61,7 +62,7 @@ Le dossier contient `telemetry.csv` (25 colonnes, un point tous les 0,5 m) et `s
 ## Trajectoire, réglage et pilotes
 
 ```bash
-uv run chrono optimize prototype technical -o outputs/line                # environ 30 s
+uv run chrono optimize prototype technical -o outputs/line                # environ 15 s
 uv run chrono setup prototype outputs/line -o outputs/setup
 uv run chrono session prototype technical attacker --laps 50 --seed 42 -o outputs/session
 uv run chrono compare outputs/session_001 outputs/line
@@ -73,6 +74,32 @@ Une trajectoire trouvée est un **minimum local**, vérifié sur un maillage plu
 global. Le temps d'un pilote résulte de sa conduite simulée, jamais d'un coefficient sur le temps du moteur.
 Une même graine redonne les mêmes tours.
 
+## Analyser et diagnostiquer
+
+```bash
+uv run chrono session touring_race technical cautious --laps 12 --seed 42 -o outputs/cautious
+uv run chrono session touring_race technical attacker --laps 12 --seed 42 -o outputs/attacker
+uv run chrono analyze outputs/cautious --reference engine --corners
+uv run chrono diagnose outputs/cautious --causes
+uv run chrono engineer outputs/cautious outputs/attacker --causes -o outputs/report
+uv run chrono multicar technical --car touring_race:cautious:42 --car prototype:attacker:7:5 -n 2
+```
+
+```text
+Référence : le moteur (tour idéal), 1:02.698
+Écart moyen : +2.073 s sur 12 tours, dont 2.043 s rattachés à un problème, 0.026 s occasionnels, +0.004 s inexpliqués
+
+- Virage 3 (602,4 m à 852,8 m) : adhérence disponible non exploitée. Adhérence utilisée à la corde plus faible de
+  7,6 points ; vitesse minimale plus faible de 2,3 km/h ; vitesse d'entrée plus faible de 2,3 km/h. Perte moyenne
+  de 0,289 s par tour face à la référence, relevée sur 12 tours sur 12.
+```
+
+![Vitesse et écart cumulé de trois pilotes](reports/figures/phase_03/gap_and_speed.png)
+
+Les diagnostics et le rapport viennent de mesures et de règles, sans modèle de langage. Chaque nombre du rapport
+renvoie à sa source. Avec trop peu de tours, la réponse est « preuves insuffisantes ». Les voitures d'une
+simulation commune partagent une horloge mais ne se voient pas : ce n'est pas encore une course.
+
 ## Commandes
 
 | Commande | Rôle |
@@ -83,7 +110,12 @@ Une même graine redonne les mêmes tours.
 | `chrono setup VÉHICULE CIRCUIT` | Chercher l'appui, le rapport final et la répartition de freinage |
 | `chrono drive VÉHICULE CIRCUIT PILOTE` | Faire rouler un pilote sur un tour |
 | `chrono session VÉHICULE CIRCUIT PILOTE` | Faire rouler un pilote sur plusieurs tours |
-| `chrono compare TOUR TOUR...` | Comparer des tours exportés au premier, mètre par mètre |
+| `chrono compare TOUR TOUR...` | Comparer des tours exportés au premier, au meilleur ou au tour médian |
+| `chrono sectors CIRCUIT`, `chrono corners CIRCUIT` | Décrire les secteurs et les virages |
+| `chrono analyze SESSION` | Statistiques d'une session, par secteur et par virage |
+| `chrono diagnose SESSION` | Expliquer les pertes de temps |
+| `chrono engineer SESSION...` | Produire le rapport d'ingénieur d'un ou plusieurs pilotes |
+| `chrono multicar CIRCUIT --car VÉHICULE:PILOTE` | Faire rouler plusieurs voitures ensemble, sans interaction |
 | `chrono validate` | Comparer le moteur à douze solutions exactes |
 | `chrono benchmark --convergence` | Comparer les véhicules et étudier le maillage |
 
@@ -103,7 +135,7 @@ pour revenir au modèle précédent. `chrono COMMANDE --help` donne le détail.
 ## Ce qu'il ignore
 
 La voiture a deux essieux mais ni roues gauche et droite, ni suspension, ni inertie en lacet. La piste est
-plate. Il n'y a ni température ou usure des pneus, ni carburant consommé, ni météo, ni autre voiture.
+plate. Il n'y a ni température ou usure des pneus, ni carburant consommé, ni météo, ni interaction entre voitures.
 [Hypothèses et conséquences](docs/MODEL.md#hypothèses-et-conséquences).
 
 ## Documentation
@@ -113,12 +145,17 @@ plate. Il n'y a ni température ou usure des pneus, ni carburant consommé, ni m
 - [Véhicules](docs/VEHICLES.md) et [circuits](docs/TRACKS.md) : formats et paramètres
 - [Trajectoires et réglages](docs/TRAJECTORIES.md) : méthodes de recherche et contrôles
 - [Pilotes virtuels](docs/DRIVERS.md) : paramètres, fonctionnement, reproductibilité
+- [Secteurs, virages et comparaison de tours](docs/SECTORS.md)
+- [Statistiques des sessions](docs/STATISTICS.md), [diagnostics](docs/DIAGNOSTICS.md) et
+  [ingénieur virtuel](docs/ENGINEER.md)
+- [Simulation à plusieurs voitures](docs/MULTICAR_ARCHITECTURE.md)
 - [Exports et télémétrie](docs/TELEMETRY.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- Résultats : [moteur](reports/benchmarks/RESULTS.md) et
-  [trajectoires, réglages, pilotes](reports/benchmarks/phase_02/RESULTS.md)
-- Rapports : [phase 01](reports/PHASE_01_REPORT.md), [phase 02](reports/PHASE_02_REPORT.md) et
-  [feuille de route](docs/ROADMAP.md)
+- Résultats : [moteur](reports/benchmarks/RESULTS.md),
+  [trajectoires, réglages, pilotes](reports/benchmarks/phase_02/RESULTS.md) et
+  [validation externe, performances](reports/benchmarks/phase_03/RESULTS.md)
+- Rapports : [phase 01](reports/PHASE_01_REPORT.md), [phase 02](reports/PHASE_02_REPORT.md),
+  [phase 03](reports/PHASE_03_REPORT.md) et [feuille de route](docs/ROADMAP.md)
 
 ## Développement
 
@@ -129,4 +166,5 @@ uv run mypy
 uv run python scripts/build_report_assets.py   # tableaux et figures du moteur
 uv run python scripts/driving_study.py         # trajectoires, réglages et pilotes
 uv run python scripts/driving_study_report.py  # tableaux lisibles de cette étude
+uv run python scripts/race_study.py data       # données de la phase 03, puis « figures »
 ```
