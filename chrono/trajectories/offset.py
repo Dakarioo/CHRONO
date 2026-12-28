@@ -97,6 +97,20 @@ class OffsetState(NamedTuple):
     curvature: FloatArray
 
 
+def shifted_curve(
+    kappa: FloatArray, rate: FloatArray, n: FloatArray, first: FloatArray, second: FloatArray
+) -> tuple[FloatArray, FloatArray, FloatArray]:
+    """Values of ``α``, ``σ`` and ``κp`` for a curve shifted by ``n`` (see the module).
+
+    ``kappa`` and ``rate`` are the curvature of the base line and its derivative, ``first`` and
+    ``second`` the derivatives of ``n``.
+    """
+    stretch = 1.0 - n * kappa
+    speed = np.hypot(stretch, first)
+    numerator = stretch * (stretch * kappa + second) + first * (2.0 * first * kappa + n * rate)
+    return stretch, speed, numerator / speed**3
+
+
 class OffsetCenterline:
     """Curve at a variable distance from a centerline, parameterised by its own length."""
 
@@ -138,10 +152,8 @@ class OffsetCenterline:
         """Evaluate the curve at positions along the centerline."""
         kappa, rate = self.base.bend(position)
         n, first, second = self.offset.evaluate(position)
-        stretch = 1.0 - n * kappa
-        speed = np.hypot(stretch, first)
-        numerator = stretch * (stretch * kappa + second) + first * (2.0 * first * kappa + n * rate)
-        return OffsetState(position, n, first, stretch, speed, numerator / speed**3)
+        stretch, speed, curvature = shifted_curve(kappa, rate, n, first, second)
+        return OffsetState(position, n, first, stretch, speed, curvature)
 
     def _speed(self, position: FloatArray) -> FloatArray:
         return self.state(position).speed

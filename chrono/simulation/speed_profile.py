@@ -161,6 +161,38 @@ def solve_open_profile(
     return _finish(dynamics, u[:-1], u[1:], kappa, segments, cap, steps, origin, (1, 1))
 
 
+def braking_profile(
+    dynamics: VehicleDynamics,
+    curvature: FloatArray,
+    step_m: float | FloatArray,
+    *,
+    ceiling_mps: float,
+    final_speed_mps: float | None = None,
+) -> FloatArray:
+    """Highest speed at each node from which the car can still take everything that follows.
+
+    Only the lateral grip and the brakes limit it, not the engine: it holds for a car that comes
+    faster than it could alone, or slower. The path is closed if ``step_m`` holds as many lengths as
+    there are nodes, or a single one; with one length less it is open, and ``final_speed_mps``
+    bounds the last speed. ``ceiling_mps`` is the speed allowed on a straight.
+    """
+    kappa = _checked_curvature(curvature)
+    count = len(kappa)
+    closed = np.ndim(step_m) == 0 or len(np.asarray(step_m)) == count
+    steps = _checked_steps(dynamics, step_m, count if closed else count - 1)
+    u = dynamics.speed_caps(np.array(kappa), ceiling_mps**2).tolist()
+    if final_speed_mps is not None and not closed:
+        u[-1] = min(u[-1], final_speed_mps**2)
+    segments = _segment_curvatures(kappa, [*kappa[1:], kappa[0]])
+    # On a closed path, nothing that follows can lower the slowest node: one turn is enough.
+    start = min(range(count), key=u.__getitem__) if closed else count - 1
+    for i in range(1, count):
+        node = (start - i) % count
+        after = (node + 1) % count
+        u[node] = _advance(dynamics, -1, u[after], u[node], segments[node], steps[node])
+    return np.sqrt(np.array(u))
+
+
 def _checked_steps(
     dynamics: VehicleDynamics, step_m: float | FloatArray, count: int
 ) -> list[float]:

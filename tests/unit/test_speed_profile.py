@@ -4,7 +4,8 @@ import pytest
 from chrono import SimulationSettings, load_track, load_vehicle
 from chrono.core.errors import ConfigurationError, ConvergenceError, SolverError
 from chrono.physics import VehicleDynamics
-from chrono.simulation import solve_closed_profile, solve_open_profile
+from chrono.physics.selection import create_dynamics
+from chrono.simulation import braking_profile, solve_closed_profile, solve_open_profile
 
 
 @pytest.fixture(scope="module")
@@ -123,3 +124,26 @@ def test_mesh_too_coarse_for_the_scheme_is_refused(dynamics: VehicleDynamics) ->
 def test_invalid_settings_are_refused(values: dict[str, float]) -> None:
     with pytest.raises(ConfigurationError):
         SimulationSettings(**values)  # type: ignore[arg-type]
+
+
+def test_the_braking_profile_only_forgets_the_engine() -> None:
+    """It bounds the profile of a lap from above, and meets it wherever the brakes decide."""
+    dynamics = create_dynamics(load_vehicle("touring_race"))
+    mesh = load_track("technical").mesh(1.0)
+    top = dynamics.powertrain.maximum_speed_mps
+    lap = solve_closed_profile(dynamics, mesh.curvature_1pm, mesh.step_m)
+    fastest = braking_profile(dynamics, mesh.curvature_1pm, mesh.step_m, ceiling_mps=top)
+    assert (fastest >= lap.speed_mps - 1e-9).all()
+    braking = lap.origin == -1
+    assert braking.sum() > 50
+    assert fastest[braking] == pytest.approx(lap.speed_mps[braking], rel=1e-6)
+    # An open part of the lap, ended at the speed of the lap, has the same solution.
+    part = slice(100, 401)
+    opened = braking_profile(
+        dynamics,
+        mesh.curvature_1pm[part],
+        np.full(300, mesh.step_m),
+        ceiling_mps=top,
+        final_speed_mps=float(fastest[400]),
+    )
+    assert opened == pytest.approx(fastest[part], rel=1e-9)

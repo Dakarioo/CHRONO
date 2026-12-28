@@ -6,6 +6,7 @@ from chrono.simulation.settings import SimulationSettings
 from chrono.simulation.speed_profile import (
     SolverDiagnostics,
     SpeedProfile,
+    braking_profile,
     solve_closed_profile,
     solve_open_profile,
 )
@@ -15,6 +16,7 @@ __all__ = [
     "SimulationSettings",
     "SolverDiagnostics",
     "SpeedProfile",
+    "braking_profile",
     "replay_lap",
     "simulate_lap",
     "solve_closed_profile",
