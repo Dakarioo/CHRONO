@@ -83,9 +83,34 @@ pas précédents l'affinent (BFGS). Un pas qui échoue est refusé et le rayon d
 du temps au tour a des sauts, donc une recherche peut caler avant un minimum : elle est relancée depuis le
 meilleur point, jusqu'à gagner moins de 1 ms.
 
-Trois départs se partagent la moitié du budget : courbure minimale, axe du circuit, courbure minimale
-perturbée de 1 m. Le meilleur continue avec l'autre moitié. Le budget porte sur les évaluations du temps au
-tour. Les itérations de courbure minimale, qui n'en calculent aucun, s'ajoutent au total affiché.
+Trois départs se suivent : la courbure minimale, puis l'axe du circuit, puis la courbure minimale perturbée de 1 m.
+Le premier dispose de tout le budget et va jusqu'à sa convergence. Les suivants utilisent ce qui reste, si 50
+évaluations au moins sont disponibles. Le budget porte sur les évaluations du temps au tour. Les itérations de
+courbure minimale, qui n'en calculent aucun, s'ajoutent au total affiché.
+
+### Convergence
+
+Jusqu'à la version 0.2.0, les trois départs se partageaient le budget, et aucun n'allait au bout sur le circuit
+rapide. À 300 évaluations, l'ordre actuel y gagne 0,22 à 0,43 s et ne perd rien ailleurs :
+
+| Circuit et voiture | Partage (0.2.0) | Départs successifs | Écart |
+| --- | ---: | ---: | ---: |
+| `fast`, `club_sport` | 99,827 s | 99,397 s | −0,431 s |
+| `fast`, `touring_race` | 75,128 s | 74,740 s | −0,388 s |
+| `fast`, `prototype` | 60,046 s | 59,822 s | −0,224 s |
+| `technical`, `touring_race` | 58,091 s | 58,076 s | −0,014 s |
+| `technical`, `prototype` | 51,590 s | 51,591 s | +0,001 s |
+| `oval`, `touring_race` | 31,424 s | 31,426 s | +0,002 s |
+
+Ces temps viennent du maillage de recherche. Les lignes publiées dans
+[phase_02/RESULTS.md](../reports/benchmarks/phase_02/RESULTS.md) datent de l'ancienne méthode.
+
+**Il reste plusieurs minima locaux.** Avec 600 évaluations depuis l'axe, `touring_race` descend à 74,635 s et
+`club_sport` à 99,261 s sur `fast` : 0,1 s de mieux que la recherche normale. Le temps annoncé peut donc encore être
+amélioré d'environ 0,1 % sur ce circuit. Près d'un minimum, le gradient est exact mais change de 30 à 160 % après un
+déplacement de 1 cm : le temps au tour n'y est pas une fonction lisse. Commencer avec peu de paramètres puis affiner
+a été essayé, avec un résultat plus lent sur `fast`. Pour refaire ces mesures :
+`uv run python scripts/reserves_study.py search`.
 
 ### Ce qui est vérifié avant de rendre un résultat
 
