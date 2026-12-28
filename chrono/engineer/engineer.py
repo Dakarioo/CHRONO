@@ -26,6 +26,7 @@ from chrono.analysis.statistics import CONFIDENCE, Interval
 from chrono.core.errors import ConfigurationError
 from chrono.diagnostics.diagnose import METHOD, Diagnosis, diagnose_session
 from chrono.diagnostics.findings import Evidence, Finding, Irregularity, Pattern, Reliability
+from chrono.diagnostics.rules import INFLUENCED, FindingKind
 from chrono.diagnostics.thresholds import DiagnosticThresholds
 from chrono.diagnostics.wording import number
 from chrono.drivers.session import SessionResult
@@ -723,6 +724,11 @@ def _losses(book: Book, entry: _Session) -> list[Statement]:
 
 def _proof(entry: _Session, item: Pattern | Finding) -> tuple[bool, str]:
     """Whether the cause of a problem is established, and why."""
+    if item.kind is FindingKind.NEARBY_CAR:
+        return False, "une autre voiture était proche : son effet ne se sépare pas du pilotage"
+    if item.kind in INFLUENCED.values():
+        # Seen by the race itself: even once, chance has nothing to do with it.
+        return True, "relevé par la simulation de la course : ce n'est pas une erreur de pilotage"
     if item.reliability is not Reliability.REPEATED:
         return False, "trop peu de tours, ou perte trop variable, pour exclure le hasard"
     known = entry.diagnosis.findings if entry.diagnosis else ()

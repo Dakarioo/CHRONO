@@ -31,7 +31,7 @@ class Wording(NamedTuple):
     #: What to change, the observation that gives the size of the change, and its unit.
     variable: str
     size: str
-    #: Text of the experiment. ``{size}`` is the size of the change.
+    #: Text of the experiment, empty if there is none. ``{size}`` is the size of the change.
     experiment: str
     hypothesis: str
     correctable: bool = True
@@ -180,6 +180,38 @@ WORDINGS: Mapping[FindingKind, Wording] = {
         "Comparer deux rapports de pont ou deux niveaux d'appui sur le temps de la ligne droite : "
         "la conduite n'y change rien.",
         "la voiture de référence est plus puissante, plus légère ou traîne moins",
+        False,
+    ),
+    FindingKind.TRAFFIC: Wording(
+        "Vitesse réduite derrière une autre voiture",
+        Evidence.DIRECT,
+        ("minimum_speed", "entry_speed", "exit_speed", "braking_point", "top_speed"),
+        "trafic",
+        "minimum_speed",
+        "",
+        "relevé par la simulation de la course : le pilote ralentit exprès, sans erreur",
+        False,
+    ),
+    FindingKind.MANOEUVRE: Wording(
+        "Ligne changée pour une manœuvre",
+        Evidence.DIRECT,
+        ("apex_offset", "minimum_speed", "entry_speed", "exit_speed", "braking_point"),
+        "manœuvre",
+        "apex_offset",
+        "",
+        "relevé par la simulation de la course : la voiture quitte sa ligne pour en passer une "
+        "autre ou se rabattre",
+        False,
+    ),
+    FindingKind.NEARBY_CAR: Wording(
+        "Cause incertaine, une autre voiture est proche",
+        Evidence.HYPOTHESIS,
+        ("minimum_speed", "entry_speed", "exit_speed", "braking_point", "top_speed"),
+        "proximité",
+        "minimum_speed",
+        "",
+        "l'aspiration ou la proximité d'une voiture change ce virage : rien ne permet de dire ce "
+        "qui revient au pilote",
         False,
     ),
 }

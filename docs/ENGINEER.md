@@ -72,6 +72,20 @@ Chaque phrase a aussi un degré de certitude.
 
 Le troisième verdict est un résultat normal. Avec trois tours, l'ingénieur répond qu'il en faut au moins cinq.
 
+## Tours de course
+
+`chrono race engineer COURSE NUMÉRO` analyse les tours lancés d'une voiture. La course sait quand une autre voiture a
+joué un rôle : les diagnostics la consultent avant de juger le pilote
+([DIAGNOSTICS.md](DIAGNOSTICS.md#tours-de-course)).
+
+- Une perte due au trafic ou à une manœuvre est une cause établie, même vue une seule fois. Elle n'entraîne ni conseil
+  ni expérience.
+- Une perte près d'une autre voiture, sans gêne relevée, reste une cause incertaine.
+- Les avertissements donnent les tours gênés et ceux qui avaient une voiture proche.
+
+L'option `--alone` refait la course sans les autres voitures, avec les mêmes tirages. L'écart entre les deux temps mesure
+ce que le trafic a coûté ou rapporté à chaque tour.
+
 ## Exemple
 
 Extraits du rapport produit par les commandes ci-dessus :
@@ -105,4 +119,4 @@ deux tables en annexe.
 
 `tests/integration/test_engineer.py` : aucun problème, un seul, plusieurs, plusieurs pilotes, sessions
 incompatibles, trop peu de tours, aucun tour valide, ancien export, télémétrie incomplète, phrase contenant un
-chiffre sans mesure.
+chiffre sans mesure. `tests/integration/test_race_engineer.py` : tours de course.

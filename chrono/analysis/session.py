@@ -16,6 +16,7 @@ import numpy as np
 from scipy.special import ndtri
 
 from chrono._version import ANALYSIS_FORMAT_VERSION, __version__
+from chrono.analysis.influence import Influences
 from chrono.analysis.laps import rank_of
 from chrono.analysis.statistics import (
     CONFIDENCE,
@@ -85,6 +86,8 @@ class SessionData:
     #: ``None`` for an exported session: its laps cannot be driven again.
     session: SessionResult | None = None
     directory: Path | None = None
+    #: What the other cars did, for the laps of a race.
+    influences: Influences | None = None
     _traces: dict[int, LapTrace] = field(default_factory=dict, repr=False)
 
     @property

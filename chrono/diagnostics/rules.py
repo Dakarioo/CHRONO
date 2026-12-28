@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from chrono.analysis.corners import CornerMetrics, PhaseName
+from chrono.analysis.influence import Influence
 from chrono.diagnostics.thresholds import DiagnosticThresholds
 
 
@@ -48,6 +49,18 @@ class FindingKind(StrEnum):
     TRACTION_LIMITED = "traction_limited"
     POWER_LIMITED = "power_limited"
     SETUP = "setup"
+    #: In a race: what the other cars explain is never a mistake of the driver.
+    TRAFFIC = "traffic"
+    MANOEUVRE = "manoeuvre"
+    NEARBY_CAR = "nearby_car"
+
+
+#: Kinds of the losses that come from other cars, or may come from them.
+INFLUENCED: Mapping[Influence, FindingKind] = {
+    Influence.TRAFFIC: FindingKind.TRAFFIC,
+    Influence.MANOEUVRE: FindingKind.MANOEUVRE,
+    Influence.UNCERTAIN: FindingKind.NEARBY_CAR,
+}
 
 
 #: Share of the deficit at the apex already there at the entry, for a corner taken flat out.
@@ -175,6 +188,20 @@ def classify(gap: CornerGap, thresholds: DiagnosticThresholds) -> tuple[LapFindi
     if gap.loss(_AFTER) >= limit:
         result.append(found(_after(gap, thresholds), _AFTER))
     return tuple(result)
+
+
+def attribute(found: tuple[LapFinding, ...], influence: Influence | None) -> tuple[LapFinding, ...]:
+    """Problems of one corner once the effect of the other cars is known.
+
+    The rules only see a difference of speed. When the simulation of the race says that another car
+    was involved, the whole loss of the corner goes to it, not to the driver.
+    """
+    if influence is None or not found:
+        return found
+    phases = {name for item in found for name in item.phases}
+    ordered = tuple(name for name in _WHOLE if name in phases)
+    loss = sum(item.loss_s for item in found)
+    return (LapFinding(found[0].corner, INFLUENCED[influence], ordered, loss),)
 
 
 def _cause_of_low_speed(gap: CornerGap, thresholds: DiagnosticThresholds) -> FindingKind:

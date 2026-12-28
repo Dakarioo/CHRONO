@@ -122,6 +122,26 @@ aussi. Exemple réel, `touring_race` sur `technical` avec le pilote `cautious`, 
 2,073 s, dont 2,043 s rattachés, 0,026 s occasionnels et 0,004 s inexpliqués. Pour `attacker`, 0,158 s sur
 0,556 s restent inexpliqués, soit 28 % : des pertes sous les seuils ou sans signe net.
 
+## Tours de course
+
+Derrière une voiture lente, un pilote ralentit exprès. La télémétrie seule montre une vitesse trop faible, et les règles
+y verraient une adhérence mal exploitée. La simulation de la course, elle, sait pourquoi. Dans chaque virage où une autre
+voiture a joué un rôle, **toute la perte** est retirée au pilote :
+
+| Diagnostic | Ce que la course a relevé | Preuve |
+| --- | --- | --- |
+| `traffic` | Accélération limitée par la voiture de devant, ou freinage de sécurité | `direct` |
+| `manoeuvre` | Voiture hors de sa ligne pour dépasser ou se rabattre | `direct` |
+| `nearby_car` | Voiture proche ou aspiration, sans gêne relevée : cause incertaine | `hypothesis` |
+
+Le total des pertes ne change pas, seule leur cause change. Une vraie erreur de freinage dans un virage libre reste une
+erreur. Ces virages ne comptent pas non plus dans l'irrégularité du pilote.
+
+Exemple : un prototype bloqué un tour entier derrière une voiture plus lente. Sans ce qu'en dit la course, sept virages
+ou plus de ce tour sont diagnostiqués `unused_grip`. Avec, ils sont tous `traffic`.
+
+Le premier tour, lancé depuis la grille, n'est pas diagnostiqué.
+
 ## Analyse contrefactuelle
 
 `explain_session` rejoue la session en neutralisant une imperfection. La voiture, la ligne, les conditions et
@@ -212,7 +232,8 @@ zone. Avec `--setup`, les réglages sont dans `setup_findings.json`.
 - Les règles ont été écrites et essayées avec des pilotes virtuels. **Elles n'ont pas été validées sur un pilote
   réel dont on connaîtrait les défauts.**
 - Les enchaînements serrés partagent mal les pertes entre un virage et le suivant.
-- Le temps d'un pilote réel dépend de choses absentes du modèle : relief, pneus, trafic. Voir
+- Dans un virage influencé par une autre voiture, une erreur du pilote peut être cachée par le trafic.
+- Le temps d'un pilote réel dépend de choses absentes du modèle : relief, pneus. Voir
   [VALIDATION.md](VALIDATION.md#comparaison-à-des-mesures-réelles).
 
 ## Vérifications
@@ -220,4 +241,5 @@ zone. Avec `--setup`, les réglages sont dans `setup_findings.json`.
 `tests/unit/test_rules.py` : signature de chaque diagnostic, phases sans recouvrement, mesures absentes.
 `tests/integration/test_diagnostics.py` : pilote parfait, défaut unique retrouvé, trop peu de tours, seuils,
 télémétrie incomplète, autre voiture, export. `tests/integration/test_analysis.py` : défaut unique qui explique
-tout l'écart, effets non additifs, session rejouée à l'identique.
+tout l'écart, effets non additifs, session rejouée à l'identique. `tests/integration/test_race_engineer.py` : pilote
+gêné, pilote libre, cause incertaine.

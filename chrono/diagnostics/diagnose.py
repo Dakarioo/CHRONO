@@ -32,6 +32,7 @@ from chrono.analysis.corners import (
     phase_partition,
 )
 from chrono.analysis.counterfactual import CounterfactualAnalysis
+from chrono.analysis.influence import Influences
 from chrono.analysis.laps import AnyLap, rank_of
 from chrono.analysis.session import REFERENCES, SessionData, session_data
 from chrono.analysis.statistics import CONFIDENCE, Interval, mean_interval
@@ -46,7 +47,14 @@ from chrono.diagnostics.findings import (
     Pattern,
     Reliability,
 )
-from chrono.diagnostics.rules import CornerGap, FindingKind, LapFinding, classify, corner_gap
+from chrono.diagnostics.rules import (
+    CornerGap,
+    FindingKind,
+    LapFinding,
+    attribute,
+    classify,
+    corner_gap,
+)
 from chrono.diagnostics.thresholds import DiagnosticThresholds
 from chrono.diagnostics.wording import WORDINGS, number, statement
 from chrono.drivers.session import SessionResult
@@ -284,6 +292,7 @@ def diagnose_session(
         criteria or CornerCriteria(),
         counterfactual,
         level,
+        data.influences,
     )
     if len(known) < len(valid):
         note = f"télémétrie disponible pour {len(known)} tours valides sur {len(valid)}"
@@ -323,6 +332,8 @@ class _Lap:
     gaps: dict[int, CornerGap]
     metrics: tuple[CornerMetrics, ...]
     found: tuple[LapFinding, ...]
+    #: Corners where another car played a part.
+    influenced: frozenset[int] = frozenset()
 
 
 def _diagnose(
@@ -335,6 +346,7 @@ def _diagnose(
     criteria: CornerCriteria,
     counterfactual: CounterfactualAnalysis | None,
     level: float,
+    influences: Influences | None = None,
 ) -> Diagnosis:
     if layout is None:
         raise ConfigurationError(
@@ -343,7 +355,7 @@ def _diagnose(
     warnings = dict.fromkeys(
         text for trace in traces for text in check_comparable(reference, trace)
     )
-    laps, phases, known = _measure(reference, traces, layout, thresholds, criteria)
+    laps, phases, known = _measure(reference, traces, layout, thresholds, criteria, influences)
     groups: dict[tuple[int, FindingKind], list[tuple[_Lap, LapFinding]]] = {}
     for lap in laps:
         for item in lap.found:
@@ -400,7 +412,8 @@ def _diagnose(
         unexplained_s=gap - reported - occasional,
         gains=tuple(gains),
         thresholds=thresholds,
-        notes=_notes(reference, traces, thresholds),
+        notes=_notes(reference, traces, thresholds)
+        + (influences.notes([lap.number for lap in laps]) if influences else ()),
         warnings=tuple(warnings),
     )
 
@@ -411,6 +424,7 @@ def _measure(
     layout: TrackLayout,
     thresholds: DiagnosticThresholds,
     criteria: CornerCriteria,
+    influences: Influences | None,
 ) -> tuple[list[_Lap], tuple[Phase, ...], tuple[CornerMetrics, ...]]:
     """Compare every lap with the reference, on phases common to all of them."""
     known = corner_metrics(reference, layout, criteria)
@@ -419,6 +433,10 @@ def _measure(
     length = layout.length_m
     reference = reference.scaled(length)
     expected = [reference.duration(phase.intervals) for phase in phases]
+    places: dict[int, list[tuple[float, float]]] = {c.number: [] for c in layout.corners}
+    for phase in phases:
+        if phase.corner:
+            places[phase.corner].extend(phase.intervals)
     laps = []
     for index, (trace, metrics) in enumerate(zip(traces, measured, strict=True), start=1):
         trace = trace.scaled(length)
@@ -432,9 +450,19 @@ def _measure(
             a.corner: corner_gap(a, b, losses[a.corner], length, same_car)
             for a, b in zip(known, metrics, strict=True)
         }
-        found = tuple(item for gap in gaps.values() for item in classify(gap, thresholds))
         number = trace.context.lap or index
-        laps.append(_Lap(number, trace.lap_time_s - reference.lap_time_s, gaps, metrics, found))
+        causes = {
+            corner: influences.cause(number, places[corner]) if influences else None
+            for corner in gaps
+        }
+        found = tuple(
+            item
+            for corner, gap in gaps.items()
+            for item in attribute(classify(gap, thresholds), causes[corner])
+        )
+        influenced = frozenset(corner for corner, cause in causes.items() if cause is not None)
+        gap_s = trace.lap_time_s - reference.lap_time_s
+        laps.append(_Lap(number, gap_s, gaps, metrics, found, influenced))
     return laps, phases, known
 
 
@@ -518,7 +546,9 @@ def _finding(
         hypotheses=(wording.hypothesis,),
         limits=_limits(wording.evidence, reliability),
         correctable=wording.correctable,
-        experiment=Experiment(
+        experiment=None
+        if not wording.experiment
+        else Experiment(
             text=wording.experiment.format(
                 size=number(change, size.unit) if size is not None and change is not None else ""
             ),
@@ -721,7 +751,8 @@ def _irregularities(
     for name, (dimension, title, unit, limit) in _IRREGULAR.items():
         variances = []
         for corner in layout.corners:
-            gaps = [lap.gaps[corner.number] for lap in laps]
+            # What another car imposes says nothing about the regularity of the driver.
+            gaps = [lap.gaps[corner.number] for lap in laps if corner.number not in lap.influenced]
             values = [
                 {
                     "braking_point": gap.braking_shift_m,
