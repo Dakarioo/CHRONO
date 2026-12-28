@@ -166,6 +166,22 @@ class Chassis:
 
 
 @dataclass(frozen=True, slots=True)
+class Body:
+    """Space that the car takes on the track, seen from above: a rectangle centred on the car.
+
+    No lap ever uses it. It keeps the cars of a race apart, and says nothing of what a contact
+    between them would do.
+    """
+
+    length_m: float
+    width_m: float
+
+    def __post_init__(self) -> None:
+        check_number("body.length_m", self.length_m, gt=0, le=10)
+        check_number("body.width_m", self.width_m, gt=0, le=self.length_m)
+
+
+@dataclass(frozen=True, slots=True)
 class SetupRanges:
     """What can be adjusted on the car, for the search of a setup. A lap never uses it.
 
@@ -212,6 +228,7 @@ class Vehicle:
     description: str = ""
     chassis: Chassis | None = None
     setup: SetupRanges | None = None
+    body: Body | None = None
     reserved: Mapping[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -221,6 +238,8 @@ class Vehicle:
                 raise ConfigurationError(f"{name} : texte attendu")
         check_number("mass_kg", self.mass_kg, gt=0, le=50_000)
         check_number("wheel_radius_m", self.wheel_radius_m, gt=0, le=2)
+        if self.body and self.chassis and self.chassis.wheelbase_m >= self.body.length_m:
+            raise ConfigurationError("body.length_m : doit dépasser l'empattement")
         check_keys(self.reserved, "reserved", required=(), optional=RESERVED_PARAMETERS)
         for key, value in self.reserved.items():
             check_number(f"reserved.{key}", value, ge=0)
@@ -235,19 +254,25 @@ class Vehicle:
             values["chassis"] = Chassis(**_checked(Chassis, values["chassis"], "chassis"))
         if values.get("setup") is not None:
             values["setup"] = SetupRanges(**_checked(SetupRanges, values["setup"], "setup"))
+        if values.get("body") is not None:
+            values["body"] = Body(**_checked(Body, values["body"], "body"))
         values["reserved"] = dict(as_mapping(values.get("reserved", {}), "reserved"))
         return cls(**values)
 
     def to_dict(self) -> dict[str, Any]:
         """Plain values, accepted back by :meth:`from_dict`."""
         data = dataclasses.asdict(self)
-        for name in ("chassis", "setup"):
+        for name in ("chassis", "setup", "body"):
             # Same content as before these sections existed: the identifiers are unchanged.
             if data[name] is None:
                 del data[name]
         data["engine"]["power_curve"] = [list(point) for point in self.engine.power_curve]
         data["transmission"]["gear_ratios"] = list(self.transmission.gear_ratios)
         return data
+
+    def identity(self) -> dict[str, Any]:
+        """Parameters that may change a lap: the ones that enter the identifiers of the results."""
+        return lap_parameters(self.to_dict())
 
     def with_setup(
         self,
@@ -295,6 +320,11 @@ class Vehicle:
                 raise ConfigurationError(f"paramètre inconnu : {path}")
             target[leaf] = value
         return Vehicle.from_dict(data)
+
+
+def lap_parameters(parameters: Mapping[str, Any]) -> dict[str, Any]:
+    """Parameters of a vehicle without its size, which does not change the lap of a lone car."""
+    return {name: value for name, value in parameters.items() if name != "body"}
 
 
 _PARTS: dict[str, type[Any]] = {

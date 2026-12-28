@@ -31,6 +31,7 @@ from chrono.telemetry.result import LapResult
 from chrono.telemetry.schema import DrivingState
 from chrono.tracks.geometry import FloatArray
 from chrono.tracks.layout import TrackLayout
+from chrono.vehicles.model import lap_parameters
 
 #: Largest accepted relative difference between the lengths of the two tracks.
 LENGTH_TOLERANCE = 1e-3
@@ -194,8 +195,8 @@ def engine_context(lap: LapResult) -> LapContext:
 
 
 def vehicle_key(parameters: Mapping[str, Any]) -> str:
-    """Identify a car by its parameters, whatever its name."""
-    text = json.dumps(parameters, sort_keys=True, separators=(",", ":"))
+    """Identify a car by the parameters that may change its laps."""
+    text = json.dumps(lap_parameters(parameters), sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 

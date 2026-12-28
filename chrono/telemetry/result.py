@@ -50,7 +50,7 @@ class LapResult:
         del settings["physics_model"]
         inputs = {
             "physics_model_version": self.physics_model_version,
-            "vehicle": self.vehicle.to_dict(),
+            "vehicle": self.vehicle.identity(),
             "track": track,
             "environment": dataclasses.asdict(self.environment),
             "settings": settings,

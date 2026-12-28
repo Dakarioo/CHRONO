@@ -38,6 +38,9 @@ chassis:                  # selects the physical model 2.x, where it replaces dr
   front_brake_fraction: 0.60
   tire_load_sensitivity: 0.12
   tire_reference_load_n: 2330.0   # close to the static load of a wheel
+body:                     # space taken on the track, used by the races only
+  length_m: 4.80
+  width_m: 1.95
 setup:                    # ranges for the search of a setup, not used by a lap
   downforce_coefficient: [1.60, 2.80]
   induced_drag_factor: 0.035      # Cx = Cx_0 + K (Cz² - Cz_0²)

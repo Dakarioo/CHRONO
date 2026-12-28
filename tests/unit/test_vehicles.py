@@ -87,3 +87,30 @@ def test_overrides_leave_the_original_untouched() -> None:
     assert (vehicle.mass_kg, lighter.mass_kg) == (950.0, 800.0)
     assert lighter.tires == vehicle.tires
     assert "tire_load_sensitivity" not in vehicle.reserved
+
+
+def test_the_size_of_a_vehicle_changes_nothing_but_its_size() -> None:
+    vehicle = load_vehicle("touring_race")
+    assert vehicle.body is not None and vehicle.chassis is not None
+    assert vehicle.body.width_m < vehicle.chassis.wheelbase_m < vehicle.body.length_m
+    without = dataclasses.replace(vehicle, body=None)
+    assert "body" not in without.to_dict()
+    assert Vehicle.from_dict(without.to_dict()) == without
+    assert vehicle.identity() == without.identity() == without.to_dict()
+    longer = vehicle.with_overrides({"body.length_m": 5.0})
+    assert longer.body is not None and longer.body.length_m == 5.0
+
+
+@pytest.mark.parametrize(
+    ("path", "value"),
+    [
+        ("body.length_m", 0),
+        ("body.length_m", 2.0),
+        ("body.width_m", -1),
+        ("body.width_m", 6),
+        ("body.height_m", 1),
+    ],
+)
+def test_impossible_sizes_are_refused(path: str, value: float) -> None:
+    with pytest.raises(ConfigurationError, match="body"):
+        load_vehicle("touring_race").with_overrides({path: value})
