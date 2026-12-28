@@ -166,6 +166,36 @@ class Chassis:
 
 
 @dataclass(frozen=True, slots=True)
+class SetupRanges:
+    """What can be adjusted on the car, for the search of a setup. A lap never uses it.
+
+    More downforce costs drag along the polar ``Cx = Cx_0 + K (Cz² - Cz_0²)``, where ``Cx_0`` and
+    ``Cz_0`` are the coefficients of the vehicle file. The balance of the downforce is unchanged.
+    """
+
+    downforce_coefficient: tuple[float, float]
+    #: ``K`` in the polar.
+    induced_drag_factor: float
+    final_drive_ratio: tuple[float, float]
+    front_brake_fraction: tuple[float, float]
+
+    def __post_init__(self) -> None:
+        check_number("setup.induced_drag_factor", self.induced_drag_factor, ge=0, le=2)
+        for name, highest in (
+            ("downforce_coefficient", 10.0),
+            ("final_drive_ratio", 20.0),
+            ("front_brake_fraction", 0.95),
+        ):
+            limits = getattr(self, name)
+            if len(limits) != 2:
+                raise ConfigurationError(f"setup.{name} : couple [minimum, maximum] attendu")
+            for value in limits:
+                check_number(f"setup.{name}", value, ge=0, le=highest)
+            if not limits[0] <= limits[1]:
+                raise ConfigurationError(f"setup.{name} : minimum supérieur au maximum")
+
+
+@dataclass(frozen=True, slots=True)
 class Vehicle:
     """A complete vehicle. Instances are immutable: see :meth:`with_overrides` to vary them."""
 
@@ -181,6 +211,7 @@ class Vehicle:
     brakes: Brakes
     description: str = ""
     chassis: Chassis | None = None
+    setup: SetupRanges | None = None
     reserved: Mapping[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -202,18 +233,50 @@ class Vehicle:
             values[name] = part(**_checked(part, values[name], name))
         if values.get("chassis") is not None:
             values["chassis"] = Chassis(**_checked(Chassis, values["chassis"], "chassis"))
+        if values.get("setup") is not None:
+            values["setup"] = SetupRanges(**_checked(SetupRanges, values["setup"], "setup"))
         values["reserved"] = dict(as_mapping(values.get("reserved", {}), "reserved"))
         return cls(**values)
 
     def to_dict(self) -> dict[str, Any]:
         """Plain values, accepted back by :meth:`from_dict`."""
         data = dataclasses.asdict(self)
-        if self.chassis is None:
-            # Same content as before the chassis existed: the simulation identifiers are unchanged.
-            del data["chassis"]
+        for name in ("chassis", "setup"):
+            # Same content as before these sections existed: the identifiers are unchanged.
+            if data[name] is None:
+                del data[name]
         data["engine"]["power_curve"] = [list(point) for point in self.engine.power_curve]
         data["transmission"]["gear_ratios"] = list(self.transmission.gear_ratios)
         return data
+
+    def with_setup(
+        self,
+        *,
+        downforce_coefficient: float | None = None,
+        final_drive_ratio: float | None = None,
+        front_brake_fraction: float | None = None,
+    ) -> Vehicle:
+        """Copy with another setup, within the ranges of the car. Drag follows the downforce."""
+        if self.setup is None:
+            raise ConfigurationError(f"{self.id} : section « setup » absente")
+        overrides: dict[str, float] = {}
+        for name, value, path in (
+            ("downforce_coefficient", downforce_coefficient, "aerodynamics"),
+            ("final_drive_ratio", final_drive_ratio, "transmission"),
+            ("front_brake_fraction", front_brake_fraction, "chassis"),
+        ):
+            if value is not None:
+                low, high = getattr(self.setup, name)
+                check_number(f"setup.{name}", value, ge=low, le=high)
+                overrides[f"{path}.{name}"] = value
+        if downforce_coefficient is not None:
+            aero = self.aerodynamics
+            overrides["aerodynamics.drag_coefficient"] = (
+                aero.drag_coefficient
+                + self.setup.induced_drag_factor
+                * (downforce_coefficient**2 - aero.downforce_coefficient**2)
+            )
+        return self.with_overrides(overrides)
 
     def with_overrides(self, overrides: Mapping[str, Any]) -> Vehicle:
         """Copy of the vehicle with some parameters replaced, all checks included.
@@ -258,6 +321,9 @@ def _checked(cls: type[Any], data: object, where: str) -> dict[str, Any]:
         values["power_curve"] = _pairs(values["power_curve"], "engine.power_curve")
     if cls is Transmission:
         values["gear_ratios"] = _tuple(values["gear_ratios"], "transmission.gear_ratios")
+    if cls is SetupRanges:
+        for name in ("downforce_coefficient", "final_drive_ratio", "front_brake_fraction"):
+            values[name] = _tuple(values[name], f"setup.{name}")
     return values
 
 
