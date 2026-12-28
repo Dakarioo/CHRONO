@@ -31,6 +31,7 @@ from chrono.vehicles import Vehicle, list_vehicles, load_vehicle
 EXIT_OK, EXIT_FAILED_CHECK, EXIT_USAGE, EXIT_ENGINE = 0, 1, 2, 3
 _KMH = 3.6
 _VEHICLE_HELP = "identifiant ou fichier YAML/JSON du véhicule"
+_SECTORS_HELP = "nombre de secteurs égaux (défaut : ceux du circuit, sinon 3)"
 _PATH_HELP = "identifiant ou fichier du circuit, ou trajectoire exportée (fichier ou répertoire)"
 
 
@@ -128,7 +129,7 @@ def _parser() -> argparse.ArgumentParser:
         else:
             command.set_defaults(laps=laps)
         command.add_argument("--seed", type=int, help="graine (défaut : celle du pilote)")
-        command.add_argument("--sectors", type=int, default=3, help="nombre de secteurs")
+        command.add_argument("--sectors", type=int, help=_SECTORS_HELP)
         command.add_argument("-o", "--output", type=Path, help="répertoire d'export")
         command.add_argument(
             "--telemetry",
@@ -144,7 +145,7 @@ def _parser() -> argparse.ArgumentParser:
         "reference", type=Path, help="répertoire d'export ou fichier CSV d'un tour"
     )
     command.add_argument("other", type=Path, nargs="+", help="tours comparés au premier")
-    command.add_argument("--sectors", type=int, default=3, help="nombre de secteurs")
+    command.add_argument("--sectors", type=int, help=_SECTORS_HELP)
     command.add_argument("-o", "--output", type=Path, help="répertoire d'export")
     command.set_defaults(run=_compare)
 
@@ -424,12 +425,12 @@ def _compare(options: argparse.Namespace) -> int:
                 ]
             ],
         )
-        _print_end(options, (), first.export)
+        _print_end(options, first.warnings, first.export)
         return EXIT_OK
 
     print(f"Référence : {first.reference.label}, {first.reference.lap_time_s:.3f} s\n")
     _table(
-        ["tour", "temps", "écart", *(f"écart S{i}" for i in range(1, options.sectors + 1))],
+        ["tour", "temps", "écart", *(f"écart S{i}" for i in range(1, len(first.sectors) + 1))],
         [
             [
                 result.other.label,
@@ -445,7 +446,8 @@ def _compare(options: argparse.Namespace) -> int:
         for index, result in enumerate(results, start=1):
             result.export(directory / f"{index:02d}_{result.other.label.replace('/', '_')}")
 
-    _print_end(options, (), export)
+    warnings = dict.fromkeys(warning for result in results for warning in result.warnings)
+    _print_end(options, tuple(warnings), export)
     return EXIT_OK
 
 

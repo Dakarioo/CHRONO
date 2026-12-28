@@ -22,7 +22,14 @@ from chrono.optimization import (
 from chrono.physics import Environment
 from chrono.simulation import SimulationSettings, replay_lap, simulate_lap
 from chrono.telemetry import LapComparison, LapResult, compare_laps
-from chrono.tracks import Track, list_tracks, load_track
+from chrono.tracks import (
+    Track,
+    TrackLayout,
+    detect_corners,
+    list_tracks,
+    load_track,
+    track_layout,
+)
 from chrono.trajectories import Trajectory, load_trajectory
 from chrono.vehicles import Vehicle, list_vehicles, load_vehicle
 
@@ -40,10 +47,12 @@ __all__ = [
     "SetupResult",
     "SimulationSettings",
     "Track",
+    "TrackLayout",
     "Trajectory",
     "Vehicle",
     "__version__",
     "compare_laps",
+    "detect_corners",
     "list_drivers",
     "list_tracks",
     "list_vehicles",
@@ -56,4 +65,5 @@ __all__ = [
     "replay_lap",
     "simulate_lap",
     "simulate_session",
+    "track_layout",
 ]

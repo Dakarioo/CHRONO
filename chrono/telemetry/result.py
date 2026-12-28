@@ -12,7 +12,8 @@ from typing import TYPE_CHECKING, Any
 from chrono._version import EXPORT_SCHEMA_VERSION, __version__
 from chrono.physics.environment import Environment
 from chrono.telemetry.schema import CHANNELS, Telemetry
-from chrono.tracks.model import LapPath
+from chrono.tracks.layout import TrackLayout, track_layout
+from chrono.tracks.model import LapPath, track_of, without_labels
 from chrono.vehicles.model import Vehicle
 
 if TYPE_CHECKING:
@@ -40,7 +41,7 @@ class LapResult:
     @property
     def simulation_id(self) -> str:
         """Hash of the inputs and of the model version: same inputs, same identifier."""
-        track: dict[str, Any] = dict(self.track.source) or {
+        track: dict[str, Any] = without_labels(self.track.source) or {
             "id": self.track.id,
             "curvature_sha256": hashlib.sha256(self.profile.curvature_1pm.tobytes()).hexdigest(),
         }
@@ -60,6 +61,12 @@ class LapResult:
     @property
     def lap_time_s(self) -> float:
         return self.profile.total_time_s
+
+    @property
+    def layout(self) -> TrackLayout | None:
+        """Sectors and corners of the track, if the path lies on a known one."""
+        track = track_of(self.track)
+        return None if track is None else track_layout(track)
 
     @property
     def distance_m(self) -> float:
@@ -88,7 +95,7 @@ class LapResult:
             "simulation_id": self.simulation_id,
             "vehicle": self.vehicle.to_dict(),
             **self.track.describe(),
-            "environment": dataclasses.asdict(self.environment),
+            "environment": self.environment.to_dict(),
             "settings": dataclasses.asdict(self.settings)
             | {"effective_step_m": self.profile.step_m, "segments": len(self.profile.duration_s)},
             "results": {
@@ -108,7 +115,24 @@ class LapResult:
                 "rows": len(self.telemetry),
                 "columns": [channel._asdict() for channel in CHANNELS],
             },
+            "layout": self._timed_layout(),
         }
+
+    def _timed_layout(self) -> dict[str, Any] | None:
+        """Sectors and corners with the time spent in each. The sectors add up to the lap time."""
+        from chrono.telemetry.trace import lap_trace
+
+        layout = self.layout
+        if layout is None:
+            return None
+        trace = lap_trace(self)
+        data = layout.to_dict()
+        for item, sector in zip(data["sectors"], layout.sectors, strict=True):
+            item["time_s"] = trace.duration(((sector.start_m, sector.end_m),))
+        corners = [zone for zone in layout.zones() if zone.kind == "corner"]
+        for item, zone in zip(data["corners"], corners, strict=True):
+            item["time_s"] = trace.duration(zone.intervals)
+        return data
 
     def export(self, directory: str | Path) -> tuple[Path, Path]:
         """Write ``telemetry.csv`` and ``summary.json`` and return their paths."""

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import pairwise
 from typing import Any, Literal, Protocol
@@ -20,6 +20,9 @@ Width = float | tuple[tuple[float, float], ...]
 
 #: Beyond this radius (m), a section is described as a straight. It only affects descriptions.
 STRAIGHT_RADIUS_M = 1000.0
+#: Fields of a track that describe it without changing any lap. They do not enter the identifiers of
+#: the results: adding sectors to a track keeps its simulations.
+LABELS = ("format_version", "sectors_m", "corners")
 
 
 @dataclass(frozen=True, slots=True)
@@ -38,6 +41,16 @@ class TrackMesh:
     #: Position along the centerline of the track, and distance to it, positive to the left.
     track_distance_m: FloatArray
     lateral_offset_m: FloatArray
+
+    def closed_positions(self, reference_length_m: float) -> tuple[FloatArray, FloatArray]:
+        """Distance along the path and position along the centerline, from line to line."""
+        count = len(self.distance_m)
+        position = np.unwrap(self.track_distance_m, period=reference_length_m)
+        position = position - reference_length_m * round(float(position[0]) / reference_length_m)
+        return (
+            self.step_m * np.arange(count + 1, dtype=np.float64),
+            np.append(position, position[0] + reference_length_m),
+        )
 
 
 class LapPath(Protocol):
@@ -80,6 +93,17 @@ class Section:
 
 
 @dataclass(frozen=True, slots=True)
+class CornerMark:
+    """Corner described in the file of a track. The positions start from the start line."""
+
+    id: str
+    name: str
+    start_m: float
+    apex_m: float
+    end_m: float
+
+
+@dataclass(frozen=True, slots=True)
 class Track:
     """A closed track. Simulated as it is, the car follows its centerline."""
 
@@ -96,6 +120,10 @@ class Track:
     #: Distance between the centerline and each edge, when the track is not symmetric.
     width_left_m: Width | None = None
     width_right_m: Width | None = None
+    #: Positions of the timing lines between the sectors, from the start line, which is left out.
+    #: See :mod:`chrono.tracks.layout`. Neither the sectors nor the corners change a lap.
+    sectors_m: tuple[float, ...] | None = None
+    corners: tuple[CornerMark, ...] | None = None
 
     def __post_init__(self) -> None:
         check_identifier("id", self.id)
@@ -113,6 +141,10 @@ class Track:
                 )
             for name in ("width_left_m", "width_right_m"):
                 _check_width(name, getattr(self, name), self.length_m)
+        if self.sectors_m is not None:
+            check_sectors(self.sectors_m, self.length_m)
+        if self.corners is not None:
+            _check_corners(self.corners, self.length_m)
 
     @property
     def length_m(self) -> float:
@@ -183,6 +215,52 @@ class Track:
                 )
             )
         return sections
+
+
+def without_labels(definition: Mapping[str, Any]) -> dict[str, Any]:
+    """Definition of a track reduced to what may change a lap."""
+    return {key: value for key, value in definition.items() if key not in LABELS}
+
+
+def track_of(path: LapPath) -> Track | None:
+    """Track on which a path lies, if it is known."""
+    track = getattr(path, "track", path)
+    return track if isinstance(track, Track) else None
+
+
+def check_sectors(bounds: Sequence[float], length_m: float) -> None:
+    """Refuse the boundaries that do not split a lap into sectors."""
+    for position in bounds:
+        check_number("sectors_m", position, gt=0, lt=length_m)
+    for a, b in pairwise(bounds):
+        if a == b:
+            raise ConfigurationError(f"sectors_m : frontière dupliquée ({a} m)")
+        if a > b:
+            raise ConfigurationError("sectors_m : positions strictement croissantes attendues")
+
+
+def _check_corners(corners: Sequence[CornerMark], length_m: float) -> None:
+    for corner in corners:
+        check_identifier("corners : id", corner.id)
+        if not isinstance(corner.name, str):
+            raise ConfigurationError("corners : name : texte attendu")
+        for name in ("start_m", "apex_m", "end_m"):
+            check_number(f"corners : {corner.id}.{name}", getattr(corner, name), ge=0, le=length_m)
+        # Along the lap, which may go through the start line inside a corner.
+        apex, end = (
+            (position - corner.start_m) % length_m for position in (corner.apex_m, corner.end_m)
+        )
+        if not 0 < apex < end:
+            raise ConfigurationError(
+                f"corners : {corner.id} : début, corde et fin attendus dans cet ordre"
+            )
+    if len({corner.id for corner in corners}) != len(corners):
+        raise ConfigurationError("corners : identifiant dupliqué")
+    ordered = sorted(corners, key=lambda corner: corner.start_m)
+    for corner, following in pairwise([*ordered, *ordered[:1]]):
+        room = (following.start_m - corner.start_m) % length_m or length_m
+        if (corner.end_m - corner.start_m) % length_m > room + 1e-9:
+            raise ConfigurationError(f"corners : {corner.id} et {following.id} se chevauchent")
 
 
 def _check_width(name: str, width: Width, length_m: float) -> None:

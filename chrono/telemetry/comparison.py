@@ -1,17 +1,16 @@
 """Comparison of two laps of the same track, position by position.
 
-Laps on different lines do not cover the same distance. They are therefore compared at the same
-position along the centerline of the track.
+Laps on different lines do not cover the same distance, and two cars are never at the same place at
+the same time. Laps are therefore compared at the same position along the centerline of the track.
 """
 
 from __future__ import annotations
 
 import csv
 import json
-from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
 import numpy as np
 
@@ -19,34 +18,11 @@ from chrono._version import __version__
 from chrono.core.checks import check_number
 from chrono.core.errors import ConfigurationError, ExportError
 from chrono.telemetry.result import LapResult
+from chrono.telemetry.trace import LENGTH_TOLERANCE, Channels, LapTrace, lap_trace
 from chrono.tracks.geometry import FloatArray
+from chrono.tracks.layout import DEFAULT_SECTORS, TrackLayout, Zone
 
-COMPARISON_FORMAT_VERSION = "1.0.0"
-#: Largest accepted relative difference between the lengths of the two tracks.
-_LENGTH_TOLERANCE = 1e-3
-
-
-class Channels(Protocol):
-    """Any telemetry: the one of a computed lap or the one of a driven lap."""
-
-    def __getitem__(self, name: str) -> Any: ...
-
-
-@dataclass(frozen=True, eq=False)
-class LapTrace:
-    """What the comparison needs from a lap."""
-
-    label: str
-    #: Position along the centerline, from 0 to the length of the track.
-    position_m: FloatArray
-    time_s: FloatArray
-    speed_mps: FloatArray
-    #: ``None`` for the files older than the version 1.1.0, whose laps followed the centerline.
-    lateral_offset_m: FloatArray | None
-
-    @property
-    def lap_time_s(self) -> float:
-        return float(self.time_s[-1])
+COMPARISON_FORMAT_VERSION = "1.1.0"
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +30,19 @@ class SectorDelta:
     """Time of both laps in one part of the track."""
 
     end_m: float
+    reference_s: float
+    other_s: float
+
+    @property
+    def delta_s(self) -> float:
+        return self.other_s - self.reference_s
+
+
+@dataclass(frozen=True, slots=True)
+class ZoneDelta:
+    """Time of both laps in one corner or straight."""
+
+    zone: Zone
     reference_s: float
     other_s: float
 
@@ -76,6 +65,11 @@ class LapComparison:
     #: Holds ``nan`` if one of the two laps does not give it.
     lateral_offset_difference_m: FloatArray
     sectors: tuple[SectorDelta, ...]
+    #: Corners and straights, a complete partition of the lap. Empty if the corners are not known.
+    zones: tuple[ZoneDelta, ...] = ()
+    layout: TrackLayout | None = None
+    #: What makes the two laps not fully comparable.
+    warnings: tuple[str, ...] = field(default=())
 
     @property
     def delta_s(self) -> FloatArray:
@@ -94,8 +88,10 @@ class LapComparison:
             "format": "chrono-comparison",
             "version": COMPARISON_FORMAT_VERSION,
             "chrono_version": __version__,
-            "reference": {"label": self.reference.label, "lap_time_s": self.reference.lap_time_s},
-            "other": {"label": self.other.label, "lap_time_s": self.other.lap_time_s},
+            "reference": {"label": self.reference.label, "lap_time_s": self.reference.lap_time_s}
+            | self.reference.context.identity(),
+            "other": {"label": self.other.label, "lap_time_s": self.other.lap_time_s}
+            | self.other.context.identity(),
             "lap_time_difference_s": self.lap_time_difference_s,
             "largest_lead_s": float(-delta.min()),
             "largest_delay_s": float(delta.max()),
@@ -112,6 +108,18 @@ class LapComparison:
                 }
                 for sector in self.sectors
             ],
+            "zones": [
+                {
+                    "name": item.zone.name,
+                    "kind": item.zone.kind,
+                    "corner": item.zone.corner,
+                    "reference_s": item.reference_s,
+                    "other_s": item.other_s,
+                    "delta_s": item.delta_s,
+                }
+                for item in self.zones
+            ],
+            "warnings": list(self.warnings),
         }
 
     def export(self, directory: str | Path) -> Path:
@@ -140,44 +148,39 @@ class LapComparison:
         return directory
 
 
-def read_trace(path: str | Path) -> LapTrace:
-    """Read an exported lap: ``telemetry.csv`` of any version, or a lap of a session."""
-    path = Path(path)
-    if path.is_dir():
-        path = path / "telemetry.csv"
-    try:
-        with path.open(encoding="utf-8", newline="") as file:
-            rows = list(csv.DictReader(file))
-    except (OSError, UnicodeDecodeError, csv.Error) as error:
-        raise ConfigurationError(f"{path} : lecture impossible ({error})") from error
-    if len(rows) < 2:
-        raise ConfigurationError(f"{path} : au moins deux lignes de télémétrie attendues")
-    names = ["time_s", "speed_mps"]
-    # Before the version 1.1.0, every lap followed the centerline.
-    recent = "track_distance_m" in rows[0]
-    names += ["track_distance_m", "lateral_offset_m"] if recent else ["distance_m"]
-    missing = [name for name in names if name not in rows[0]]
-    if missing:
-        raise ConfigurationError(f"{path} : colonne absente : {', '.join(missing)}")
-    try:
-        data = {name: np.array([float(row[name]) for row in rows]) for name in names}
-    except (TypeError, ValueError) as error:
-        raise ConfigurationError(f"{path} : valeur numérique illisible ({error})") from error
-    if not recent:
-        data["track_distance_m"] = data["distance_m"]
-    label = path.parent.name if path.name == "telemetry.csv" else f"{path.parent.name}/{path.stem}"
-    return _trace(label, data, data.get("lateral_offset_m"))
+def check_comparable(reference: LapTrace, other: LapTrace) -> tuple[str, ...]:
+    """Refuse two laps that cannot be compared, and say what makes the others doubtful.
 
-
-def lap_trace(lap: LapResult | Channels | str | Path, label: str | None = None) -> LapTrace:
-    """Trace of a computed lap, of the telemetry of a driven lap, or of an exported file."""
-    if isinstance(lap, str | Path):
-        trace = read_trace(lap)
-        return trace if label is None else LapTrace(label, *_values(trace))
-    if isinstance(lap, LapResult):
-        name = f"{lap.vehicle.id}, {lap.track.id}"
-        return _trace(label or name, lap.telemetry, lap.telemetry["lateral_offset_m"])
-    return _trace(label or "tour", lap, lap["lateral_offset_m"])
+    Two cars, two drivers or two lines are what comparisons are for. Two tracks are an error. Two
+    physical models or two environments give a difference that is not due to the driving.
+    """
+    a, b = reference.context, other.context
+    names = f"{reference.label} et {other.label}"
+    different = abs(other.length_m - reference.length_m) > LENGTH_TOLERANCE * reference.length_m
+    if different or (a.track_id and b.track_id and a.track_id != b.track_id):
+        raise ConfigurationError(
+            f"tours de circuits différents : {a.track_id or names} ({reference.length_m:.1f} m) et "
+            f"{b.track_id or names} ({other.length_m:.1f} m)"
+        )
+    warnings = []
+    if a.kind is None or b.kind is None:
+        unknown = " et ".join(t.label for t in (reference, other) if t.context.kind is None)
+        warnings.append(f"origine inconnue pour {unknown} : modèles et voitures non vérifiés")
+    for name, text in (
+        ("physics_model_version", "modèles physiques"),
+        ("driver_model_version", "modèles de pilote"),
+        ("environment", "conditions"),
+    ):
+        first, second = getattr(a, name), getattr(b, name)
+        if first is not None and second is not None and first != second:
+            details = "" if name == "environment" else f" ({first} et {second})"
+            warnings.append(f"{text} différents{details} entre {names}")
+    warnings += [
+        f"{trace.label} : tour non valide, son temps n'a pas de portée"
+        for trace in (reference, other)
+        if trace.context.valid is False
+    ]
+    return tuple(warnings)
 
 
 def compare_laps(
@@ -185,66 +188,58 @@ def compare_laps(
     other: LapTrace | LapResult | Channels | str | Path,
     *,
     step_m: float = 1.0,
-    sectors: int = 3,
+    sectors: int | None = None,
+    layout: TrackLayout | None = None,
 ) -> LapComparison:
-    """Compare two laps of the same track. ``sectors`` parts of equal length are detailed."""
+    """Compare two laps of the same track, sector by sector and corner by corner.
+
+    ``layout`` gives the sectors and the corners; by default, those that the laps know. With
+    ``sectors``, the lap is split into that many equal parts instead of the sectors of the track.
+    """
     first, second = (
         lap if isinstance(lap, LapTrace) else lap_trace(lap) for lap in (reference, other)
     )
-    length = float(first.position_m[-1])
-    if abs(float(second.position_m[-1]) - length) > _LENGTH_TOLERANCE * length:
-        raise ConfigurationError(
-            f"tours de circuits différents : {length:.1f} m et {second.position_m[-1]:.1f} m"
-        )
+    warnings = check_comparable(first, second)
+    length = first.length_m
+    second = second.scaled(length)
     check_number("step_m", step_m, gt=0, le=0.1 * length)
-    check_number("sectors", sectors, ge=1, le=100)
-    share = np.linspace(0.0, 1.0, max(2, round(length / step_m) + 1))
-
-    def sample(trace: LapTrace, values: FloatArray, at: FloatArray = share) -> FloatArray:
-        return np.asarray(np.interp(at * trace.position_m[-1], trace.position_m, values))
-
+    layout = layout or first.context.layout or second.context.layout
+    if layout is not None and abs(layout.length_m - length) > LENGTH_TOLERANCE * length:
+        raise ConfigurationError(
+            f"secteurs et virages d'un autre circuit : {layout.track_id} ({layout.length_m:.1f} m)"
+        )
+    if sectors is None and layout is not None:
+        ends = np.array([0.0, *layout.sector_ends_m]) * (length / layout.length_m)
+    else:
+        count = DEFAULT_SECTORS if sectors is None else sectors
+        check_number("sectors", count, ge=1, le=100)
+        ends = np.linspace(0.0, length, count + 1)
+    position = np.linspace(0.0, length, max(2, round(length / step_m) + 1))
     offsets = [
-        np.full(len(share), np.nan)
+        np.full(len(position), np.nan)
         if trace.lateral_offset_m is None
-        else sample(trace, trace.lateral_offset_m)
+        else trace.value_at("lateral_offset_m", position)
         for trace in (first, second)
     ]
-    ends = np.linspace(0.0, 1.0, sectors + 1)
-    split = [np.diff(sample(trace, trace.time_s, ends)).tolist() for trace in (first, second)]
+    split = [np.diff(trace.time_at(ends)).tolist() for trace in (first, second)]
+    zones = []
+    for zone in layout.zones() if layout else ():
+        scale = length / layout.length_m if layout else 1.0
+        intervals = tuple((a * scale, b * scale) for a, b in zone.intervals)
+        zones.append(ZoneDelta(zone, first.duration(intervals), second.duration(intervals)))
     return LapComparison(
         reference=first,
         other=second,
-        position_m=share * length,
-        reference_time_s=sample(first, first.time_s),
-        other_time_s=sample(second, second.time_s),
-        reference_speed_mps=sample(first, first.speed_mps),
-        other_speed_mps=sample(second, second.speed_mps),
+        position_m=position,
+        reference_time_s=first.time_at(position),
+        other_time_s=second.time_at(position),
+        reference_speed_mps=first.speed_at(position),
+        other_speed_mps=second.speed_at(position),
         lateral_offset_difference_m=offsets[1] - offsets[0],
         sectors=tuple(
-            SectorDelta(float(end) * length, a, b)
-            for end, a, b in zip(ends[1:], *split, strict=True)
+            SectorDelta(float(end), a, b) for end, a, b in zip(ends[1:], *split, strict=True)
         ),
+        zones=tuple(zones),
+        layout=layout,
+        warnings=warnings,
     )
-
-
-def _values(trace: LapTrace) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray | None]:
-    return trace.position_m, trace.time_s, trace.speed_mps, trace.lateral_offset_m
-
-
-def _trace(
-    label: str, data: Channels | Mapping[str, FloatArray], offset: FloatArray | None
-) -> LapTrace:
-    position, time, speed = (data[name] for name in ("track_distance_m", "time_s", "speed_mps"))
-    if not all(np.isfinite(values).all() for values in (position, time, speed)):
-        raise ConfigurationError(f"{label} : valeurs finies attendues")
-    length = float(position[-1])
-    if not length > 0 or not (np.diff(time) > 0).all():
-        raise ConfigurationError(f"{label} : ce n'est pas un tour complet")
-    # The first position may be the end of the previous lap, up to rounding.
-    position = np.unwrap(position, period=length)
-    position = position - length * round(float(position[0]) / length)
-    # A car that slides across the track may go back a little along its axis.
-    position = np.maximum.accumulate(position)
-    if position[-1] < (1.0 - _LENGTH_TOLERANCE) * length:
-        raise ConfigurationError(f"{label} : ce n'est pas un tour complet")
-    return LapTrace(label, position, time, speed, offset)

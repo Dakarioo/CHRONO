@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from collections.abc import Mapping
 from pathlib import Path
@@ -9,6 +10,7 @@ from typing import Any
 
 import numpy as np
 
+from chrono._version import TRACK_FORMAT_VERSION
 from chrono.core.checks import check_number
 from chrono.core.config import (
     as_mapping,
@@ -26,7 +28,7 @@ from chrono.tracks.geometry import (
     check_points,
     integrate_direction,
 )
-from chrono.tracks.model import Track
+from chrono.tracks.model import LABELS, CornerMark, Track
 from chrono.tracks.smoothing import smooth_points
 
 AUTO = "auto"
@@ -64,8 +66,12 @@ def track_from_dict(data: Mapping[str, Any]) -> Track:
             "segments",
             "points",
             "points_noise_m",
+            *LABELS,
         ),
     )
+    version = str(data.get("format_version", TRACK_FORMAT_VERSION))
+    if version.split(".")[0] != TRACK_FORMAT_VERSION.split(".")[0]:
+        raise ConfigurationError(f"format_version : version de circuit inconnue : {version}")
     if ("segments" in data) == ("points" in data):
         raise ConfigurationError("circuit : « segments » ou « points » attendu, un seul des deux")
     if "points_noise_m" in data and "points" not in data:
@@ -85,7 +91,33 @@ def track_from_dict(data: Mapping[str, Any]) -> Track:
         width_left_m=_width(data.get("width_left_m"), "width_left_m"),
         width_right_m=_width(data.get("width_right_m"), "width_right_m"),
         source=dict(data),
+        sectors_m=_sectors(data.get("sectors_m")),
+        corners=_corners(data.get("corners")),
     )
+
+
+def _sectors(value: Any) -> tuple[float, ...] | None:
+    if value is None:
+        return None
+    if not isinstance(value, list | tuple) or not value:
+        raise ConfigurationError("sectors_m : liste non vide de positions attendue")
+    return tuple(value)
+
+
+def _corners(value: Any) -> tuple[CornerMark, ...] | None:
+    if value is None:
+        return None
+    if not isinstance(value, list | tuple) or not value:
+        raise ConfigurationError("corners : liste non vide attendue")
+    names = {field.name for field in dataclasses.fields(CornerMark)}
+    marks = []
+    for index, item in enumerate(value):
+        where = f"corners[{index}]"
+        mapping = as_mapping(item, where)
+        check_keys(mapping, where, required=names - {"name"}, optional=("name",))
+        values: dict[str, Any] = {"name": f"Virage {mapping['id']}"} | dict(mapping)
+        marks.append(CornerMark(**values))
+    return tuple(marks)
 
 
 def _width(value: Any, name: str) -> Any:

@@ -5,6 +5,9 @@ name: Technique
 description: Circuit fictif sinueux, virages serrés, une épingle et de courtes lignes droites.
 start_line_m: 200.0
 width_m: 10.0
+format_version: 1.1.0
+# Timing lines on straights: corners 1 to 3, 4 to 6, then 7 to 9.
+sectors_m: [810.0, 1345.0]
 segments:
   - {type: straight, length_m: auto}
   - {type: corner, radius_m: 32.0, angle_deg: 90.0, transition_m: 14.0}

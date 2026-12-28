@@ -1,0 +1,277 @@
+{
+  "schema_version": "1.1.0",
+  "chrono_version": "0.2.0",
+  "physics_model_version": "2.0.0",
+  "simulation_id": "e0e62d4477b35929",
+  "vehicle": {
+    "id": "prototype",
+    "name": "Prototype",
+    "mass_kg": 950.0,
+    "wheel_radius_m": 0.345,
+    "aerodynamics": {
+      "drag_coefficient": 0.55,
+      "frontal_area_m2": 1.75,
+      "downforce_coefficient": 2.4
+    },
+    "tires": {
+      "friction_coefficient": 1.55,
+      "longitudinal_friction_ratio": 1.05,
+      "rolling_resistance_coefficient": 0.014
+    },
+    "engine": {
+      "max_power_kw": 520.0,
+      "power_curve": [
+        [
+          3500,
+          0.36
+        ],
+        [
+          5000,
+          0.58
+        ],
+        [
+          6500,
+          0.8
+        ],
+        [
+          7500,
+          0.94
+        ],
+        [
+          8200,
+          1.0
+        ],
+        [
+          9000,
+          0.98
+        ]
+      ]
+    },
+    "transmission": {
+      "efficiency": 0.94,
+      "gear_ratios": [
+        2.6,
+        2.02,
+        1.64,
+        1.38,
+        1.19,
+        1.05,
+        0.95
+      ],
+      "final_drive_ratio": 3.4,
+      "driven_load_fraction": 0.6
+    },
+    "brakes": {
+      "max_force_n": 36000.0
+    },
+    "description": "Prototype puissant fictif, propulsion, appui aérodynamique élevé.",
+    "chassis": {
+      "wheelbase_m": 3.0,
+      "center_of_gravity_height_m": 0.32,
+      "front_weight_fraction": 0.46,
+      "front_downforce_fraction": 0.44,
+      "front_drive_fraction": 0.0,
+      "front_brake_fraction": 0.6,
+      "tire_load_sensitivity": 0.12,
+      "tire_reference_load_n": 2330.0
+    },
+    "setup": {
+      "downforce_coefficient": [
+        1.6,
+        2.8
+      ],
+      "induced_drag_factor": 0.035,
+      "final_drive_ratio": [
+        2.72,
+        4.25
+      ],
+      "front_brake_fraction": [
+        0.5,
+        0.72
+      ]
+    },
+    "reserved": {
+      "gear_shift_time_s": 0.03
+    }
+  },
+  "track": {
+    "id": "oval",
+    "name": "Ovale",
+    "length_m": 1671.1503837897544
+  },
+  "environment": {
+    "gravity_mps2": 9.80665,
+    "air_density_kgpm3": 1.225,
+    "grip_multiplier": 1.0
+  },
+  "settings": {
+    "step_m": 8.0,
+    "closure_tolerance": 1e-09,
+    "max_sweeps": 200,
+    "physics_model": "auto",
+    "effective_step_m": 7.995934850668681,
+    "segments": 209
+  },
+  "results": {
+    "lap_time_s": 27.386244885842324,
+    "distance_m": 1671.1503837897544,
+    "average_speed_mps": 61.021523423741726,
+    "max_speed_mps": 79.73628033743358,
+    "min_speed_mps": 51.80734561739188,
+    "max_acceleration_mps2": 7.53824697947489,
+    "max_deceleration_mps2": 42.11293701425482,
+    "max_lateral_acceleration_mps2": 24.400009635635396,
+    "duration_by_state_s": {
+      "power_limited": 13.202066229679513,
+      "traction_limited": 0.3055117450569238,
+      "rev_limited": 0.0,
+      "cornering_limited": 11.728944919218403,
+      "partial_throttle": 0.0,
+      "braking": 2.1497219918874833
+    }
+  },
+  "diagnostics": {
+    "forward_sweeps": 1,
+    "backward_sweeps": 1,
+    "max_acceleration_violation": 0.0,
+    "max_lateral_usage": 1.0000000000001166,
+    "max_nodal_grip_usage": 1.1499647211845712
+  },
+  "warnings": [],
+  "telemetry": {
+    "rows": 210,
+    "columns": [
+      {
+        "name": "time_s",
+        "unit": "s",
+        "description": "Temps écoulé depuis la ligne de départ"
+      },
+      {
+        "name": "distance_m",
+        "unit": "m",
+        "description": "Distance parcourue depuis la ligne de départ"
+      },
+      {
+        "name": "x_m",
+        "unit": "m",
+        "description": "Position X dans le repère local du circuit"
+      },
+      {
+        "name": "y_m",
+        "unit": "m",
+        "description": "Position Y dans le repère local du circuit"
+      },
+      {
+        "name": "heading_rad",
+        "unit": "rad",
+        "description": "Direction de la trajectoire, continue sur le tour"
+      },
+      {
+        "name": "curvature_1pm",
+        "unit": "1/m",
+        "description": "Courbure de la trajectoire, positive à gauche"
+      },
+      {
+        "name": "speed_mps",
+        "unit": "m/s",
+        "description": "Vitesse"
+      },
+      {
+        "name": "speed_cap_mps",
+        "unit": "m/s",
+        "description": "Vitesse permise par l'adhérence latérale et la vitesse de pointe"
+      },
+      {
+        "name": "longitudinal_acceleration_mps2",
+        "unit": "m/s²",
+        "description": "Accélération longitudinale, constante jusqu'au nœud suivant"
+      },
+      {
+        "name": "lateral_acceleration_mps2",
+        "unit": "m/s²",
+        "description": "Accélération latérale, positive à gauche"
+      },
+      {
+        "name": "longitudinal_force_n",
+        "unit": "N",
+        "description": "Force longitudinale des pneus, négative au freinage"
+      },
+      {
+        "name": "lateral_force_n",
+        "unit": "N",
+        "description": "Force latérale des pneus, positive à gauche"
+      },
+      {
+        "name": "drag_force_n",
+        "unit": "N",
+        "description": "Traînée aérodynamique"
+      },
+      {
+        "name": "rolling_resistance_n",
+        "unit": "N",
+        "description": "Résistance au roulement"
+      },
+      {
+        "name": "downforce_n",
+        "unit": "N",
+        "description": "Appui aérodynamique"
+      },
+      {
+        "name": "grip_usage",
+        "unit": "1",
+        "description": "Utilisation de l'ellipse d'adhérence sur le segment suivant, à sa vitesse la plus élevée et à sa courbure moyenne (1 = limite)"
+      },
+      {
+        "name": "gear",
+        "unit": "1",
+        "description": "Rapport qui donne la plus grande force à cette vitesse"
+      },
+      {
+        "name": "engine_speed_rpm",
+        "unit": "tr/min",
+        "description": "Régime moteur sur ce rapport"
+      },
+      {
+        "name": "state",
+        "unit": "",
+        "description": "Facteur limitant sur le segment suivant (voir DrivingState)"
+      },
+      {
+        "name": "front_axle_load_n",
+        "unit": "N",
+        "description": "Charge verticale de l'essieu avant (modèle 2.x)"
+      },
+      {
+        "name": "rear_axle_load_n",
+        "unit": "N",
+        "description": "Charge verticale de l'essieu arrière (modèle 2.x)"
+      },
+      {
+        "name": "front_axle_usage",
+        "unit": "1",
+        "description": "Utilisation de l'ellipse de l'essieu avant, dans l'état de grip_usage (modèle 2.x)"
+      },
+      {
+        "name": "rear_axle_usage",
+        "unit": "1",
+        "description": "Utilisation de l'ellipse de l'essieu arrière, dans l'état de grip_usage (modèle 2.x)"
+      },
+      {
+        "name": "track_distance_m",
+        "unit": "m",
+        "description": "Abscisse le long de l'axe du circuit depuis le départ"
+      },
+      {
+        "name": "lateral_offset_m",
+        "unit": "m",
+        "description": "Écart à l'axe du circuit, positif à gauche"
+      }
+    ]
+  },
+  "runtime": {
+    "exported_at": "2026-12-28T16:20:12+00:00",
+    "compute_time_s": 0.015727400001196656,
+    "python": "3.12.16",
+    "numpy": "2.5.5"
+  }
+}

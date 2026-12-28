@@ -7,8 +7,11 @@ __version__ = "0.2.0"
 PHYSICS_MODEL_VERSION = "2.0.0"
 
 #: Version of the exported files (``telemetry.csv`` and ``summary.json``).
-EXPORT_SCHEMA_VERSION = "1.1.0"
-#: Version of the behaviour of the virtual drivers.
-DRIVER_MODEL_VERSION = "1.0.0"
+EXPORT_SCHEMA_VERSION = "1.2.0"
+#: Most recent behaviour of the virtual drivers. The version 1.1 adds the systematic shift of the
+#: braking points; the drivers that do not use it are still described by the version 1.0.0.
+DRIVER_MODEL_VERSION = "1.1.0"
 #: Version of the exports of the sessions.
-DRIVER_SCHEMA_VERSION = "1.0.0"
+DRIVER_SCHEMA_VERSION = "1.1.0"
+#: Version of the files that describe a track. The version 1.1 adds the sectors and the corners.
+TRACK_FORMAT_VERSION = "1.1.0"

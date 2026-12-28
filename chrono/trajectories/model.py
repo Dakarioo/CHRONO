@@ -20,7 +20,7 @@ from chrono.tracks.geometry import (
     PathPoints,
     SplineCenterline,
 )
-from chrono.tracks.model import Track, TrackMesh
+from chrono.tracks.model import Track, TrackMesh, without_labels
 from chrono.trajectories.offset import LateralOffset, OffsetCenterline, OffsetState
 
 Axis = Literal["smooth", "exact"]
@@ -141,7 +141,7 @@ class Trajectory:
         if not self.track.source:
             return {}
         return {
-            "track": dict(self.track.source),
+            "track": without_labels(self.track.source),
             "axis": self.axis,
             "offset_m": self.coefficients.tolist(),
         }

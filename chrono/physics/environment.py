@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
+from typing import Any
 
 from chrono.core.checks import check_number
 
@@ -20,3 +22,7 @@ class Environment:
         check_number("environment.gravity_mps2", self.gravity_mps2, gt=0, le=30)
         check_number("environment.air_density_kgpm3", self.air_density_kgpm3, ge=0, le=5)
         check_number("environment.grip_multiplier", self.grip_multiplier, gt=0, le=2)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Plain values for the exports."""
+        return dataclasses.asdict(self)
