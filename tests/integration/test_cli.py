@@ -115,7 +115,7 @@ def test_from_the_trajectory_to_the_comparison(
     output = capsys.readouterr().out
     assert "Référence : axe" in output
     assert "écart S3" in output
-    folders = sorted(path.name for path in (tmp_path / "gaps").iterdir())
+    folders = sorted(path.name for path in (tmp_path / "gaps").iterdir() if path.is_dir())
     assert folders == ["01_line", "02_drive_lap_001"]
     # The second folder holds the comparison written above.
     text = (tmp_path / "gaps" / folders[1] / "comparison.csv").read_bytes()

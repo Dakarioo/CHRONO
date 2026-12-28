@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/diagnosis.schema.json",
+  "title": "CHRONO, diagnostics (diagnosis.json), version 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format", "version", "chrono_version", "session", "reference", "laps", "method", "thresholds",
+    "gap_s", "reported_s", "occasional_s", "unexplained_s", "gains", "patterns", "irregularities",
+    "findings", "notes", "warnings"
+  ],
+  "$defs": {
+    "interval": {
+      "description": "Intervalle de confiance, avec son niveau et sa méthode (docs/STATISTICS.md).",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["high", "level", "low", "method"],
+      "properties": {
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "level": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "method": { "type": "string" }
+      }
+    }
+  },
+  "properties": {
+    "format": { "const": "chrono-diagnosis" },
+    "version": { "const": "1.0.0" },
+    "chrono_version": { "type": "string" },
+    "session": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "kind", "track_id", "vehicle_id", "vehicle_key", "driver_id", "lap", "run_id",
+        "physics_model_version", "driver_model_version", "valid"
+      ],
+      "properties": {
+        "kind": { "type": "string" },
+        "track_id": { "type": ["string", "null"] },
+        "vehicle_id": { "type": ["string", "null"] },
+        "vehicle_key": { "type": ["string", "null"] },
+        "driver_id": { "type": ["string", "null"] },
+        "lap": { "type": ["integer", "null"] },
+        "run_id": { "description": "Identifiant de la simulation", "type": ["string", "null"] },
+        "physics_model_version": { "type": ["string", "null"] },
+        "driver_model_version": { "type": ["string", "null"] },
+        "valid": { "type": ["boolean", "null"] }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "lap_time_s"],
+      "properties": { "label": {"type": "string"}, "lap_time_s": {"type": "number"} }
+    },
+    "laps": { "type": "array", "items": {"type": "integer"} },
+    "method": { "type": "string" },
+    "thresholds": { "type": "object" },
+    "gap_s": {
+      "description": "Écart moyen à la référence. Somme de reported_s, occasional_s et unexplained_s",
+      "type": "number"
+    },
+    "reported_s": { "type": "number" },
+    "occasional_s": {
+      "description": "Part de problèmes trop rares ou trop faibles pour être rapportés",
+      "type": "number"
+    },
+    "unexplained_s": { "description": "Part qu'aucune règle n'explique", "type": "number" },
+    "gains": {
+      "description": "Virages où les tours sont plus rapides que la référence",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["corner", "gain_s"],
+        "properties": { "corner": {"type": "integer"}, "gain_s": {"type": "number"} }
+      }
+    },
+    "patterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "kind", "title", "corners", "findings", "laps", "laps_analysed", "loss_per_lap_s",
+          "interval", "reliability"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string" },
+          "title": { "type": "string" },
+          "corners": { "type": "array", "items": {"type": "integer"} },
+          "findings": { "type": "array", "items": {"type": "string"} },
+          "laps": { "type": "array", "items": {"type": "integer"} },
+          "laps_analysed": { "type": "integer" },
+          "loss_per_lap_s": { "type": "number" },
+          "interval": { "$ref": "#/$defs/interval" },
+          "reliability": {
+            "description": "Ce que le nombre de tours permet d'affirmer",
+            "enum": ["repeated", "single_lap", "insufficient", "computed"]
+          }
+        }
+      }
+    },
+    "irregularities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "name", "title", "unit", "spread", "threshold", "laps_analysed", "confirmation",
+          "statement"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "title": { "type": "string" },
+          "unit": { "type": "string" },
+          "spread": { "type": ["number", "null"] },
+          "threshold": { "type": "number" },
+          "laps_analysed": { "type": "integer" },
+          "confirmation": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["dimension", "name", "gain_s", "interval", "confirmed"],
+            "properties": {
+              "dimension": { "type": "string" },
+              "name": { "type": "string" },
+              "gain_s": { "type": "number" },
+              "interval": { "$ref": "#/$defs/interval" },
+              "confirmed": { "type": "boolean" }
+            }
+          },
+          "statement": { "type": "string" }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "kind", "title", "statement", "evidence", "reliability", "confirmation",
+          "track_id", "vehicle_id", "driver_id", "run_id", "laps", "laps_analysed", "sector",
+          "corner", "corner_name", "start_m", "end_m", "phases", "loss_s", "loss_per_lap_s",
+          "interval", "observations", "reference", "method", "hypotheses", "limits",
+          "correctable", "experiment", "frequency", "cautious_loss_s"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string" },
+          "title": { "type": "string" },
+          "statement": { "type": "string" },
+          "evidence": {
+            "description": "Lien entre l'observation et la perte",
+            "enum": ["direct", "association", "hypothesis"]
+          },
+          "reliability": {
+            "description": "Ce que le nombre de tours permet d'affirmer",
+            "enum": ["repeated", "single_lap", "insufficient", "computed"]
+          },
+          "confirmation": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["dimension", "name", "gain_s", "interval", "confirmed"],
+            "properties": {
+              "dimension": { "type": "string" },
+              "name": { "type": "string" },
+              "gain_s": { "type": "number" },
+              "interval": { "$ref": "#/$defs/interval" },
+              "confirmed": { "type": "boolean" }
+            }
+          },
+          "track_id": { "type": ["string", "null"] },
+          "vehicle_id": { "type": ["string", "null"] },
+          "driver_id": { "type": ["string", "null"] },
+          "run_id": { "description": "Identifiant de la simulation", "type": ["string", "null"] },
+          "laps": { "type": "array", "items": {"type": "integer"} },
+          "laps_analysed": { "type": "integer" },
+          "sector": { "type": ["integer", "null"] },
+          "corner": { "type": ["integer", "null"] },
+          "corner_name": { "type": "string" },
+          "start_m": { "type": "number" },
+          "end_m": { "type": "number" },
+          "phases": { "type": "array", "items": {"type": "string"} },
+          "loss_s": { "type": "number" },
+          "loss_per_lap_s": { "type": "number" },
+          "interval": { "$ref": "#/$defs/interval" },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "label", "unit", "reference", "observed", "difference", "spread"],
+              "properties": {
+                "name": { "type": "string" },
+                "label": { "type": "string" },
+                "unit": { "type": "string" },
+                "reference": { "type": ["number", "null"] },
+                "observed": { "type": "number" },
+                "difference": { "type": ["number", "null"] },
+                "spread": { "type": ["null", "number"] }
+              }
+            }
+          },
+          "reference": { "type": "string" },
+          "method": { "type": "string" },
+          "hypotheses": { "type": "array", "items": {"type": "string"} },
+          "limits": { "description": "Limites de validité", "type": "array", "items": {"type": "string"} },
+          "correctable": { "type": "boolean" },
+          "experiment": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["text", "variable", "change", "unit", "measure", "start_m", "end_m", "laps_needed"],
+            "properties": {
+              "text": { "type": "string" },
+              "variable": { "type": "string" },
+              "change": { "type": ["number", "null"] },
+              "unit": { "type": "string" },
+              "measure": { "type": "string" },
+              "start_m": { "type": "number" },
+              "end_m": { "type": "number" },
+              "laps_needed": { "type": ["integer", "null"] }
+            }
+          },
+          "frequency": { "type": "number" },
+          "cautious_loss_s": { "type": "number" }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": {"type": "string"} },
+    "warnings": { "type": "array" }
+  }
+}

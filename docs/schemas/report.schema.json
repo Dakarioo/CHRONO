@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/report.schema.json",
+  "title": "CHRONO, rapport d'ingénieur (report.json), version 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format", "version", "chrono_version", "language", "sessions", "conclusions", "sections",
+    "measures", "diagnostics", "parameters", "warnings"
+  ],
+  "properties": {
+    "format": { "const": "chrono-engineer-report" },
+    "version": { "const": "1.0.0" },
+    "chrono_version": { "type": "string" },
+    "language": { "type": "string" },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label", "kind", "track_id", "vehicle_id", "vehicle_key", "driver_id", "lap", "run_id",
+          "physics_model_version", "driver_model_version", "valid", "seed", "driver_parameters"
+        ],
+        "properties": {
+          "label": { "type": "string" },
+          "kind": { "type": "string" },
+          "track_id": { "type": ["string", "null"] },
+          "vehicle_id": { "type": ["string", "null"] },
+          "vehicle_key": { "type": ["string", "null"] },
+          "driver_id": { "type": ["string", "null"] },
+          "lap": { "type": "null" },
+          "run_id": { "description": "Identifiant de la simulation", "type": ["string", "null"] },
+          "physics_model_version": { "type": ["string", "null"] },
+          "driver_model_version": { "type": ["string", "null"] },
+          "valid": { "type": "null" },
+          "seed": { "type": ["integer", "null"] },
+          "driver_parameters": { "type": "object" }
+        }
+      }
+    },
+    "conclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["session", "label", "verdict", "reason"],
+        "properties": {
+          "session": { "type": ["string", "null"] },
+          "label": { "type": "string" },
+          "verdict": {
+            "description": "Conclusion sur la session",
+            "enum": ["problems", "no_problem", "insufficient_evidence"]
+          },
+          "reason": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "certainty", "measures", "sources"],
+            "properties": {
+              "text": { "type": "string" },
+              "certainty": {
+                "description": "Ce que vaut la phrase",
+                "enum": ["established", "uncertain", "hypothesis", "missing"]
+              },
+              "measures": {
+                "description": "Mesures citées, avec leur origine",
+                "type": "array",
+                "items": { "type": "string" }
+              },
+              "sources": {
+                "description": "Identifiants des diagnostics cités",
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "statements"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "statements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["text", "certainty", "measures", "sources"],
+              "properties": {
+                "text": { "type": "string" },
+                "certainty": {
+                  "description": "Ce que vaut la phrase",
+                  "enum": ["established", "uncertain", "hypothesis", "missing"]
+                },
+                "measures": {
+                  "description": "Mesures citées, avec leur origine",
+                  "type": "array",
+                  "items": { "type": "string" }
+                },
+                "sources": {
+                  "description": "Identifiants des diagnostics cités",
+                  "type": "array",
+                  "items": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "measures": {
+      "description": "Mesures citées, avec leur origine",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "value", "unit", "text", "session", "source"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^M\\d{3,}$" },
+          "label": { "type": "string" },
+          "value": { "type": "number" },
+          "unit": { "type": "string" },
+          "text": { "type": "string" },
+          "session": { "type": ["null", "string"] },
+          "source": { "description": "Chemin de la valeur dans les résultats exportés", "type": "string" }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "type", "session", "reference", "content"],
+        "properties": {
+          "ref": { "type": "string", "pattern": "^[DPIC]\\d{3,}$" },
+          "type": { "enum": ["finding", "pattern", "irregularity", "setup", "counterfactual"] },
+          "session": { "type": ["string", "null"] },
+          "reference": { "type": "string" },
+          "content": {
+            "description": "Contenu du diagnostic, comme dans diagnosis.json ou counterfactual.json",
+            "type": "object"
+          }
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["confidence", "reference", "thresholds", "diagnostics", "counterfactual"],
+      "properties": {
+        "confidence": { "type": "number" },
+        "reference": { "type": "string" },
+        "thresholds": { "type": "object" },
+        "diagnostics": { "type": "string" },
+        "counterfactual": { "type": "array", "items": {"type": "string"} }
+      }
+    },
+    "warnings": { "type": "array", "items": {"type": "string"} }
+  }
+}

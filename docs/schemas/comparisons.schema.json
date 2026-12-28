@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/comparisons.schema.json",
+  "title": "CHRONO, comparaison de plusieurs tours (comparisons.json), version 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "chrono_version", "reference_choice", "comparisons", "warnings"],
+  "properties": {
+    "format": { "const": "chrono-comparisons" },
+    "version": { "const": "1.0.0" },
+    "chrono_version": { "type": "string" },
+    "reference_choice": { "type": "string" },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format", "version", "chrono_version", "reference", "other", "lap_time_difference_s",
+          "largest_lead_s", "largest_delay_s", "largest_speed_gain_mps",
+          "largest_speed_gain_position_m", "largest_speed_loss_mps",
+          "largest_speed_loss_position_m", "sectors", "zones", "warnings"
+        ],
+        "properties": {
+          "format": { "type": "string" },
+          "version": { "type": "string" },
+          "chrono_version": { "type": "string" },
+          "reference": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label", "lap_time_s", "kind", "track_id", "vehicle_id", "vehicle_key", "driver_id",
+              "lap", "run_id", "physics_model_version", "driver_model_version", "valid"
+            ],
+            "properties": {
+              "label": { "type": "string" },
+              "lap_time_s": { "type": "number" },
+              "kind": { "type": "string" },
+              "track_id": { "type": ["string", "null"] },
+              "vehicle_id": { "type": ["string", "null"] },
+              "vehicle_key": { "type": ["string", "null"] },
+              "driver_id": { "type": ["null", "string"] },
+              "lap": { "type": ["integer", "null"] },
+              "run_id": { "description": "Identifiant de la simulation", "type": ["string", "null"] },
+              "physics_model_version": { "type": ["string", "null"] },
+              "driver_model_version": { "type": ["null", "string"] },
+              "valid": { "type": ["boolean", "null"] }
+            }
+          },
+          "other": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label", "lap_time_s", "kind", "track_id", "vehicle_id", "vehicle_key", "driver_id",
+              "lap", "run_id", "physics_model_version", "driver_model_version", "valid"
+            ],
+            "properties": {
+              "label": { "type": "string" },
+              "lap_time_s": { "type": "number" },
+              "kind": { "type": "string" },
+              "track_id": { "type": ["string", "null"] },
+              "vehicle_id": { "type": ["string", "null"] },
+              "vehicle_key": { "type": ["string", "null"] },
+              "driver_id": { "type": ["string", "null"] },
+              "lap": { "type": ["integer", "null"] },
+              "run_id": { "description": "Identifiant de la simulation", "type": ["string", "null"] },
+              "physics_model_version": { "type": ["string", "null"] },
+              "driver_model_version": { "type": ["string", "null"] },
+              "valid": { "type": ["boolean", "null"] }
+            }
+          },
+          "lap_time_difference_s": { "type": "number" },
+          "largest_lead_s": { "type": "number" },
+          "largest_delay_s": { "type": "number" },
+          "largest_speed_gain_mps": { "type": "number" },
+          "largest_speed_gain_position_m": { "type": "number" },
+          "largest_speed_loss_mps": { "type": "number" },
+          "largest_speed_loss_position_m": { "type": "number" },
+          "sectors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["end_m", "reference_s", "other_s", "delta_s"],
+              "properties": {
+                "end_m": { "type": "number" },
+                "reference_s": { "type": ["number", "null"] },
+                "other_s": { "type": "number" },
+                "delta_s": { "type": "number" }
+              }
+            }
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "kind", "corner", "reference_s", "other_s", "delta_s"],
+              "properties": {
+                "name": { "type": "string" },
+                "kind": { "type": "string" },
+                "corner": { "type": ["integer", "null"] },
+                "reference_s": { "type": ["number", "null"] },
+                "other_s": { "type": "number" },
+                "delta_s": { "type": "number" }
+              }
+            }
+          },
+          "warnings": { "type": "array", "items": {"type": "string"} }
+        }
+      }
+    },
+    "warnings": { "type": "array", "items": {"type": "string"} }
+  }
+}

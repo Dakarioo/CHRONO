@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
-from scipy import stats
+from scipy.special import bdtr
 
 from chrono.core.checks import check_number
 from chrono.core.errors import ConfigurationError
@@ -153,7 +153,8 @@ def median_interval(
     """Interval of the median between two order statistics, ``None`` if there are too few values."""
     data = np.sort(_checked(values, level, 1))
     # Largest rank such that each side leaves out less than half of the risk.
-    rank = int(stats.binom.ppf(0.5 * (1.0 - level), len(data), 0.5)) if len(data) else 0
+    ranks = np.arange(len(data) + 1)
+    rank = int(np.searchsorted(bdtr(ranks, len(data), 0.5), 0.5 * (1.0 - level)))
     if rank < 1:
         return None
     low, high = float(data[rank - 1]), float(data[len(data) - rank])

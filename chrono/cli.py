@@ -8,20 +8,23 @@ import io
 import json
 import logging
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, get_args
 
 import yaml
 
 from chrono._version import PHYSICS_MODEL_VERSION, __version__
+from chrono.analysis import compare_many
+from chrono.commands import add_analysis_commands
+from chrono.console import format_lap_time, print_end, print_table
 from chrono.core.errors import ChronoError, ConfigurationError
 from chrono.drivers import SessionResult, list_drivers, load_driver, simulate_session
 from chrono.drivers.session import Kept
 from chrono.optimization import ObjectiveName, optimize_setup, optimize_trajectory
 from chrono.physics import AUTO, PHYSICS_MODELS, Environment, create_dynamics
 from chrono.simulation import ReplayReport, SimulationSettings, replay_lap, simulate_lap
-from chrono.telemetry import LapResult, compare_laps
+from chrono.telemetry import LapComparison, LapResult, compare_laps
 from chrono.tracks import list_tracks, load_track
 from chrono.trajectories import DEFAULT_MARGIN_M, DEFAULT_SPACING_M, load_path
 from chrono.validation import run_analytic_checks, run_benchmark, run_convergence
@@ -142,12 +145,17 @@ def _parser() -> argparse.ArgumentParser:
 
     command = commands.add_parser("compare", help="comparer des tours exportés, mètre par mètre")
     command.add_argument(
-        "reference", type=Path, help="répertoire d'export ou fichier CSV d'un tour"
+        "reference",
+        help="répertoire d'export ou fichier CSV d'un tour, ou « best » ou « median » pour choisir "
+        "la référence parmi les tours donnés",
     )
-    command.add_argument("other", type=Path, nargs="+", help="tours comparés au premier")
+    command.add_argument("other", type=Path, nargs="+", help="tours comparés à la référence")
     command.add_argument("--sectors", type=int, help=_SECTORS_HELP)
+    command.add_argument("--corners", action="store_true", help="détailler les virages")
     command.add_argument("-o", "--output", type=Path, help="répertoire d'export")
     command.set_defaults(run=_compare)
+
+    add_analysis_commands(commands)
 
     command = commands.add_parser("validate", help="comparer le moteur à des solutions exactes")
     command.add_argument("--step", type=float, default=SimulationSettings().step_m, help="pas (m)")
@@ -215,7 +223,7 @@ def _vehicles(_: argparse.Namespace) -> int:
                 vehicle.description,
             ]
         )
-    _table(["identifiant", "masse", "puissance", "pointe", "description"], rows)
+    print_table(["identifiant", "masse", "puissance", "pointe", "description"], rows)
     return EXIT_OK
 
 
@@ -234,7 +242,7 @@ def _tracks(_: argparse.Namespace) -> int:
                 track.description,
             ]
         )
-    _table(["identifiant", "longueur", "virages", "rayon min.", "description"], rows)
+    print_table(["identifiant", "longueur", "virages", "rayon min.", "description"], rows)
     return EXIT_OK
 
 
@@ -243,7 +251,7 @@ def _drivers(_: argparse.Namespace) -> int:
     for name in list_drivers():
         driver = load_driver(name)
         rows.append([name, driver.name, f"{100 * driver.grip_usage:.1f} %", driver.description])
-    _table(["identifiant", "nom", "adhérence visée", "description"], rows)
+    print_table(["identifiant", "nom", "adhérence visée", "description"], rows)
     return EXIT_OK
 
 
@@ -298,14 +306,14 @@ def _optimize(options: argparse.Namespace) -> int:
                 str(candidate.evaluations),
             ]
         )
-    _table(["trajectoire", "tour", "écart", "longueur", "courbure max.", "évaluations"], rows)
+    print_table(["trajectoire", "tour", "écart", "longueur", "courbure max.", "évaluations"], rows)
     fine = result.confirmation_s
     print(
         f"\nRetenue : {result.trajectory.method}, gain de {result.gain_s:.3f} s "
         f"({result.gain_percent:.2f} %), {fine[0] - fine[1]:.3f} s avec un pas divisé par deux.\n"
         f"Optimum local au mieux. {result.evaluations} évaluations, {result.compute_time_s:.1f} s."
     )
-    _print_end(options, result.warnings, result.export)
+    print_end(options, result.warnings, result.export)
     return EXIT_OK
 
 
@@ -316,7 +324,7 @@ def _setup(options: argparse.Namespace) -> int:
         max_evaluations=options.evaluations,
         **_conditions(options),
     )
-    _table(
+    print_table(
         ["réglage", "initial", "retenu"],
         [
             [name, f"{value:.3f}", f"{result.setup[name]:.3f}"]
@@ -339,7 +347,7 @@ def _setup(options: argparse.Namespace) -> int:
         f"\nGain de {result.gain_s:.3f} s, meilleur des {result.evaluations} réglages essayés, "
         f"{result.compute_time_s:.1f} s."
     )
-    _print_end(options, result.warnings, result.export)
+    print_end(options, result.warnings, result.export)
     return EXIT_OK
 
 
@@ -354,7 +362,7 @@ def _session(options: argparse.Namespace) -> int:
         **_conditions(options),
     )
     _print_session(result)
-    _print_end(options, (), lambda directory: result.export(directory, telemetry=options.telemetry))
+    print_end(options, (), lambda directory: result.export(directory, telemetry=options.telemetry))
     return EXIT_OK
 
 
@@ -365,7 +373,7 @@ def _print_session(result: SessionResult) -> None:
         f"{result.reference.vehicle.name}, {result.reference.track.name}, graine {result.seed}\n"
     )
     if len(result.laps) <= 20:
-        _table(
+        print_table(
             ["tour", "temps", *(f"S{i + 1}" for i in range(len(result.sector_ends_m))), "erreurs"],
             [
                 [
@@ -398,68 +406,61 @@ def _print_session(result: SessionResult) -> None:
 
 
 def _compare(options: argparse.Namespace) -> int:
-    results = [
-        compare_laps(options.reference, other, sectors=options.sectors) for other in options.other
-    ]
-    first = results[0]
-    if len(results) == 1:
-        _table(
-            ["secteur", "fin", first.reference.label, first.other.label, "écart"],
-            [
-                [
-                    str(index),
-                    f"{sector.end_m:.0f} m",
-                    f"{sector.reference_s:.3f} s",
-                    f"{sector.other_s:.3f} s",
-                    f"{sector.delta_s:+.3f} s",
-                ]
-                for index, sector in enumerate(first.sectors, start=1)
-            ]
-            + [
-                [
-                    "tour",
-                    "",
-                    f"{first.reference.lap_time_s:.3f} s",
-                    f"{first.other.lap_time_s:.3f} s",
-                    f"{first.lap_time_difference_s:+.3f} s",
-                ]
-            ],
-        )
-        _print_end(options, first.warnings, first.export)
+    chosen = options.reference in ("best", "median")
+    if len(options.other) == 1 and not chosen:
+        only = compare_laps(options.reference, options.other[0], sectors=options.sectors)
+        _print_pair(only, options.corners)
+        print_end(options, only.warnings, only.export)
         return EXIT_OK
-
-    print(f"Référence : {first.reference.label}, {first.reference.lap_time_s:.3f} s\n")
-    _table(
-        ["tour", "temps", "écart", *(f"écart S{i}" for i in range(1, len(first.sectors) + 1))],
+    result = compare_many(options.other, options.reference, sectors=options.sectors)
+    print(f"Référence : {result.reference.label}, {result.reference.lap_time_s:.3f} s\n")
+    corners = options.corners
+    names = [zone.zone.name for zone in result.comparisons[0].zones]
+    if not corners:
+        names = [f"S{i}" for i in range(1, len(result.comparisons[0].sectors) + 1)]
+    print_table(
+        ["tour", "temps", "écart", *(f"écart {name}" for name in names)],
         [
             [
-                result.other.label,
-                f"{result.other.lap_time_s:.3f} s",
-                f"{result.lap_time_difference_s:+.3f} s",
-                *(f"{sector.delta_s:+.3f} s" for sector in result.sectors),
+                item.other.label,
+                f"{item.other.lap_time_s:.3f} s",
+                f"{item.lap_time_difference_s:+.3f} s",
+                *(f"{part.delta_s:+.3f} s" for part in (item.zones if corners else item.sectors)),
             ]
-            for result in results
+            for item in result.comparisons
         ],
     )
 
     def export(directory: Path) -> None:
-        for index, result in enumerate(results, start=1):
-            result.export(directory / f"{index:02d}_{result.other.label.replace('/', '_')}")
+        result.export(directory)
+        for index, item in enumerate(result.comparisons, start=1):
+            item.export(directory / f"{index:02d}_{item.other.label.replace('/', '_')}")
 
-    warnings = dict.fromkeys(warning for result in results for warning in result.warnings)
-    _print_end(options, tuple(warnings), export)
+    print_end(options, result.warnings, export)
     return EXIT_OK
 
 
-def _print_end(
-    options: argparse.Namespace, warnings: Sequence[str], export: Callable[[Path], object]
-) -> None:
-    """Warnings, then the export if a directory was given."""
-    for warning in warnings:
-        print(f"Avertissement : {warning}")
-    if options.output:
-        export(options.output)
-        print(f"\nExport : {options.output}")
+def _print_pair(result: LapComparison, corners: bool) -> None:
+    first, second = result.reference, result.other
+    rows: list[tuple[str, str, float, float]] = [
+        (str(i), f"{part.end_m:.0f} m", part.reference_s, part.other_s)
+        for i, part in enumerate(result.sectors, start=1)
+    ]
+    if corners:
+        rows += [
+            (
+                part.zone.name,
+                f"{part.zone.intervals[-1][1]:.0f} m",
+                part.reference_s,
+                part.other_s,
+            )
+            for part in result.zones
+        ]
+    rows.append(("tour", "", first.lap_time_s, second.lap_time_s))
+    print_table(
+        ["partie" if corners else "secteur", "fin", first.label, second.label, "écart"],
+        [[name, end, f"{a:.3f} s", f"{b:.3f} s", f"{b - a:+.3f} s"] for name, end, a, b in rows],
+    )
 
 
 def _parse_override(text: str) -> tuple[str, Any]:
@@ -511,16 +512,10 @@ def _print_summary(result: LapResult, replay: ReplayReport | None) -> None:
         print(f"Avertissement : {warning}")
 
 
-def format_lap_time(seconds: float) -> str:
-    """Usual notation, ``1:23.456``."""
-    minutes, milliseconds = divmod(round(seconds * 1000), 60_000)
-    return f"{minutes}:{milliseconds / 1000:06.3f}"
-
-
 def _validate(options: argparse.Namespace) -> int:
     SimulationSettings(step_m=options.step)  # Same bounds as a simulation.
     checks = run_analytic_checks(options.step)
-    _table(
+    print_table(
         ["contrôle", "grandeur", "attendu", "calculé", "écart relatif", "tolérance", "verdict"],
         [
             [
@@ -544,7 +539,7 @@ def _benchmark(options: argparse.Namespace) -> int:
     vehicles = [load_vehicle(name) for name in list_vehicles()]
     tracks = [load_track(name) for name in list_tracks()]
     rows = run_benchmark(vehicles, tracks)
-    _table(
+    print_table(
         ["circuit", "véhicule", "tour", "moyenne", "max.", "min.", "relecture", "calcul"],
         [
             [
@@ -565,7 +560,7 @@ def _benchmark(options: argparse.Namespace) -> int:
     if options.convergence:
         study = run_convergence(vehicles, tracks)
         print()
-        _table(
+        print_table(
             ["circuit", "véhicule", "pas", "tour", "écart au maillage fin", "ellipse"],
             [
                 [
@@ -582,11 +577,3 @@ def _benchmark(options: argparse.Namespace) -> int:
         if options.output:
             write_rows(options.output / "convergence.csv", study)
     return EXIT_OK
-
-
-def _table(header: list[str], rows: list[list[str]]) -> None:
-    widths = [max(map(len, column)) for column in zip(header, *rows, strict=True)]
-    for row in [header, ["-" * width for width in widths], *rows]:
-        print(
-            "  ".join(cell.ljust(width) for cell, width in zip(row, widths, strict=True)).rstrip()
-        )

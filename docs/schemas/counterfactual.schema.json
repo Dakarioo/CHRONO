@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/counterfactual.schema.json",
+  "title": "CHRONO, effets contrefactuels des imperfections (counterfactual.json), version 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format", "version", "chrono_version", "session_id", "driver", "seed", "laps",
+    "sessions_driven", "effects", "total", "common_laps", "residual_s", "interactions", "zones",
+    "warnings"
+  ],
+  "$defs": {
+    "interval": {
+      "description": "Intervalle de confiance, avec son niveau et sa méthode (docs/STATISTICS.md).",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["high", "level", "low", "method"],
+      "properties": {
+        "low": { "type": "number" },
+        "high": { "type": "number" },
+        "level": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
+        "method": { "type": "string" }
+      }
+    },
+    "distribution": {
+      "description": "Description d'une série de tours. Les valeurs absentes sont nulles : trop peu de tours.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "autocorrelation", "count", "maximum", "mean", "mean_interval", "median",
+        "median_interval", "minimum", "quantiles", "std", "variance"
+      ],
+      "properties": {
+        "mean": { "type": "number" },
+        "median": { "type": "number" },
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" },
+        "count": { "type": "integer", "minimum": 1 },
+        "variance": { "type": ["number", "null"] },
+        "std": { "type": ["number", "null"] },
+        "autocorrelation": { "type": ["number", "null"] },
+        "quantiles": { "type": "object", "additionalProperties": {"type": "number"} },
+        "mean_interval": { "$ref": "#/$defs/interval" },
+        "median_interval": { "$ref": "#/$defs/interval" }
+      }
+    }
+  },
+  "properties": {
+    "format": { "const": "chrono-counterfactual" },
+    "version": { "const": "1.0.0" },
+    "chrono_version": { "type": "string" },
+    "session_id": { "description": "Identifiant de la session analysée", "type": "string" },
+    "driver": { "type": "string" },
+    "seed": { "type": ["integer", "null"] },
+    "laps": { "type": "integer" },
+    "sessions_driven": { "type": "integer" },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dimension", "name", "present", "gain", "alone", "zone_gains_s", "corner_gains",
+          "valid_laps", "neutral_valid_laps", "same_draws", "std_s", "neutral_std_s",
+          "significant"
+        ],
+        "properties": {
+          "dimension": { "type": "string" },
+          "name": { "type": "string" },
+          "present": { "type": "boolean" },
+          "gain": { "$ref": "#/$defs/distribution" },
+          "alone": { "$ref": "#/$defs/distribution" },
+          "zone_gains_s": { "type": "array", "items": {"type": "number"} },
+          "corner_gains": { "type": "array", "items": {"$ref": "#/$defs/distribution"} },
+          "valid_laps": { "type": "integer" },
+          "neutral_valid_laps": { "type": "integer" },
+          "same_draws": {
+            "description": "Mêmes événements aléatoires dans les deux sessions",
+            "type": "boolean"
+          },
+          "std_s": { "type": ["number", "null"] },
+          "neutral_std_s": { "type": ["null", "number"] },
+          "significant": { "type": "boolean" }
+        }
+      }
+    },
+    "total": { "$ref": "#/$defs/distribution" },
+    "common_laps": { "type": "integer" },
+    "residual_s": {
+      "description": "Écart total moins la somme des effets individuels. Attribué à aucune cause",
+      "type": ["number", "null"]
+    },
+    "interactions": {
+      "description": "Toujours faux dans cette version",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["first", "second", "effect"],
+        "properties": {
+          "first": { "type": "string" },
+          "second": { "type": "string" },
+          "effect": { "$ref": "#/$defs/distribution" }
+        }
+      }
+    },
+    "zones": { "type": "array", "items": {"type": "string"} },
+    "warnings": { "type": "array", "items": {"type": "string"} }
+  }
+}

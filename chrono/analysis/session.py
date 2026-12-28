@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.special import ndtri
 
 from chrono._version import ANALYSIS_FORMAT_VERSION, __version__
 from chrono.analysis.laps import rank_of
@@ -561,9 +562,7 @@ def _theoretical_best(
 
 def _wilson(count: int, total: int, level: float) -> Interval:
     """Interval of a proportion, valid for few laps and for rates close to 0."""
-    from scipy.stats import norm
-
-    z = float(norm.ppf(0.5 + 0.5 * level))
+    z = float(ndtri(0.5 + 0.5 * level))
     share = count / total
     scale = 1.0 + z * z / total
     middle = (share + z * z / (2.0 * total)) / scale

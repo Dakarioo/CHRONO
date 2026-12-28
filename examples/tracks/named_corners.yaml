@@ -1,0 +1,24 @@
+# Example of a track that names its own sectors and corners (format 1.1, see docs/SECTORS.md).
+# Positions are metres along the centerline from the start line. A corner may go through the start
+# line: its end is then smaller than its start.
+id: named_corners
+name: Le Lac
+description: Exemple de circuit fictif avec des secteurs et des virages nommés.
+format_version: 1.1.0
+width_m: 11.0
+start_line_m: 150.0
+sectors_m: [640.0, 1000.0]
+corners:
+  - {id: epingle, name: Épingle du lac, start_m: 373.0, apex_m: 453.0, end_m: 533.0}
+  - {id: bosquet, name: Le Bosquet, start_m: 835.0, apex_m: 879.0, end_m: 923.0}
+  - {id: parabolique, name: Parabolique, start_m: 1045.0, apex_m: 1137.0, end_m: 1228.0}
+  - {id: tribune, name: Virage de la tribune, start_m: 1316.0, apex_m: 1373.0, end_m: 1429.0}
+segments:
+  - {type: straight, length_m: auto}
+  - {type: corner, radius_m: 45.0, angle_deg: 180.0, transition_m: 20.0}
+  - {type: straight, length_m: 300.0}
+  - {type: corner, radius_m: 90.0, angle_deg: -45.0, transition_m: 20.0}
+  - {type: straight, length_m: 120.0}
+  - {type: corner, radius_m: 70.0, angle_deg: 135.0, transition_m: 20.0}
+  - {type: straight, length_m: auto}
+  - {type: corner, radius_m: 60.0, angle_deg: 90.0, transition_m: 20.0}

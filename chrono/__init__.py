@@ -6,13 +6,32 @@
 
 The package also searches faster lines and setups, and simulates imperfect drivers:
 :func:`optimize_trajectory`, :func:`optimize_setup`, :func:`simulate_session`.
+
+It then explains the results: :func:`analyze_session`, :func:`diagnose_session`,
+:func:`explain_session`, :func:`engineer_report`. :class:`MultiCarSimulation` drives several cars on
+the same clock, without any interaction yet.
 """
 
 import logging
 
 from chrono._version import PHYSICS_MODEL_VERSION, __version__
+from chrono.analysis import (
+    analyze_session,
+    compare_many,
+    compare_sessions,
+    explain_session,
+    restore_session,
+)
 from chrono.core.errors import ChronoError
+from chrono.diagnostics import (
+    DiagnosticThresholds,
+    diagnose_performance,
+    diagnose_session,
+    diagnose_setup,
+)
 from chrono.drivers import Driver, SessionResult, list_drivers, load_driver, simulate_session
+from chrono.engineer import engineer_report
+from chrono.multicar import CarEntry, MultiCarSimulation, simulate_together
 from chrono.optimization import (
     OptimizationResult,
     SetupResult,
@@ -37,11 +56,14 @@ logging.getLogger(__name__).addHandler(logging.NullHandler())
 
 __all__ = [
     "PHYSICS_MODEL_VERSION",
+    "CarEntry",
     "ChronoError",
+    "DiagnosticThresholds",
     "Driver",
     "Environment",
     "LapComparison",
     "LapResult",
+    "MultiCarSimulation",
     "OptimizationResult",
     "SessionResult",
     "SetupResult",
@@ -51,8 +73,16 @@ __all__ = [
     "Trajectory",
     "Vehicle",
     "__version__",
+    "analyze_session",
     "compare_laps",
+    "compare_many",
+    "compare_sessions",
     "detect_corners",
+    "diagnose_performance",
+    "diagnose_session",
+    "diagnose_setup",
+    "engineer_report",
+    "explain_session",
     "list_drivers",
     "list_tracks",
     "list_vehicles",
@@ -63,7 +93,9 @@ __all__ = [
     "optimize_setup",
     "optimize_trajectory",
     "replay_lap",
+    "restore_session",
     "simulate_lap",
     "simulate_session",
+    "simulate_together",
     "track_layout",
 ]
