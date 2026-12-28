@@ -73,6 +73,10 @@ class TrackCorner:
     apex_m: float
     end_m: float
     length_m: float
+    #: Middle part of the corner: between one third and two thirds of the direction change, extended
+    #: if needed to hold the apex.
+    apex_start_m: float
+    apex_end_m: float
     angle_deg: float
     #: Largest curvature of the centerline, averaged over the window of the detection.
     curvature_1pm: float
@@ -282,10 +286,15 @@ class _Turning:
         turned = np.maximum.accumulate(
             math.copysign(1.0, angle) * (self.heading(start + around) - first)
         )
-        if apex is None:
+
+        def reached(share: float) -> float:
+            """Distance after which a share of the direction change is done."""
             # Any point would do for a bend without direction change; it is not a corner.
-            half = float(np.interp(0.5 * turned[-1], turned, around)) if turned[-1] > 0 else 0.0
-            apex = (start + half) % self.length
+            return float(np.interp(share * turned[-1], turned, around)) if turned[-1] > 0 else 0.0
+
+        if apex is None:
+            apex = (start + reached(0.5)) % self.length
+        middle = (apex - start) % self.length
         inside = (self.position - start) % self.length <= length
         return {
             "direction": "left" if angle > 0 else "right",
@@ -293,6 +302,8 @@ class _Turning:
             "apex_m": apex,
             "end_m": end,
             "length_m": length,
+            "apex_start_m": (start + min(reached(1.0 / 3.0), middle)) % self.length,
+            "apex_end_m": (start + max(reached(2.0 / 3.0), middle)) % self.length,
             "angle_deg": math.degrees(abs(angle)),
             "curvature_1pm": max(1e-12, float(np.abs(self.mean[inside]).max(initial=0.0))),
         }

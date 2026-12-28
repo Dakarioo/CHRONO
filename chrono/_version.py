@@ -15,3 +15,5 @@ DRIVER_MODEL_VERSION = "1.1.0"
 DRIVER_SCHEMA_VERSION = "1.1.0"
 #: Version of the files that describe a track. The version 1.1 adds the sectors and the corners.
 TRACK_FORMAT_VERSION = "1.1.0"
+#: Version of the analyses, diagnostics and reports of the engineer.
+ANALYSIS_FORMAT_VERSION = "1.0.0"

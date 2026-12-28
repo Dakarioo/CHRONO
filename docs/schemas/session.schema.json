@@ -48,7 +48,7 @@
             "additionalProperties": false,
             "required": [
               "number", "id", "name", "direction", "start_m", "apex_m", "end_m", "length_m",
-              "angle_deg", "curvature_1pm", "radius_m"
+              "apex_start_m", "apex_end_m", "angle_deg", "curvature_1pm", "radius_m"
             ],
             "properties": {
               "number": { "type": "integer", "minimum": 1 },
@@ -59,6 +59,8 @@
               "apex_m": { "type": "number", "minimum": 0 },
               "end_m": { "type": "number", "minimum": 0 },
               "length_m": { "type": "number", "exclusiveMinimum": 0 },
+              "apex_start_m": { "type": "number", "minimum": 0 },
+              "apex_end_m": { "type": "number", "minimum": 0 },
               "angle_deg": { "type": "number", "minimum": 0 },
               "curvature_1pm": { "type": "number", "exclusiveMinimum": 0 },
               "radius_m": { "type": "number", "exclusiveMinimum": 0 },

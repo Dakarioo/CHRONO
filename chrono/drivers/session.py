@@ -243,7 +243,8 @@ class SessionResult:
     def export(self, directory: str | Path, *, telemetry: Kept = "best") -> Path:
         """Write ``session.json``, ``laps.csv``, ``zones.csv``, ``events.csv`` and some laps.
 
-        The telemetry of the lap 7 is written in ``lap_007.csv``.
+        The telemetry of the lap 7 is written in ``lap_007.csv``. If any lap is written, the one of
+        the engine goes with it, in ``engine``: it is what the laps are compared with.
         """
         if telemetry not in get_args(Kept):
             raise ConfigurationError(f"telemetry : {', '.join(get_args(Kept))} attendu")
@@ -314,6 +315,8 @@ class SessionResult:
         }[telemetry]
         for number in numbers:
             self.telemetry(number).write(directory / f"lap_{number:03d}.csv")
+        if numbers:
+            self.reference.export(directory / "engine")
         return directory
 
 

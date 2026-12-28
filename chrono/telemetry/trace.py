@@ -16,6 +16,7 @@ times of the parts of a complete partition always add up to the lap time.
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
@@ -27,6 +28,7 @@ import numpy as np
 from chrono.core.config import read_config
 from chrono.core.errors import ConfigurationError
 from chrono.telemetry.result import LapResult
+from chrono.telemetry.schema import DrivingState
 from chrono.tracks.geometry import FloatArray
 from chrono.tracks.layout import TrackLayout
 
@@ -38,7 +40,12 @@ OPTIONAL_CHANNELS = (
     "path_curvature_1pm",
     "grip_usage",
     "effort",
+    "power_limited",
+    "traction_limited",
 )
+#: Share of the driving force of the engine from which the throttle counts as fully open, and share
+#: of the grip from which the tyres count as the limit.
+FULL_THROTTLE, FULL_GRIP = 0.99, 0.97
 
 
 class Channels(Protocol):
@@ -53,6 +60,8 @@ class LapContext:
 
     track_id: str | None = None
     vehicle_id: str | None = None
+    #: Hash of the parameters of the car: two setups of the same car have different ones.
+    vehicle_key: str | None = None
     #: ``None`` for the engine too: see ``kind``.
     driver_id: str | None = None
     #: ``engine``, ``driver``, or ``None`` if unknown.
@@ -75,6 +84,7 @@ class LapContext:
                 "kind",
                 "track_id",
                 "vehicle_id",
+                "vehicle_key",
                 "driver_id",
                 "lap",
                 "run_id",
@@ -173,6 +183,7 @@ def engine_context(lap: LapResult) -> LapContext:
     return LapContext(
         track_id=layout.track_id if layout else lap.track.id,
         vehicle_id=lap.vehicle.id,
+        vehicle_key=vehicle_key(lap.vehicle.to_dict()),
         kind="engine",
         run_id=lap.simulation_id,
         physics_model_version=lap.physics_model_version,
@@ -180,6 +191,12 @@ def engine_context(lap: LapResult) -> LapContext:
         layout=layout,
         valid=True,
     )
+
+
+def vehicle_key(parameters: Mapping[str, Any]) -> str:
+    """Identify a car by its parameters, whatever its name."""
+    text = json.dumps(parameters, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 
 def build_trace(
@@ -217,13 +234,37 @@ def _channels(data: Channels | Mapping[str, FloatArray], speed: FloatArray) -> d
         effort = _share(np.maximum(force, 0.0)) - _share(np.maximum(-force, 0.0))
     elif throttle is not None and brake is not None:
         effort = _share(throttle) - _share(brake)
+    power, traction = _limits(data, effort)
     found = {
         "acceleration_mps2": _optional(data, "longitudinal_acceleration_mps2"),
         "path_curvature_1pm": None if lateral is None else lateral / np.maximum(speed, 0.1) ** 2,
         "grip_usage": _optional(data, "grip_usage"),
         "effort": effort,
+        "power_limited": power,
+        "traction_limited": traction,
     }
     return {name: values for name, values in found.items() if values is not None}
+
+
+def _limits(
+    data: Channels | Mapping[str, FloatArray], effort: FloatArray | None
+) -> tuple[FloatArray | None, FloatArray | None]:
+    """Where the car can only accelerate less than its driver may want: 1 there, 0 elsewhere.
+
+    The engine says it directly. For a driven lap, the engine is the limit when the throttle is
+    fully open, and the tyres are when the whole grip is used while accelerating.
+    """
+    try:
+        state = np.asarray(data["state"])
+    except KeyError:
+        throttle, grip = _optional(data, "throttle"), _optional(data, "grip_usage")
+        if throttle is None or grip is None or effort is None:
+            return None, None
+        full = throttle >= FULL_THROTTLE
+        sliding = ~full & (grip >= FULL_GRIP) & (effort > 0.0)
+        return full.astype(np.float64), sliding.astype(np.float64)
+    power = np.isin(state, (DrivingState.POWER_LIMITED, DrivingState.REV_LIMITED))
+    return power.astype(np.float64), (state == DrivingState.TRACTION_LIMITED).astype(np.float64)
 
 
 def _optional(data: Channels | Mapping[str, FloatArray], name: str) -> FloatArray | None:
@@ -274,9 +315,13 @@ def read_trace(path: str | Path) -> LapTrace:
     )
     names += [name for name in extra if name in rows[0]]
     try:
-        data = {name: np.array([float(row[name]) for row in rows]) for name in names}
+        data: dict[str, Any] = {
+            name: np.array([float(row[name]) for row in rows]) for name in names
+        }
     except (TypeError, ValueError) as error:
         raise ConfigurationError(f"{path} : valeur numérique illisible ({error})") from error
+    if "state" in rows[0]:
+        data["state"] = np.array([row["state"] for row in rows])
     if not recent:
         data["track_distance_m"] = data["distance_m"]
     label = path.parent.name if path.name == "telemetry.csv" else f"{path.parent.name}/{path.stem}"
@@ -293,6 +338,7 @@ def read_context(path: Path) -> LapContext:
         return LapContext(
             track_id=_get(data, "track", "id"),
             vehicle_id=_get(data, "vehicle", "id"),
+            vehicle_key=vehicle_key(data["vehicle"]) if "vehicle" in data else None,
             kind="engine",
             run_id=data.get("simulation_id"),
             physics_model_version=data.get("physics_model_version"),
@@ -307,6 +353,7 @@ def read_context(path: Path) -> LapContext:
         return LapContext(
             track_id=_get(data, "track", "id"),
             vehicle_id=_get(data, "vehicle", "id"),
+            vehicle_key=vehicle_key(data["vehicle"]) if "vehicle" in data else None,
             driver_id=_get(data, "driver", "id"),
             kind="driver",
             lap=number,

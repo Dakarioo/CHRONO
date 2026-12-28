@@ -1,11 +1,21 @@
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Callable
 from functools import cache
 
 import pytest
 
-from chrono import LapResult, SimulationSettings, load_track, load_vehicle, simulate_lap
+from chrono import (
+    LapResult,
+    SessionResult,
+    SimulationSettings,
+    load_driver,
+    load_track,
+    load_vehicle,
+    simulate_lap,
+    simulate_session,
+)
 
 VEHICLES = ("club_sport", "touring_race", "prototype")
 TRACKS = ("oval", "technical", "fast")
@@ -23,6 +33,22 @@ def _lap(vehicle: str, track: str, model: str = "auto") -> LapResult:
 def bundled_lap() -> Callable[..., LapResult]:
     """Laps with the default settings, each computed once for the whole session."""
     return _lap
+
+
+@cache
+def _session(
+    vehicle: str, track: str, driver: str, laps: int, *defects: tuple[str, float]
+) -> SessionResult:
+    pilot = load_driver(driver)
+    if defects:
+        pilot = dataclasses.replace(pilot, id="isolated", **dict(defects))
+    return simulate_session(load_vehicle(vehicle), load_track(track), pilot, laps, seed=3)
+
+
+@pytest.fixture(scope="session")
+def driven() -> Callable[..., SessionResult]:
+    """Sessions computed once. ``defects`` are the only imperfections added to the driver."""
+    return _session
 
 
 @pytest.fixture(params=LAPS, ids="-".join)
