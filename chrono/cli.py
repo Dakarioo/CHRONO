@@ -139,11 +139,11 @@ def _parser() -> argparse.ArgumentParser:
         _add_vehicle_options(command)
         command.set_defaults(run=_session)
 
-    command = commands.add_parser("compare", help="comparer deux tours exportés, mètre par mètre")
+    command = commands.add_parser("compare", help="comparer des tours exportés, mètre par mètre")
     command.add_argument(
         "reference", type=Path, help="répertoire d'export ou fichier CSV d'un tour"
     )
-    command.add_argument("other", type=Path, help="tour comparé au premier")
+    command.add_argument("other", type=Path, nargs="+", help="tours comparés au premier")
     command.add_argument("--sectors", type=int, default=3, help="nombre de secteurs")
     command.add_argument("-o", "--output", type=Path, help="répertoire d'export")
     command.set_defaults(run=_compare)
@@ -397,30 +397,55 @@ def _print_session(result: SessionResult) -> None:
 
 
 def _compare(options: argparse.Namespace) -> int:
-    result = compare_laps(options.reference, options.other, sectors=options.sectors)
+    results = [
+        compare_laps(options.reference, other, sectors=options.sectors) for other in options.other
+    ]
+    first = results[0]
+    if len(results) == 1:
+        _table(
+            ["secteur", "fin", first.reference.label, first.other.label, "écart"],
+            [
+                [
+                    str(index),
+                    f"{sector.end_m:.0f} m",
+                    f"{sector.reference_s:.3f} s",
+                    f"{sector.other_s:.3f} s",
+                    f"{sector.delta_s:+.3f} s",
+                ]
+                for index, sector in enumerate(first.sectors, start=1)
+            ]
+            + [
+                [
+                    "tour",
+                    "",
+                    f"{first.reference.lap_time_s:.3f} s",
+                    f"{first.other.lap_time_s:.3f} s",
+                    f"{first.lap_time_difference_s:+.3f} s",
+                ]
+            ],
+        )
+        _print_end(options, (), first.export)
+        return EXIT_OK
+
+    print(f"Référence : {first.reference.label}, {first.reference.lap_time_s:.3f} s\n")
     _table(
-        ["secteur", "fin", result.reference.label, result.other.label, "écart"],
+        ["tour", "temps", "écart", *(f"écart S{i}" for i in range(1, options.sectors + 1))],
         [
             [
-                str(index),
-                f"{sector.end_m:.0f} m",
-                f"{sector.reference_s:.3f} s",
-                f"{sector.other_s:.3f} s",
-                f"{sector.delta_s:+.3f} s",
-            ]
-            for index, sector in enumerate(result.sectors, start=1)
-        ]
-        + [
-            [
-                "tour",
-                "",
-                f"{result.reference.lap_time_s:.3f} s",
+                result.other.label,
                 f"{result.other.lap_time_s:.3f} s",
                 f"{result.lap_time_difference_s:+.3f} s",
+                *(f"{sector.delta_s:+.3f} s" for sector in result.sectors),
             ]
+            for result in results
         ],
     )
-    _print_end(options, (), result.export)
+
+    def export(directory: Path) -> None:
+        for index, result in enumerate(results, start=1):
+            result.export(directory / f"{index:02d}_{result.other.label.replace('/', '_')}")
+
+    _print_end(options, (), export)
     return EXIT_OK
 
 

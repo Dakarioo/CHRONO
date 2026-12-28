@@ -110,6 +110,17 @@ def test_from_the_trajectory_to_the_comparison(
     gap = json.loads((tmp_path / "gap" / "comparison.json").read_text(encoding="utf-8"))
     assert gap["lap_time_difference_s"] < 0
 
+    laps = [str(tmp_path / "line"), str(lap)]
+    assert main(["compare", str(tmp_path / "axe"), *laps, "-o", str(tmp_path / "gaps")]) == 0
+    output = capsys.readouterr().out
+    assert "Référence : axe" in output
+    assert "écart S3" in output
+    folders = sorted(path.name for path in (tmp_path / "gaps").iterdir())
+    assert folders == ["01_line", "02_drive_lap_001"]
+    # The second folder holds the comparison written above.
+    text = (tmp_path / "gaps" / folders[1] / "comparison.csv").read_bytes()
+    assert text == (tmp_path / "gap" / "comparison.csv").read_bytes()
+
 
 def test_curvature_objective(capsys: pytest.CaptureFixture[str]) -> None:
     options = ["--objective", "curvature", "--step", "2", "--spacing", "40"]

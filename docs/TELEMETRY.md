@@ -187,3 +187,6 @@ pédales, les températures et l'usure n'existent pas dans le modèle. Elles ne 
 l'axe, même si leurs lignes n'ont pas la même longueur. Les écarts valent toujours « autre moins
 référence ». Les fichiers `telemetry.csv` de la version 1.0.0 restent lisibles : ils ne contiennent pas
 l'abscisse, mais leurs tours suivaient l'axe.
+
+`chrono compare` accepte plusieurs tours après la référence. Il affiche alors un tableau des écarts, et
+l'option `--output` crée un sous-dossier par tour comparé : `01_nom`, `02_nom`, etc.
