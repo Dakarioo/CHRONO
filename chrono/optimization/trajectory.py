@@ -37,10 +37,13 @@ from chrono.vehicles.model import Vehicle
 logger = logging.getLogger(__name__)
 
 ObjectiveName = Literal["lap_time", "curvature"]
-#: Version of ``optimization.json`` and ``convergence.csv``.
-OPTIMIZATION_FORMAT_VERSION = "1.0.0"
+#: Version of ``optimization.json`` and ``convergence.csv``. Since the version 1.1, each start has a
+#: single search: the one named ``final`` in the version 1.0 does not exist any more.
+OPTIMIZATION_FORMAT_VERSION = "1.1.0"
 #: Standard deviation (m) of the disturbance that gives the last starting point.
 _PERTURBATION_M = 1.0
+#: Fewer evaluations than this cannot finish a search: another start is then not worth trying.
+_SHORTEST_SEARCH = 50
 #: The gain must reach this share of its value on a mesh twice finer.
 _CONFIRMED_SHARE = 0.9
 
@@ -199,9 +202,9 @@ def optimize_trajectory(
     """Look for a trajectory that is better than the centerline.
 
     * ``curvature`` minimises ``∫ κ² ds``. It only depends on the track.
-    * ``lap_time`` minimises the lap time of this vehicle. Half of ``max_evaluations`` is shared by
-      three starts (minimum curvature, centerline, disturbed minimum curvature); the other half
-      continues the best one.
+    * ``lap_time`` minimises the lap time of this vehicle, from the trajectory of minimum curvature.
+      Once this search has converged, what is left of ``max_evaluations`` goes to two other starts,
+      the centerline then a disturbed minimum curvature. The best trajectory wins.
 
     The searches use a mesh of ``search_step_m``. Every candidate is then checked: geometry, lap
     with ``settings``, and same gain on a mesh twice finer for the winner. A refused or slower
@@ -226,7 +229,9 @@ def optimize_trajectory(
         smooth = searches["minimum_curvature"].unknowns
         searches |= _search_lap_time(function, smooth, max_evaluations, seed)
         failures = function.failures
-    last = next(reversed(searches.values()))
+    # The search that gives the best trajectory of the objective, the only one for the curvature.
+    wanted = [s for name, s in searches.items() if name != "minimum_curvature"]
+    last = min(wanted, key=lambda s: s.value) if wanted else searches["minimum_curvature"]
 
     def simulate(path: Track | Trajectory, step_m: float) -> LapResult:
         finer = dataclasses.replace(settings, step_m=step_m)
@@ -319,7 +324,12 @@ def optimize_trajectory(
 def _search_lap_time(
     function: LapTime, smooth: FloatArray, max_evaluations: int, seed: int
 ) -> dict[str, Search]:
-    """Several short searches, then a longer one from the best point."""
+    """Search from the best start until it converges, then from the others with what is left.
+
+    A long search beats several short ones: after a few dozen evaluations, the start that leads is
+    often not the one that ends first, and a search that goes on elsewhere forgets what it learned.
+    ``scripts/reserves_study.py`` measures it.
+    """
     problem = function.problem
     noise = np.random.default_rng(seed).normal(0.0, _PERTURBATION_M, problem.size)
     starts = {
@@ -327,14 +337,11 @@ def _search_lap_time(
         "from_centerline": problem.clip(np.zeros(problem.size)),
         "from_disturbed": problem.clip(smooth + noise),
     }
-    share = max(2, max_evaluations // (2 * len(starts)))
-    searches = {
-        name: minimise_with_metric(function, problem, start, max_evaluations=share)
-        for name, start in starts.items()
-    }
-    used = sum(search.evaluations for search in searches.values())
-    best = min(searches.values(), key=lambda search: search.value)
-    searches["final"] = minimise_with_metric(
-        function, problem, best.unknowns, max_evaluations=max(2, max_evaluations - used)
-    )
+    searches: dict[str, Search] = {}
+    left = max_evaluations
+    for name, start in starts.items():
+        if searches and left < _SHORTEST_SEARCH:
+            break
+        searches[name] = minimise_with_metric(function, problem, start, max_evaluations=left)
+        left -= searches[name].evaluations
     return searches

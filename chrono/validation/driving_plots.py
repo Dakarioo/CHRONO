@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -119,8 +120,11 @@ def plot_search(results: Sequence[OptimizationResult]) -> Figure:
     figure = _figure(11, 3.8, f"Convergence de la recherche, {results[0].lap.vehicle.name}")
     panels = figure.subplots(1, len(results), squeeze=False)[0]
     for axes, result in zip(panels, results, strict=True):
-        used = 0
+        best = math.inf
         for name, color in zip(_START_NAMES, _COLORS, strict=True):
+            # A start is skipped when the first ones used the whole budget.
+            if name not in result.searches:
+                continue
             history = result.searches[name].history
             axes.plot(
                 range(1, len(history) + 1),
@@ -129,16 +133,7 @@ def plot_search(results: Sequence[OptimizationResult]) -> Figure:
                 linewidth=1.8,
                 label=_START_NAMES[name],
             )
-            used = max(used, len(history))
-        history = result.searches["final"].history
-        axes.plot(
-            range(used, used + len(history)),
-            history,
-            color=_INK,
-            linewidth=1.8,
-            label="suite de la meilleure",
-        )
-        best = min(history)
+            best = min(best, *history)
         # The first evaluations are far slower: the panel shows what happens near the best time.
         axes.set_ylim(best - 0.1, best + 0.06 * best)
         _style(axes, result.problem.track.name, x="Évaluations", y="s" if axes is panels[0] else "")

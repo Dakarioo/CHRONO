@@ -111,3 +111,22 @@ def test_invalid_requests() -> None:
         optimize_trajectory(vehicle, track, max_evaluations=1)
     with pytest.raises(ConfigurationError, match="trop étroit"):
         optimize_trajectory(vehicle, track, margin_m=8.0)
+
+
+def test_starts_take_turns_until_the_budget_is_used() -> None:
+    """The first start is never cut short to try another one."""
+    car, track = load_vehicle("touring_race"), load_track("oval")
+    settings = SimulationSettings(step_m=2.0)
+    options = {"settings": settings, "search_step_m": 5.0, "spacing_m": 40.0}
+    short = optimize_trajectory(car, track, max_evaluations=20, **options)
+    assert set(short.searches) == {"minimum_curvature", "from_curvature"}
+    assert not short.converged
+    long = optimize_trajectory(car, track, max_evaluations=400, **options)
+    names = list(long.searches)
+    assert names[:3] == ["minimum_curvature", "from_curvature", "from_centerline"]
+    assert long.searches["from_curvature"].converged
+    # The first search goes through the same points, then further.
+    first = long.searches["from_curvature"].history
+    assert first[:20] == short.searches["from_curvature"].history
+    assert long.lap.lap_time_s <= short.lap.lap_time_s
+    assert long.converged

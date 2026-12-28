@@ -1,0 +1,7 @@
+vehicle,curvature_change_percent,lap_time_change_percent
+club_sport,1,0.276602
+club_sport,-1,-0.278804
+touring_race,1,0.286315
+touring_race,-1,-0.289711
+prototype,1,0.403327
+prototype,-1,-0.40926

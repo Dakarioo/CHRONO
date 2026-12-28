@@ -89,8 +89,9 @@ def test_trajectory_figures(optimised: OptimizationResult, tmp_path: Path) -> No
 
 def test_search_figure(optimised: OptimizationResult) -> None:
     (panel,) = driving_plots.plot_search([optimised]).axes
-    assert len(panel.lines) == 4
-    assert min(line.get_ydata()[-1] for line in panel.lines) == optimised.searches["final"].value
+    # The budget is too small for a second start.
+    assert len(panel.lines) == 1
+    assert panel.lines[0].get_ydata()[-1] == optimised.searches["from_curvature"].value
 
 
 def test_setup_figure() -> None:

@@ -1,0 +1,13 @@
+track,vehicle,place,lap_time_s,median_relative_error,largest_relative_error,median_change_after_1_cm,largest_change_after_1_cm
+fast,touring_race,start,77.1334,3.29069e-06,1.35879e-05,0.0164446,0.0768213
+fast,touring_race,after_60,75.4623,0.000115769,0.0841752,0.850807,1.45843
+fast,prototype,start,62.5769,9.53581e-06,3.95207e-05,0.00782052,0.0261492
+fast,prototype,after_60,60.2489,7.21453e-05,0.00019149,0.507805,1.69343
+fast,club_sport,start,101.737,1.26231e-05,4.38122e-05,0.225402,1.25604
+fast,club_sport,after_60,100.109,0.000129371,0.000320214,1.37048,1.90066
+technical,touring_race,start,59.3526,0.000100843,0.000170076,0.018147,0.067614
+technical,touring_race,after_60,58.0829,0.000248009,0.00113116,0.294836,0.657609
+technical,prototype,start,52.7707,6.90091e-05,0.000244516,0.00201621,0.0561409
+technical,prototype,after_60,51.6173,5.04858e-05,0.000126849,0.692579,1.09998
+oval,touring_race,start,32.6507,2.59297e-05,8.30602e-05,0.321233,0.947882
+oval,touring_race,after_60,31.4689,0.00119744,0.00420401,1.56628,1.91786
