@@ -119,7 +119,7 @@ class OffsetCenterline:
                 f"décalage de {state.offset[index]:.2f} m trop proche du centre de courbure de "
                 f"l'axe, à {base.length_m * index / (4 * count):.0f} m"
             )
-        self._arc = ArcLength(knots, lambda s: self.state(s).speed, nodes=4)
+        self._arc = ArcLength(knots, self._speed, nodes=4)
 
     @property
     def length_m(self) -> float:
@@ -142,6 +142,9 @@ class OffsetCenterline:
         speed = np.hypot(stretch, first)
         numerator = stretch * (stretch * kappa + second) + first * (2.0 * first * kappa + n * rate)
         return OffsetState(position, n, first, stretch, speed, numerator / speed**3)
+
+    def _speed(self, position: FloatArray) -> FloatArray:
+        return self.state(position).speed
 
     def bend(self, distance: FloatArray) -> tuple[FloatArray, FloatArray]:
         curvature = self.state(self.position(distance)).curvature

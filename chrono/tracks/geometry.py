@@ -262,7 +262,7 @@ class SplineCenterline:
         self._velocity = self._spline.derivative(1)
         self._second = self._spline.derivative(2)
         self._third = self._spline.derivative(3)
-        self._arc = ArcLength(self._knots, lambda t: np.hypot(*self._velocity(t).T))
+        self._arc = ArcLength(self._knots, self._speed)
 
         fine = np.linspace(0.0, self._knots[-1], 20 * len(points) + 1)
         _check_radius(float(np.abs(self._curvature(fine)).max()))
@@ -279,6 +279,9 @@ class SplineCenterline:
     @property
     def breaks(self) -> FloatArray:
         return self._arc.distance(self._knots)
+
+    def _speed(self, parameter: FloatArray) -> FloatArray:
+        return np.asarray(np.hypot(*self._velocity(parameter).T), dtype=np.float64)
 
     def _curvature(self, parameter: FloatArray) -> FloatArray:
         velocity, second = self._velocity(parameter), self._second(parameter)

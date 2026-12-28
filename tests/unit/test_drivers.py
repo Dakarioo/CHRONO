@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import pickle
 from pathlib import Path
 
 import numpy as np
@@ -320,3 +321,13 @@ def test_session_export(attacker: SessionResult, tmp_path: Path) -> None:
     assert [path.name for path in tmp_path.glob("lap_*.csv")] == [f"lap_{best:03d}.csv"]
     with pytest.raises(ConfigurationError, match="telemetry"):
         attacker.export(tmp_path, telemetry="some")  # type: ignore[arg-type]
+
+
+def test_results_can_be_sent_to_another_process() -> None:
+    """Users compute many cases in parallel. Nothing in a result may then be a local function."""
+    line = constant_offset(load_track("oval"), 1.0)
+    result = simulate_session(load_vehicle("club_sport"), line, load_driver("erratic"), 2)
+    copy = pickle.loads(pickle.dumps(result))  # noqa: S301
+    assert copy.laps == result.laps
+    assert copy.session_id == result.session_id
+    assert copy.telemetry(2)["x_m"].tolist() == result.telemetry(2)["x_m"].tolist()
