@@ -96,7 +96,7 @@ L'adhérence ne dépend pas de la charge, ce qui avantage les voitures à fort a
 ## Développement
 
 ```bash
-uv run pytest --cov
+uv run pytest -n auto --cov
 uv run ruff check . && uv run ruff format --check .
 uv run mypy
 uv run python scripts/build_report_assets.py   # tableaux et figures de reports/

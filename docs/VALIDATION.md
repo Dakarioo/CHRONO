@@ -53,7 +53,7 @@ virages les plus serrés. Cet excès diminue avec le pas. Les tableaux complets 
 
 ```bash
 uv sync --all-extras
-uv run pytest --cov
+uv run pytest -n auto --cov
 uv run chrono validate
 uv run python scripts/build_report_assets.py
 ```
