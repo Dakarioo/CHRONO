@@ -93,6 +93,18 @@ def physics(case: tuple[str, str]) -> Row:
     return row
 
 
+def steering_rate(lap: LapResult, window_s: float = 0.1) -> float:
+    """Fastest turn of the front wheels (deg/s), over 0.1 s, if the tyres did not slip.
+
+    The model does not limit it. A line that needs a much higher rate than the track itself could
+    not be driven.
+    """
+    wheelbase = lap.vehicle.chassis.wheelbase_m if lap.vehicle.chassis else 0.0
+    angle = np.degrees(np.arctan(wheelbase * lap.telemetry["curvature_1pm"]))
+    times = np.arange(0.0, lap.lap_time_s, window_s)
+    return float(np.abs(np.diff(np.interp(times, lap.telemetry["time_s"], angle))).max() / window_s)
+
+
 def lines(case: tuple[str, str]) -> tuple[list[Row], OptimizationResult]:
     """Centerline, minimum curvature and minimum time for one car on one track."""
     vehicle, track = load_vehicle(case[1]), load_track(case[0])
@@ -117,6 +129,7 @@ def lines(case: tuple[str, str]) -> tuple[list[Row], OptimizationResult]:
             "gain_percent": 100 * gain / references[0.5],
             "length_m": path.length_m,
             "max_curvature_1pm": float(np.abs(lap.profile.curvature_1pm).max()),
+            "steering_rate_degps": steering_rate(lap),
             "min_edge_distance_m": path.report.min_edge_distance_m
             if isinstance(path, Trajectory)
             else "",
@@ -198,6 +211,7 @@ def search_setting(job: tuple[str, str, Row]) -> Row:
         "lap_time_s": result.lap.lap_time_s,
         "gain_s": result.gain_s,
         "confirmed_gain_s": result.confirmation_s[0] - result.confirmation_s[1],
+        "steering_rate_degps": steering_rate(result.lap),
         "converged": result.converged,
         "evaluations": result.evaluations,
         "search_time_s": result.compute_time_s,
@@ -224,16 +238,17 @@ def generic_method(track: str) -> Row:
 
     bounds = list(zip(*problem.bounds, strict=True))
     minimize(evaluate, start, jac=True, method="L-BFGS-B", bounds=bounds, options={"maxfun": 300})
-    lap_time = _lap(vehicle, problem.trajectory(problem.clip(best), "minimum_time"), 0.5).lap_time_s
+    lap = _lap(vehicle, problem.trajectory(problem.clip(best), "minimum_time"), 0.5)
     return {
         "track": track,
         "vehicle": STUDY_VEHICLE,
         "setting": "method",
         "value": "L-BFGS-B",
         "unknowns": problem.size,
-        "lap_time_s": lap_time,
-        "gain_s": _lap(vehicle, load_track(track), 0.5).lap_time_s - lap_time,
+        "lap_time_s": lap.lap_time_s,
+        "gain_s": _lap(vehicle, load_track(track), 0.5).lap_time_s - lap.lap_time_s,
         "confirmed_gain_s": "",
+        "steering_rate_degps": steering_rate(lap),
         "converged": len(values) < 300,
         "evaluations": len(values),
         "search_time_s": time.perf_counter() - started,
@@ -260,23 +275,27 @@ def performance() -> list[Row]:
     """Durations of the basic operations. Run alone, so that nothing else uses the processor."""
     rows = []
 
-    def measure(name: str, action: Callable[[], object], repeat: int, unit: str = "") -> None:
+    def measure(
+        name: str, action: Callable[[], object], repeat: int, case: str, memory: bool = True
+    ) -> None:
         durations = []
         for _ in range(repeat):
             started = time.perf_counter()
             action()
             durations.append(time.perf_counter() - started)
-        tracemalloc.start()
-        action()
-        peak = tracemalloc.get_traced_memory()[1]
-        tracemalloc.stop()
+        peak: float | str = ""
+        if memory:  # Apart, because tracing the memory makes everything several times slower.
+            tracemalloc.start()
+            action()
+            peak = tracemalloc.get_traced_memory()[1] / 1e6
+            tracemalloc.stop()
         rows.append(
             {
                 "operation": name,
-                "case": unit,
+                "case": case,
                 "median_s": statistics.median(durations),
                 "repeats": repeat,
-                "peak_memory_mb": peak / 1e6,
+                "peak_memory_mb": peak,
             }
         )
 
@@ -301,7 +320,13 @@ def performance() -> list[Row]:
     measure("optimisation, 60 évaluations", action, 1, "technical")
     driver = load_driver("attacker")
     measure("session de 10 tours", partial(simulate_session, vehicle, track, driver, 10), 3, "fast")
-    measure("session de 50 tours", partial(simulate_session, vehicle, track, driver, 50), 1, "fast")
+    measure(
+        "session de 50 tours",
+        partial(simulate_session, vehicle, track, driver, 50),
+        1,
+        "fast",
+        memory=False,
+    )
     return rows
 
 

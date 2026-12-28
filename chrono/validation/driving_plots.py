@@ -92,8 +92,8 @@ def plot_line_effect(centerline: LapResult, optimised: LapResult) -> Figure:
     """Curvature, speed and time gained, at the same positions along the track."""
     comparison = compare_laps(centerline, optimised)
     title = (
-        f"{optimised.vehicle.name}, circuit {comparison.reference.label.split(', ')[-1]} : effet "
-        f"de la trajectoire de temps minimal ({comparison.lap_time_difference_s:+.2f} s)"
+        f"{optimised.vehicle.name}, circuit {centerline.track.name} : effet de la trajectoire de "
+        f"temps minimal ({-comparison.lap_time_difference_s:.2f} s gagnées)"
     )
     figure = _figure(9.5, 7, title)
     curvature, speed, gain = figure.subplots(3, 1, sharex=True, height_ratios=[2, 3, 2])
