@@ -148,25 +148,32 @@ class SegmentCenterline:
         return PathPoints(self._x[index] + dx, self._y[index] + dy, heading, curvature)
 
 
+def check_points(points: FloatArray) -> FloatArray:
+    """Reference points of a closed line, as an array of distinct finite positions."""
+    points = np.asarray(points, dtype=np.float64)
+    if points.ndim != 2 or points.shape[1] != 2 or len(points) < 4:
+        raise TrackGeometryError("au moins quatre points [x, y] sont nécessaires")
+    if not np.isfinite(points).all():
+        raise TrackGeometryError("points : valeurs finies attendues")
+    chords = np.hypot(*(np.roll(points, -1, axis=0) - points).T)
+    if chords.min() < MINIMUM_SPACING_M:
+        index = int(chords.argmin())
+        raise TrackGeometryError(
+            f"segment de longueur nulle ou presque après le point {index} "
+            f"({chords[index]:.4f} m). La boucle est refermée automatiquement : ne pas répéter "
+            "le premier point"
+        )
+    return points
+
+
 class SplineCenterline:
     """Periodic cubic spline through reference points, re-parameterised by arc length."""
 
     def __init__(self, points: FloatArray) -> None:
-        points = np.asarray(points, dtype=np.float64)
-        if points.ndim != 2 or points.shape[1] != 2 or len(points) < 4:
-            raise TrackGeometryError("au moins quatre points [x, y] sont nécessaires")
-        if not np.isfinite(points).all():
-            raise TrackGeometryError("points : valeurs finies attendues")
+        points = check_points(points)
         closed = np.vstack([points, points[:1]])
-        chords = np.hypot(*np.diff(closed, axis=0).T)
-        if chords.min() < MINIMUM_SPACING_M:
-            index = int(chords.argmin())
-            raise TrackGeometryError(
-                f"segment de longueur nulle ou presque après le point {index} "
-                f"({chords[index]:.4f} m). La boucle est refermée automatiquement : ne pas répéter "
-                "le premier point"
-            )
         # The chord length as a parameter keeps the parametric speed close to 1.
+        chords = np.hypot(*np.diff(closed, axis=0).T)
         self._knots = np.concatenate([[0.0], np.cumsum(chords)])
         self._spline = CubicSpline(self._knots, closed, bc_type="periodic")
         self._velocity = self._spline.derivative(1)

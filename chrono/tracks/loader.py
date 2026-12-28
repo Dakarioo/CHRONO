@@ -23,11 +23,15 @@ from chrono.tracks.geometry import (
     CurvaturePiece,
     SegmentCenterline,
     SplineCenterline,
+    check_points,
     integrate_direction,
 )
 from chrono.tracks.model import Track
+from chrono.tracks.smoothing import smooth_points
 
 AUTO = "auto"
+#: Fewer points than this do not tell the noise from the shape of the track.
+MINIMUM_NOISY_POINTS = 20
 
 
 def list_tracks() -> list[str]:
@@ -51,14 +55,23 @@ def track_from_dict(data: Mapping[str, Any]) -> Track:
         data,
         "circuit",
         required=("id", "name"),
-        optional=("description", "start_line_m", "width_m", "segments", "points"),
+        optional=(
+            "description",
+            "start_line_m",
+            "width_m",
+            "segments",
+            "points",
+            "points_noise_m",
+        ),
     )
     if ("segments" in data) == ("points" in data):
         raise ConfigurationError("circuit : « segments » ou « points » attendu, un seul des deux")
+    if "points_noise_m" in data and "points" not in data:
+        raise ConfigurationError("points_noise_m : réservé aux circuits définis par « points »")
     centerline = (
         _centerline_from_segments(data["segments"])
         if "segments" in data
-        else _centerline_from_points(data["points"])
+        else _centerline_from_points(data["points"], data.get("points_noise_m", 0.0))
     )
     return Track(
         id=data["id"],
@@ -71,7 +84,8 @@ def track_from_dict(data: Mapping[str, Any]) -> Track:
     )
 
 
-def _centerline_from_points(points: object) -> Centerline:
+def _centerline_from_points(points: object, noise: Any) -> Centerline:
+    """Interpolate the points, or smooth them first if they are declared noisy."""
     if not isinstance(points, list):
         raise ConfigurationError("points : liste de couples [x, y] attendue")
     for index, point in enumerate(points):
@@ -79,7 +93,16 @@ def _centerline_from_points(points: object) -> Centerline:
             raise ConfigurationError(f"points[{index}] : couple [x, y] attendu")
         for value in point:
             check_number(f"points[{index}]", value)
-    return SplineCenterline(np.array(points, dtype=np.float64))
+    values = check_points(np.array(points, dtype=np.float64))
+    if noise != AUTO:
+        check_number("points_noise_m", noise, ge=0, le=5)
+    if noise == 0:
+        return SplineCenterline(values)
+    if len(values) < MINIMUM_NOISY_POINTS:
+        raise ConfigurationError(
+            f"points_noise_m : au moins {MINIMUM_NOISY_POINTS} points sont nécessaires au lissage"
+        )
+    return SplineCenterline(smooth_points(values, None if noise == AUTO else noise))
 
 
 def _centerline_from_segments(segments: object) -> Centerline:
