@@ -1,6 +1,6 @@
 """Versions of the package, of the physical model and of the exported formats."""
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 #: Most recent physical model. Changes whenever the same inputs may give different physical results.
 #: Each result records the version it was really computed with, which can be an older one.

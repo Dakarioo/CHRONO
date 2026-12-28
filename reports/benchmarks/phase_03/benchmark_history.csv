@@ -1,0 +1,25 @@
+run,chrono,operation,case,median_s,minimum_s,repeats
+1,0.2.0,"tour, modèle 2.0","fast, pas 0,5 m",0.311469,0.288689,9
+1,0.2.0,évaluation avec gradient,"fast, pas 2 m",0.0842245,0.082852,15
+1,0.2.0,session de 10 tours,fast,4.76392,2.69737,5
+1,0.2.0,session de 50 tours,fast,10.3194,9.85819,3
+1,0.3.0,"tour, modèle 2.0","fast, pas 0,5 m",0.648298,0.342369,9
+1,0.3.0,évaluation avec gradient,"fast, pas 2 m",0.107393,0.0953067,15
+1,0.3.0,session de 10 tours,fast,2.5778,2.39411,5
+1,0.3.0,session de 50 tours,fast,5.53507,5.45114,3
+2,0.2.0,"tour, modèle 2.0","fast, pas 0,5 m",0.316539,0.287238,9
+2,0.2.0,évaluation avec gradient,"fast, pas 2 m",0.0935625,0.0819202,15
+2,0.2.0,session de 10 tours,fast,2.37482,2.16498,5
+2,0.2.0,session de 50 tours,fast,5.04402,4.99852,3
+2,0.3.0,"tour, modèle 2.0","fast, pas 0,5 m",0.313176,0.290769,9
+2,0.3.0,évaluation avec gradient,"fast, pas 2 m",0.0832982,0.0813765,15
+2,0.3.0,session de 10 tours,fast,2.17416,2.16309,5
+2,0.3.0,session de 50 tours,fast,5.35518,5.09874,3
+3,0.2.0,"tour, modèle 2.0","fast, pas 0,5 m",0.303985,0.296604,9
+3,0.2.0,évaluation avec gradient,"fast, pas 2 m",0.0836664,0.082658,15
+3,0.2.0,session de 10 tours,fast,2.0716,2.04285,5
+3,0.2.0,session de 50 tours,fast,5.21304,4.84415,3
+3,0.3.0,"tour, modèle 2.0","fast, pas 0,5 m",0.294818,0.282305,9
+3,0.3.0,évaluation avec gradient,"fast, pas 2 m",0.0826828,0.0805437,15
+3,0.3.0,session de 10 tours,fast,2.32552,2.18782,5
+3,0.3.0,session de 50 tours,fast,5.63807,5.41743,3

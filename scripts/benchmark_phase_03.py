@@ -171,28 +171,29 @@ def cars() -> list[Row]:
             for i in range(count)
         ]
         build = partial(MultiCarSimulation, entries, laps=2)
-        rows.append(
-            measure("préparation des voitures", f"{count} voitures", build, 1, memory=False)
-        )
+        case = f"{count} voiture{'s' if count > 1 else ''}"
+        rows.append(measure("préparation des voitures", case, build, 3, memory=False))
 
-        started = time.perf_counter()
-        simulation = build()
-        ready = time.perf_counter()
-        result = simulation.run()
-        elapsed = time.perf_counter() - ready
+        durations = []
+        for _ in range(3):
+            simulation = build()
+            started = time.perf_counter()
+            result = simulation.run()
+            durations.append(time.perf_counter() - started)
         clock = max(float(car.positions.time_s[-1]) for car in result.cars)
         steps = sum(float(car.positions.time_s[-1]) for car in result.cars) / 0.01
+        # Only the memory comes from this call: it prepares the cars again.
         rows.append(
-            measure("simulation de 2 tours", f"{count} voitures", lambda b=build: b().run(), 1)
+            measure("simulation de 2 tours", case, lambda b=build: b().run(), 1)
             | {
-                "median_s": elapsed,
-                "minimum_s": elapsed,
-                "microseconds_per_car_and_step": 1e6 * elapsed / steps,
+                "repeats": len(durations),
+                "median_s": statistics.median(durations),
+                "minimum_s": min(durations),
+                "microseconds_per_car_and_step": 1e6 * statistics.median(durations) / steps,
                 "simulated_s": clock,
-                "with_preparation_s": ready - started + elapsed,
             }
         )
-        print(count, elapsed, clock, rows[-1]["microseconds_per_car_and_step"], flush=True)
+        print(case, *(f"{value:.3f}" for value in durations), flush=True)
     return rows
 
 

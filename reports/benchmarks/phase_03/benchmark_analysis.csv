@@ -1,11 +1,11 @@
 chrono,operation,case,median_s,minimum_s,repeats,peak_memory_mb
-0.2.0,trace d'un tour piloté,technical,0.0727308,0.0683838,15,3.56564
-0.2.0,comparaison de 2 tours,1 contre 1,0.0016004,0.0015675,15,0.258246
-0.2.0,comparaison de 100 tours,99 contre 1,0.159571,0.157261,3,11.5554
-0.2.0,décomposition par phases,1 contre 1,0.0255254,0.0252099,7,0.84188
-0.2.0,analyse d'une session,100 tours,0.0704245,0.0658818,5,6.17144
-0.2.0,diagnostic,10 tours,0.872717,0.804715,5,6.49359
-0.2.0,rapport d'ingénieur,"1 session de 10 tours, diagnostic fourni",0.0175871,0.0173859,5,0.966458
-0.2.0,export du rapport,JSON et Markdown,0.0024221,0.002293,9,0.322837
-0.2.0,analyse contrefactuelle,"10 tours, 1 processus",17.1685,17.1685,1,
-0.2.0,analyse contrefactuelle,"10 tours, 8 processus",5.5369,5.5369,1,
+0.3.0,trace d'un tour piloté,technical,0.0836436,0.0789201,15,3.56569
+0.3.0,comparaison de 2 tours,1 contre 1,0.0016232,0.0014523,15,0.258246
+0.3.0,comparaison de 100 tours,99 contre 1,0.167564,0.158955,3,11.5554
+0.3.0,décomposition par phases,1 contre 1,0.0273793,0.0268454,7,0.84188
+0.3.0,analyse d'une session,100 tours,0.0788965,0.072999,5,6.17131
+0.3.0,diagnostic,10 tours,0.914186,0.884252,5,6.49331
+0.3.0,rapport d'ingénieur,"1 session de 10 tours, diagnostic fourni",0.0179281,0.0172776,5,0.966282
+0.3.0,export du rapport,JSON et Markdown,0.0027258,0.0025643,9,0.322837
+0.3.0,analyse contrefactuelle,"10 tours, 1 processus",18.7158,18.7158,1,
+0.3.0,analyse contrefactuelle,"10 tours, 8 processus",5.54772,5.54772,1,
