@@ -1,0 +1,45 @@
+cars,part,share,seconds,calls,microseconds_per_car_and_step
+2,physique et pilotage,0.557555,0.652433,,17.4943
+2,"chronométrage, classement, événements",0.17897,0.209425,19603,5.61552
+2,"suivi : états, limites, relevés",0.129253,0.151248,19407,4.05555
+2,distances de suivi,0.0501299,0.0586604,37294,1.57292
+2,décisions tactiques,0.0329339,0.0385382,1941,1.03336
+2,surveillance des chevauchements,0.0248616,0.0290922,19410,0.780077
+2,aspiration,0.0142589,0.0166853,37294,0.447399
+2,détection des voisins,0.0120371,0.0140854,20285,0.377685
+4,physique et pilotage,0.559511,1.4971,,18.5768
+4,"chronométrage, classement, événements",0.134235,0.359177,24908,4.45684
+4,"suivi : états, limites, relevés",0.124938,0.334301,24660,4.14817
+4,distances de suivi,0.0762885,0.204128,80590,2.53292
+4,décisions tactiques,0.0400568,0.107181,2466,1.32996
+4,surveillance des chevauchements,0.0270052,0.0722588,24663,0.896622
+4,aspiration,0.0196952,0.0526992,80590,0.653917
+4,détection des voisins,0.0177333,0.0474496,42127,0.588778
+4,prévision des dépassements,0.000537871,0.0014392,11,0.0178583
+8,physique et pilotage,0.487414,3.90783,,23.5234
+8,distances de suivi,0.170511,1.36707,166125,8.22917
+8,"suivi : états, limites, relevés",0.106835,0.856544,24779,5.15602
+8,"chronométrage, classement, événements",0.0915217,0.733774,25028,4.417
+8,décisions tactiques,0.0659353,0.528635,2478,3.18215
+8,aspiration,0.0303896,0.243648,166125,1.46665
+8,détection des voisins,0.0236731,0.189799,84560,1.14251
+8,surveillance des chevauchements,0.0227575,0.182458,24782,1.09832
+8,prévision des dépassements,0.000963557,0.0077253,45,0.0465029
+12,physique et pilotage,0.450325,5.10235,,19.763
+12,distances de suivi,0.188864,2.13991,258177,8.28852
+12,"suivi : états, limites, relevés",0.103717,1.17516,25369,4.55175
+12,décisions tactiques,0.0934117,1.05839,2537,4.09948
+12,"chronométrage, classement, événements",0.0788948,0.893907,25624,3.46238
+12,aspiration,0.0340014,0.385249,258177,1.49219
+12,détection des voisins,0.0308038,0.349019,130100,1.35186
+12,surveillance des chevauchements,0.0186799,0.21165,25372,0.819788
+12,prévision des dépassements,0.00130168,0.0147485,88,0.0571255
+20,physique et pilotage,0.396738,10.3203,,23.6268
+20,distances de suivi,0.217246,5.65122,436806,12.9376
+20,décisions tactiques,0.1249,3.24902,2590,7.43812
+20,"suivi : états, limites, relevés",0.0974102,2.53393,25893,5.80105
+20,"chronométrage, classement, événements",0.0644376,1.67622,26153,3.83744
+20,détection des voisins,0.0401235,1.04373,220185,2.38947
+20,aspiration,0.0368056,0.957424,436806,2.19188
+20,surveillance des chevauchements,0.0200157,0.52067,25896,1.19199
+20,prévision des dépassements,0.00232376,0.060448,305,0.138386
