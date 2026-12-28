@@ -61,7 +61,7 @@ def add_analysis_commands(commands: Any) -> None:
 
     command = commands.add_parser("analyze", help="analyser une session exportée")
     command.add_argument("session", type=Path, help=_SESSION_HELP)
-    command.add_argument("--reference", default="best", help=_REFERENCE_HELP)
+    command.add_argument("--reference", default="best", help=f"{_REFERENCE_HELP} (défaut : best)")
     command.add_argument("--corners", action="store_true", help="détailler les virages")
     command.add_argument("-o", "--output", type=Path, help="répertoire d'export")
     command.set_defaults(run=_analyze)
@@ -288,6 +288,7 @@ def _details(
 def _diagnose(options: argparse.Namespace) -> int:
     thresholds = load_thresholds(options.thresholds) if options.thresholds else None
     target: Path = options.target
+    causes: CounterfactualAnalysis | None = None
     setup: tuple[Finding, ...] = ()
     if options.against is not None and options.reference is not None:
         raise ConfigurationError("--against et --reference : une seule référence attendue")
@@ -306,12 +307,17 @@ def _diagnose(options: argparse.Namespace) -> int:
     else:
         result = diagnose_performance(options.against, target, thresholds=thresholds)
     _print_diagnosis(result, setup)
+    if causes is not None:
+        _print_causes(causes)
 
     def export(directory: Path) -> None:
         result.export(directory)
+        if causes is not None:
+            causes.export(directory)
         if setup:
             text = json.dumps([item.to_dict() for item in setup], ensure_ascii=False, indent=2)
-            (directory / "setup.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+            file = directory / "setup_findings.json"
+            file.write_text(text + "\n", encoding="utf-8", newline="\n")
 
     print_end(options, result.warnings, export)
     return EXIT_OK
@@ -344,6 +350,25 @@ def _print_diagnosis(result: Diagnosis, setup: Sequence[Finding]) -> None:
         print("Aucun problème justifié par les mesures.")
     for note in result.notes:
         print(f"Limite : {note}")
+
+
+def _print_causes(causes: CounterfactualAnalysis) -> None:
+    rows = []
+    for item in causes.ranked():
+        if item.gain is None:
+            continue
+        interval = item.gain.mean_interval
+        between = f"{interval.low:+.3f} à {interval.high:+.3f} s" if interval else ""
+        rows.append([item.name, f"{item.gain.mean:+.3f} s", between, str(item.gain.count)])
+    if not rows:
+        return
+    print()
+    print_table(["sans cette imperfection", "gain par tour", "intervalle à 95 %", "tours"], rows)
+    if causes.total is not None and causes.residual_s is not None:
+        print(
+            f"\nSans aucune : {causes.total.mean:+.3f} s. Les effets ne s'additionnent pas : "
+            f"{causes.residual_s:+.3f} s ne reviennent à aucune imperfection seule."
+        )
 
 
 def _engineer(options: argparse.Namespace) -> int:

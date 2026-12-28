@@ -89,8 +89,10 @@ def test_diagnosis_with_its_causes(session: Path, tmp_path: Path, capsys: Captur
     assert "adhérence disponible non exploitée" in output
     assert "en rejouant la session sans" in output
     assert "À essayer" in output
+    assert "Les effets ne s'additionnent pas" in output
     check(tmp_path / "diagnosis.json", "diagnosis")
-    assert json.loads((tmp_path / "setup.json").read_text(encoding="utf-8"))
+    check(tmp_path / "counterfactual.json", "counterfactual")
+    assert json.loads((tmp_path / "setup_findings.json").read_text(encoding="utf-8"))
 
 
 def test_diagnosis_of_one_lap(session: Path, tmp_path: Path, capsys: Capture) -> None:
