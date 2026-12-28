@@ -1,0 +1,43 @@
+# Example of a track defined by reference points, in metres, in the order of travel.
+# A periodic cubic spline goes through them. The loop closes by itself: do not repeat the first
+# point. The points must be smooth: see docs/TRACKS.md for the effect of measurement noise.
+id: points_loop
+name: Boucle par points
+description: Exemple de circuit fictif défini par 36 points de référence.
+points:
+  - [427.38, 0.00]
+  - [422.56, 55.19]
+  - [391.30, 105.50]
+  - [338.01, 144.55]
+  - [271.76, 168.91]
+  - [203.25, 179.43]
+  - [141.06, 180.97]
+  - [88.70, 180.52]
+  - [43.86, 184.25]
+  - [0.00, 194.99]
+  - [-50.22, 210.95]
+  - [-111.20, 226.31]
+  - [-181.97, 233.46]
+  - [-255.94, 225.94]
+  - [-323.10, 200.82]
+  - [-373.49, 159.73]
+  - [-400.69, 108.03]
+  - [-403.66, 52.72]
+  - [-386.53, 0.00]
+  - [-356.40, -46.55]
+  - [-320.34, -86.37]
+  - [-282.91, -120.99]
+  - [-245.20, -152.40]
+  - [-205.54, -181.45]
+  - [-161.48, -207.18]
+  - [-111.68, -227.28]
+  - [-56.97, -239.34]
+  - [0.00, -242.11]
+  - [56.24, -236.24]
+  - [109.98, -223.83]
+  - [161.54, -207.26]
+  - [212.76, -187.82]
+  - [265.25, -164.87]
+  - [318.40, -136.17]
+  - [368.11, -99.25]
+  - [407.17, -53.18]

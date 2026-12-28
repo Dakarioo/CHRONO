@@ -1,0 +1,28 @@
+{
+  "id": "hill_climb",
+  "name": "Hill Climb",
+  "description": "Exemple de véhicule fictif au format JSON, quatre roues motrices.",
+  "mass_kg": 720.0,
+  "wheel_radius_m": 0.31,
+  "aerodynamics": {
+    "drag_coefficient": 0.7,
+    "frontal_area_m2": 1.6,
+    "downforce_coefficient": 1.6
+  },
+  "tires": {
+    "friction_coefficient": 1.5,
+    "longitudinal_friction_ratio": 1.0,
+    "rolling_resistance_coefficient": 0.014
+  },
+  "engine": {
+    "max_power_kw": 330.0,
+    "power_curve": [[3000, 0.35], [5000, 0.65], [7000, 0.92], [8500, 1.0], [9200, 0.97]]
+  },
+  "transmission": {
+    "efficiency": 0.9,
+    "gear_ratios": [3.0, 2.3, 1.85, 1.5, 1.25, 1.05],
+    "final_drive_ratio": 4.2,
+    "driven_load_fraction": 1.0
+  },
+  "brakes": { "max_force_n": 24000.0 }
+}

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/summary.schema.json",
+  "title": "CHRONO, résumé d'une simulation (summary.json), version 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "chrono_version", "physics_model_version", "simulation_id", "vehicle",
+    "track", "environment", "settings", "results", "diagnostics", "warnings", "telemetry", "runtime"
+  ],
+  "$defs": {
+    "positive": { "type": "number", "exclusiveMinimum": 0 },
+    "nonNegative": { "type": "number", "minimum": 0 }
+  },
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "chrono_version": { "type": "string" },
+    "physics_model_version": { "type": "string" },
+    "simulation_id": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+    "vehicle": {
+      "description": "Tous les paramètres du véhicule, au format de docs/VEHICLES.md.",
+      "type": "object",
+      "required": [
+        "id", "name", "mass_kg", "wheel_radius_m", "aerodynamics", "tires", "engine",
+        "transmission", "brakes"
+      ]
+    },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "length_m"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "length_m": { "$ref": "#/$defs/positive" }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gravity_mps2", "air_density_kgpm3", "grip_multiplier"],
+      "properties": {
+        "gravity_mps2": { "$ref": "#/$defs/positive" },
+        "air_density_kgpm3": { "$ref": "#/$defs/nonNegative" },
+        "grip_multiplier": { "$ref": "#/$defs/positive" }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step_m", "closure_tolerance", "max_sweeps", "effective_step_m", "segments"],
+      "properties": {
+        "step_m": { "$ref": "#/$defs/positive" },
+        "closure_tolerance": { "$ref": "#/$defs/positive" },
+        "max_sweeps": { "type": "integer", "minimum": 2 },
+        "effective_step_m": { "$ref": "#/$defs/positive" },
+        "segments": { "type": "integer", "minimum": 16 }
+      }
+    },
+    "results": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lap_time_s", "distance_m", "average_speed_mps", "max_speed_mps", "min_speed_mps",
+        "max_acceleration_mps2", "max_deceleration_mps2", "max_lateral_acceleration_mps2",
+        "duration_by_state_s"
+      ],
+      "properties": {
+        "lap_time_s": { "$ref": "#/$defs/positive" },
+        "distance_m": { "$ref": "#/$defs/positive" },
+        "average_speed_mps": { "$ref": "#/$defs/positive" },
+        "max_speed_mps": { "$ref": "#/$defs/positive" },
+        "min_speed_mps": { "$ref": "#/$defs/positive" },
+        "max_acceleration_mps2": { "type": "number" },
+        "max_deceleration_mps2": { "type": "number" },
+        "max_lateral_acceleration_mps2": { "$ref": "#/$defs/nonNegative" },
+        "duration_by_state_s": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "power_limited", "traction_limited", "rev_limited", "cornering_limited",
+            "partial_throttle", "braking"
+          ],
+          "patternProperties": { "^[a-z_]+$": { "$ref": "#/$defs/nonNegative" } }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "forward_sweeps", "backward_sweeps", "max_acceleration_violation", "max_lateral_usage",
+        "max_nodal_grip_usage"
+      ],
+      "properties": {
+        "forward_sweeps": { "type": "integer", "minimum": 1 },
+        "backward_sweeps": { "type": "integer", "minimum": 1 },
+        "max_acceleration_violation": { "type": "number", "minimum": 0, "maximum": 1e-6 },
+        "max_lateral_usage": { "type": "number", "minimum": 0, "maximum": 1.000001 },
+        "max_nodal_grip_usage": { "$ref": "#/$defs/nonNegative" }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "telemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows", "columns"],
+      "properties": {
+        "rows": { "type": "integer", "minimum": 17 },
+        "columns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "unit", "description"],
+            "properties": {
+              "name": { "type": "string" },
+              "unit": { "type": "string" },
+              "description": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "runtime": {
+      "description": "Seule section qui varie entre deux exécutions identiques.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exported_at", "compute_time_s", "python", "numpy"],
+      "properties": {
+        "exported_at": { "type": "string" },
+        "compute_time_s": { "$ref": "#/$defs/nonNegative" },
+        "python": { "type": "string" },
+        "numpy": { "type": "string" }
+      }
+    }
+  }
+}
