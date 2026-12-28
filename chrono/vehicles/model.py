@@ -16,8 +16,9 @@ from chrono.core.checks import check_identifier, check_number
 from chrono.core.config import as_mapping, check_keys
 from chrono.core.errors import ConfigurationError
 
-#: Parameters accepted in the ``reserved`` section. They are stored for later versions of the model
-#: and have no effect today.
+#: Parameters accepted in the ``reserved`` section. They are stored and exported without any effect.
+#: Those that the model 2.x uses are read from the ``chassis`` section only, so that a file written
+#: for the model 1.x keeps its meaning.
 RESERVED_PARAMETERS = frozenset(
     {
         "wheelbase_m",
@@ -129,6 +130,42 @@ class Brakes:
 
 
 @dataclass(frozen=True, slots=True)
+class Chassis:
+    """Axle by axle description. Its presence selects the physical model 2.x."""
+
+    wheelbase_m: float
+    #: Zero cancels the longitudinal load transfer.
+    center_of_gravity_height_m: float
+    #: Static share of the weight on the front axle, which is also its share of the lateral force.
+    front_weight_fraction: float
+    #: Share of the downforce on the front axle, moment of the drag included.
+    front_downforce_fraction: float
+    #: Share of the driving force: 0 for rear-wheel drive, 1 for front-wheel drive.
+    front_drive_fraction: float
+    #: Share of the braking force.
+    front_brake_fraction: float
+    #: Exponent ``k`` of ``μ = μ_ref (load / reference load)^-k``. Zero gives a constant grip.
+    tire_load_sensitivity: float
+    #: Load of one wheel (N) at which the tyres have their reference grip.
+    tire_reference_load_n: float
+
+    def __post_init__(self) -> None:
+        check_number("chassis.wheelbase_m", self.wheelbase_m, gt=0, le=10)
+        check_number(
+            "chassis.center_of_gravity_height_m",
+            self.center_of_gravity_height_m,
+            ge=0,
+            le=0.5 * self.wheelbase_m,
+        )
+        for name in ("front_weight_fraction", "front_downforce_fraction", "front_brake_fraction"):
+            # An axle without any share would make its limits meaningless.
+            check_number(f"chassis.{name}", getattr(self, name), ge=0.05, le=0.95)
+        check_number("chassis.front_drive_fraction", self.front_drive_fraction, ge=0, le=1)
+        check_number("chassis.tire_load_sensitivity", self.tire_load_sensitivity, ge=0, le=0.5)
+        check_number("chassis.tire_reference_load_n", self.tire_reference_load_n, gt=0, le=100_000)
+
+
+@dataclass(frozen=True, slots=True)
 class Vehicle:
     """A complete vehicle. Instances are immutable: see :meth:`with_overrides` to vary them."""
 
@@ -143,6 +180,7 @@ class Vehicle:
     transmission: Transmission
     brakes: Brakes
     description: str = ""
+    chassis: Chassis | None = None
     reserved: Mapping[str, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -162,12 +200,17 @@ class Vehicle:
         values = dict(_checked(cls, data, "véhicule"))
         for name, part in _PARTS.items():
             values[name] = part(**_checked(part, values[name], name))
+        if values.get("chassis") is not None:
+            values["chassis"] = Chassis(**_checked(Chassis, values["chassis"], "chassis"))
         values["reserved"] = dict(as_mapping(values.get("reserved", {}), "reserved"))
         return cls(**values)
 
     def to_dict(self) -> dict[str, Any]:
         """Plain values, accepted back by :meth:`from_dict`."""
         data = dataclasses.asdict(self)
+        if self.chassis is None:
+            # Same content as before the chassis existed: the simulation identifiers are unchanged.
+            del data["chassis"]
         data["engine"]["power_curve"] = [list(point) for point in self.engine.power_curve]
         data["transmission"]["gear_ratios"] = list(self.transmission.gear_ratios)
         return data

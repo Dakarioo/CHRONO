@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import platform
 from datetime import UTC, datetime
 from pathlib import Path
@@ -56,4 +57,6 @@ def write_telemetry(telemetry: Telemetry, path: Path) -> None:
 
 
 def _text(value: Any) -> str:
-    return f"{value:.10g}" if isinstance(value, float) else str(value)
+    if isinstance(value, float):
+        return "" if math.isnan(value) else f"{value:.10g}"
+    return str(value)

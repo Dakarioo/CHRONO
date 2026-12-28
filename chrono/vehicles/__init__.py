@@ -4,6 +4,7 @@ from chrono.vehicles.loader import list_vehicles, load_vehicle
 from chrono.vehicles.model import (
     Aerodynamics,
     Brakes,
+    Chassis,
     Engine,
     Tires,
     Transmission,
@@ -13,6 +14,7 @@ from chrono.vehicles.model import (
 __all__ = [
     "Aerodynamics",
     "Brakes",
+    "Chassis",
     "Engine",
     "Tires",
     "Transmission",

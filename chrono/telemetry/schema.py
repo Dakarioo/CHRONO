@@ -1,6 +1,8 @@
 """Channels of the telemetry. This table is the reference for the CSV files and their docs.
 
-Any change of name, unit or meaning must increase ``EXPORT_SCHEMA_VERSION``.
+Any change of name, unit or meaning must increase ``EXPORT_SCHEMA_VERSION``. New channels are added
+at the end. A channel that the physical model does not compute holds ``nan``, exported as an empty
+field.
 """
 
 from __future__ import annotations
@@ -70,6 +72,21 @@ CHANNELS: tuple[Channel, ...] = (
     Channel("gear", "1", "Rapport qui donne la plus grande force à cette vitesse"),
     Channel("engine_speed_rpm", "tr/min", "Régime moteur sur ce rapport"),
     Channel("state", "", "Facteur limitant sur le segment suivant (voir DrivingState)"),
+    # Added by the version 1.1.0 of the schema, after the historical columns.
+    Channel("front_axle_load_n", "N", "Charge verticale de l'essieu avant (modèle 2.x)"),
+    Channel("rear_axle_load_n", "N", "Charge verticale de l'essieu arrière (modèle 2.x)"),
+    Channel(
+        "front_axle_usage",
+        "1",
+        "Utilisation de l'ellipse de l'essieu avant, dans l'état de grip_usage (modèle 2.x)",
+    ),
+    Channel(
+        "rear_axle_usage",
+        "1",
+        "Utilisation de l'ellipse de l'essieu arrière, dans l'état de grip_usage (modèle 2.x)",
+    ),
+    Channel("track_distance_m", "m", "Abscisse le long de l'axe du circuit depuis le départ"),
+    Channel("lateral_offset_m", "m", "Écart à l'axe du circuit, positif à gauche"),
 )
 
 

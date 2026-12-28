@@ -10,6 +10,7 @@ import numpy as np
 
 from chrono.physics.dynamics import VehicleDynamics
 from chrono.physics.environment import Environment
+from chrono.physics.selection import create_dynamics
 from chrono.simulation.settings import SimulationSettings
 from chrono.simulation.speed_profile import SpeedProfile, solve_closed_profile
 from chrono.telemetry.result import LapResult
@@ -38,7 +39,7 @@ def simulate_lap(
     environment = environment or Environment()
     settings = settings or SimulationSettings()
     started = time.perf_counter()
-    dynamics = VehicleDynamics(vehicle, environment)
+    dynamics = create_dynamics(vehicle, environment, settings.physics_model)
     mesh = track.mesh(settings.step_m)
     profile = solve_closed_profile(dynamics, mesh.curvature_1pm, mesh.step_m, settings)
     telemetry = _build_telemetry(dynamics, track, mesh, profile)
@@ -53,7 +54,17 @@ def simulate_lap(
     )
     for warning in warnings:
         logger.warning("%s sur %s : %s", vehicle.id, track.id, warning)
-    return LapResult(vehicle, track, environment, settings, profile, telemetry, warnings, elapsed)
+    return LapResult(
+        vehicle=vehicle,
+        track=track,
+        environment=environment,
+        settings=settings,
+        profile=profile,
+        telemetry=telemetry,
+        physics_model_version=dynamics.model_version,
+        warnings=warnings,
+        compute_time_s=elapsed,
+    )
 
 
 def _close(values: FloatArray, last: float | None = None) -> FloatArray:
@@ -72,7 +83,11 @@ def _build_telemetry(
     turn = math.copysign(2.0 * math.pi, mesh.heading_rad[-1] - mesh.heading_rad[0])
     time_s = np.concatenate([[0.0], np.cumsum(profile.duration_s)])
 
-    states, usage = _segment_states(dynamics, profile)
+    states, usage, axles = _segment_states(dynamics, profile)
+    usages = np.array([*axles, axles[0]])
+    loads = np.array(
+        [dynamics.axle_loads(v, a) for v, a in zip(squares, acceleration.tolist(), strict=True)]
+    )
     return Telemetry(
         {
             "time_s": time_s,
@@ -103,17 +118,26 @@ def _build_telemetry(
                 [dynamics.powertrain.engine_rpm(v) for v in speed.tolist()]
             ),
             "state": np.array([*states, states[0]]),
+            "front_axle_load_n": loads[:, 0],
+            "rear_axle_load_n": loads[:, 1],
+            "front_axle_usage": usages[:, 0],
+            "rear_axle_usage": usages[:, 1],
+            "track_distance_m": _close(mesh.track_distance_m, track.reference_length_m),
+            "lateral_offset_m": _close(mesh.lateral_offset_m),
         }
     )
 
 
 def _segment_states(
     dynamics: VehicleDynamics, profile: SpeedProfile
-) -> tuple[list[str], list[float]]:
-    """Limiting factor and grip usage of each segment, in the state where the solver limits them."""
+) -> tuple[list[str], list[float], list[tuple[float, float]]]:
+    """Limiting factor, grip usage and usage of the axles on each segment.
+
+    They are evaluated in the state where the solver limits the segment.
+    """
     u = (profile.speed_mps**2).tolist()
     rev_limit = dynamics.powertrain.maximum_speed_mps**2 * (1 - 1e-9)
-    states, usages = [], []
+    states, usages, axles = [], [], []
     segments = zip(
         profile.acceleration_mps2.tolist(), profile.segment_curvature_1pm.tolist(), strict=True
     )
@@ -121,15 +145,19 @@ def _segment_states(
         j = (i + 1) % len(u)
         fastest = max(u[i], u[j])
         usages.append(dynamics.grip_usage(fastest, kappa, a))
+        axles.append(dynamics.axle_usages(fastest, kappa, a))
         if dynamics.lateral_usage(fastest, kappa) >= _CORNERING_USAGE:
             state = DrivingState.CORNERING_LIMITED
         elif dynamics.longitudinal_force(fastest, a) < -1e-6 * dynamics.weight_n:
             state = DrivingState.BRAKING
-        elif a >= dynamics.max_acceleration(u[j], kappa) - 1e-6:
-            traction = dynamics.traction_limit(u[j], kappa)
+        elif dynamics.drive_excess(u[j], kappa, a) >= -1e-6:
+            # The driving force is at its limit: the engine if it gives all it can, else the grip.
+            unused = dynamics.powertrain.force(math.sqrt(u[j])) - dynamics.longitudinal_force(
+                u[j], a
+            )
             state = (
                 DrivingState.TRACTION_LIMITED
-                if traction < dynamics.powertrain.force(math.sqrt(u[j]))
+                if unused > 1e-6 * dynamics.weight_n
                 else DrivingState.POWER_LIMITED
             )
         elif u[j] >= rev_limit:
@@ -137,7 +165,7 @@ def _segment_states(
         else:
             state = DrivingState.PARTIAL_THROTTLE
         states.append(state.value)
-    return states, usages
+    return states, usages, axles
 
 
 def _find_warnings(

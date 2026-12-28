@@ -1,13 +1,15 @@
 """Fastest speed profile that respects the physical limits along a path.
 
-The unknown is ``u = v²`` at the nodes of a uniform mesh of step ``h``. The acceleration is constant
-on each segment, so ``a = (u[i+1] - u[i]) / (2 h)`` exactly. The constraints are:
+The unknown is ``u = v²`` at the nodes of a mesh whose segments have the lengths ``h[i]``. The
+acceleration is constant on each segment, so ``a[i] = (u[i+1] - u[i]) / (2 h[i])`` exactly. The
+constraints are:
 
 * ``u[i] <= cap[i]``: lateral grip and top speed, at every node;
-* ``(u[i+1] - u[i]) / 2h <= max_acceleration(u[i+1], k[i])`` on every segment;
-* ``(u[i] - u[i+1]) / 2h <= max_deceleration(u[i], k[i])`` on every segment,
+* ``drive_excess(u[i+1], k[i], a[i]) <= 0`` on every segment;
+* ``brake_excess(u[i], k[i], a[i]) <= 0`` on every segment,
 
-where ``k[i]`` is the mean curvature of the segment.
+where ``k[i]`` is the mean curvature of the segment. The excess functions belong to the physical
+model. With loads that depend on the acceleration, speed and acceleration are then solved together.
 
 The speed used in a limit is the one that the sweep is computing (implicit Euler). Close to the
 lateral limit, the longitudinal grip left by the friction ellipse varies infinitely fast with the
@@ -29,13 +31,15 @@ from dataclasses import dataclass
 import numpy as np
 
 from chrono.core.errors import ConvergenceError, SolverError
+from chrono.core.roots import last_feasible
 from chrono.physics.dynamics import VehicleDynamics, check_step
 from chrono.simulation.settings import SimulationSettings
 from chrono.tracks.geometry import FloatArray
 
-Limit = Callable[[float, float], float]
+#: Excess of a state (u, curvature, acceleration) over a limit, in m/s².
+Excess = Callable[[float, float, float], float]
 
-#: Residual (m²/s²) accepted when solving one implicit step.
+#: Residual (m/s²) accepted when solving one implicit step.
 _STEP_TOLERANCE = 1e-10
 #: Largest accepted violation (m/s²) of the acceleration limits in the final profile.
 VIOLATION_TOLERANCE = 1e-6
@@ -60,7 +64,10 @@ class SolverDiagnostics:
 class SpeedProfile:
     """Solution on the nodes. Closed profiles have as many segments as nodes."""
 
+    #: Mean length of the segments.
     step_m: float
+    #: Length of the segment that follows each node.
+    segment_length_m: FloatArray
     curvature_1pm: FloatArray
     speed_mps: FloatArray
     #: Mean curvature of the segment that follows each node.
@@ -82,37 +89,36 @@ class SpeedProfile:
 def solve_closed_profile(
     dynamics: VehicleDynamics,
     curvature: FloatArray,
-    step_m: float,
+    step_m: float | FloatArray,
     settings: SimulationSettings | None = None,
 ) -> SpeedProfile:
-    """Periodic profile of a flying lap: the speed at the end of the lap is the one at the start."""
+    """Periodic profile of a flying lap: the speed at the end of the lap is the one at the start.
+
+    ``step_m`` is the length of every segment, or one length per segment.
+    """
     settings = settings or SimulationSettings()
-    check_step(dynamics, step_m)
     kappa = _checked_curvature(curvature)
-    cap = _speed_caps(dynamics, kappa, dynamics.top_speed_mps)
+    count = len(kappa)
+    steps = _checked_steps(dynamics, step_m, count)
+    cap = dynamics.speed_caps(np.array(kappa), dynamics.top_speed_mps**2).tolist()
     u = list(cap)
-    count = len(u)
     slowest = min(range(count), key=u.__getitem__)
     forward = [(slowest + i) % count for i in range(count)]
     backward = [(slowest - i) % count for i in range(count)]
 
     # ``segments[i]`` joins the nodes i and i + 1; going backwards, i is reached from i + 1.
     segments = _segment_curvatures(kappa, [*kappa[1:], kappa[0]])
-    forward_sweeps = _sweep_until_periodic(
-        "avant", dynamics, dynamics.max_acceleration, u, segments, forward, 1, step_m, settings
+    sweeps = (
+        _sweep_until_periodic(dynamics, u, segments, steps, forward, 1, settings),
+        _sweep_until_periodic(dynamics, u, segments, steps, backward, -1, settings),
     )
-    backward_sweeps = _sweep_until_periodic(
-        "arrière", dynamics, dynamics.max_deceleration, u, segments, backward, -1, step_m, settings
-    )
-    return _finish(
-        dynamics, u, [*u[1:], u[0]], kappa, segments, cap, step_m, (forward_sweeps, backward_sweeps)
-    )
+    return _finish(dynamics, u, [*u[1:], u[0]], kappa, segments, cap, steps, sweeps)
 
 
 def solve_open_profile(
     dynamics: VehicleDynamics,
     curvature: FloatArray,
-    step_m: float,
+    step_m: float | FloatArray,
     *,
     initial_speed_mps: float | None = None,
     final_speed_mps: float | None = None,
@@ -123,25 +129,36 @@ def solve_open_profile(
     initial speed, the car enters as fast as the rest of the path allows. The final speed is an
     upper bound, free if it is not given.
     """
-    check_step(dynamics, step_m)
     kappa = _checked_curvature(curvature)
-    cap = _speed_caps(dynamics, kappa, max(dynamics.top_speed_mps, initial_speed_mps or 0.0))
+    steps = _checked_steps(dynamics, step_m, len(kappa) - 1)
+    ceiling = max(dynamics.top_speed_mps, initial_speed_mps or 0.0) ** 2
+    cap = dynamics.speed_caps(np.array(kappa), ceiling).tolist()
     u = list(cap)
     if final_speed_mps is not None:
         u[-1] = min(u[-1], final_speed_mps**2)
     if initial_speed_mps is not None:
         u[0] = min(u[0], initial_speed_mps**2)
     segments = _segment_curvatures(kappa[:-1], kappa[1:])
-    for i, k in enumerate(segments):
-        u[i + 1] = _advance(dynamics, dynamics.max_acceleration, u[i], u[i + 1], k, step_m)
-    for i, k in reversed(list(enumerate(segments))):
-        u[i] = _advance(dynamics, dynamics.max_deceleration, u[i + 1], u[i], k, step_m)
+    for i, (k, h) in enumerate(zip(segments, steps, strict=True)):
+        u[i + 1] = _advance(dynamics, 1, u[i], u[i + 1], k, h)
+    for i, (k, h) in reversed(list(enumerate(zip(segments, steps, strict=True)))):
+        u[i] = _advance(dynamics, -1, u[i + 1], u[i], k, h)
     if initial_speed_mps is not None and math.sqrt(u[0]) < initial_speed_mps - 1e-6:
         raise SolverError(
             f"vitesse initiale de {initial_speed_mps:.2f} m/s trop élevée : "
             f"au plus {math.sqrt(u[0]):.2f} m/s pour respecter la suite du parcours"
         )
-    return _finish(dynamics, u[:-1], u[1:], kappa, segments, cap, step_m, (1, 1))
+    return _finish(dynamics, u[:-1], u[1:], kappa, segments, cap, steps, (1, 1))
+
+
+def _checked_steps(
+    dynamics: VehicleDynamics, step_m: float | FloatArray, count: int
+) -> list[float]:
+    steps = np.broadcast_to(np.asarray(step_m, dtype=np.float64), (count,))
+    if not (np.isfinite(steps).all() and (steps > 0).all()):
+        raise SolverError("longueur des segments : valeurs finies et positives attendues")
+    check_step(dynamics, float(steps.max()))
+    return [float(step) for step in steps]
 
 
 def _checked_curvature(curvature: FloatArray) -> list[float]:
@@ -156,20 +173,13 @@ def _segment_curvatures(start: Sequence[float], end: Sequence[float]) -> list[fl
     return [0.5 * (k0 + k1) for k0, k1 in zip(start, end, strict=True)]
 
 
-def _speed_caps(dynamics: VehicleDynamics, kappa: Sequence[float], top_speed: float) -> list[float]:
-    ceiling = top_speed * top_speed
-    return [min(ceiling, dynamics.cornering_limit(k)) for k in kappa]
-
-
 def _sweep_until_periodic(
-    name: str,
     dynamics: VehicleDynamics,
-    limit: Limit,
     u: list[float],
     segments: Sequence[float],
+    steps: Sequence[float],
     order: Sequence[int],
     direction: int,
-    step_m: float,
     settings: SimulationSettings,
 ) -> int:
     """Lower ``u`` in place, lap after lap, until the closure no longer changes it.
@@ -183,8 +193,10 @@ def _sweep_until_periodic(
         for node in order:
             target = (node + direction) % count
             previous = u[target]
-            kappa = segments[node if direction > 0 else target]
-            u[target] = _advance(dynamics, limit, u[node], previous, kappa, step_m)
+            segment = node if direction > 0 else target
+            u[target] = _advance(
+                dynamics, direction, u[node], previous, segments[segment], steps[segment]
+            )
             change = previous - u[target]
             if sweep > 1 and change <= settings.closure_tolerance:
                 return sweep
@@ -192,30 +204,31 @@ def _sweep_until_periodic(
         if change <= settings.closure_tolerance:
             return sweep
     raise ConvergenceError(
-        f"passage {name} non convergé après {settings.max_sweeps} tours pour "
-        f"{dynamics.vehicle.id} : v² varie encore de {change:.3e} m²/s² au raccord "
-        f"(tolérance {settings.closure_tolerance:.1e})"
+        f"passage {'avant' if direction > 0 else 'arrière'} non convergé après "
+        f"{settings.max_sweeps} tours pour {dynamics.vehicle.id} : v² varie encore de "
+        f"{change:.3e} m²/s² au raccord (tolérance {settings.closure_tolerance:.1e})"
     )
 
 
 def _advance(
     dynamics: VehicleDynamics,
-    limit: Limit,
+    direction: int,
     start: float,
     ceiling: float,
     kappa: float,
     step_m: float,
 ) -> float:
-    """Largest ``u <= ceiling`` such that ``u - 2 h limit(u, κ) <= start``.
+    """Largest admissible ``u <= ceiling`` at the other end of a segment entered with ``start``.
 
-    The left-hand side increases with ``u`` (see ``check_step``), possibly with upward jumps at gear
-    changes. The bracket always keeps a feasible lower end, and that end is returned: the result
-    never exceeds the limit, even across a jump.
+    Forwards, the segment is limited by the driving force; backwards, by the brakes. In both cases
+    the limit is evaluated at the unknown end. The states met by the search lie on a straight line
+    of the plane (u, a), on which the admissible ones form a single interval.
     """
-    scale = 2.0 * step_m
+    limit: Excess = dynamics.drive_excess if direction > 0 else dynamics.brake_excess
+    scale = direction / (2.0 * step_m)
 
     def excess(u: float) -> float:
-        return u - scale * limit(u, kappa) - start
+        return limit(u, kappa, scale * (u - start))
 
     high, above = ceiling, excess(ceiling)
     if above <= 0.0:
@@ -225,33 +238,14 @@ def _advance(
     if below > 0.0:
         # Even full throttle slows the car down: resistances bound the loss of speed.
         high, above = low, below
-        low = max(0.0, low - scale * dynamics.resistance(ceiling) / dynamics.mass_kg)
+        low = max(0.0, low - 2.0 * step_m * dynamics.resistance(ceiling) / dynamics.mass_kg)
         below = excess(low)
         if below > 0.0:
             raise SolverError(
                 f"{dynamics.vehicle.id} : le véhicule s'arrête, la force motrice ne compense plus "
                 "les résistances"
             )
-    # Regula falsi with the Illinois correction: the weight of an end that stays twice is halved.
-    # One step out of three is a bisection, so the width of the bracket always tends to zero.
-    weight_low = weight_high = 1.0
-    for iteration in range(1, 200):
-        if below >= -_STEP_TOLERANCE:
-            return low
-        f_low, f_high = weight_low * below, weight_high * above
-        middle = high - f_high * (high - low) / (f_high - f_low)
-        if iteration % 3 == 0 or not low < middle < high:
-            middle = 0.5 * (low + high)
-            if not low < middle < high:  # The bounds are neighbouring floats: a jump.
-                return low
-        value = excess(middle)
-        if value <= 0.0:
-            weight_high = 0.5 * weight_high if weight_low == 1.0 else 1.0
-            low, below, weight_low = middle, value, 1.0
-        else:
-            weight_low = 0.5 * weight_low if weight_high == 1.0 else 1.0
-            high, above, weight_high = middle, value, 1.0
-    raise SolverError("la résolution d'un pas implicite n'a pas convergé")
+    return last_feasible(excess, low, below, high, above, _STEP_TOLERANCE)
 
 
 def _finish(
@@ -261,7 +255,7 @@ def _finish(
     kappa: Sequence[float],
     segments: Sequence[float],
     cap: Sequence[float],
-    step_m: float,
+    steps: Sequence[float],
     sweeps: tuple[int, int],
 ) -> SpeedProfile:
     """Check the solution against every constraint, then derive accelerations and durations."""
@@ -271,20 +265,16 @@ def _finish(
     usage = 0.0
     acceleration = []
     duration = []
-    for u0, u1, k0, k1, k in zip(start, end, kappa, end_kappa, segments, strict=False):
-        a = (u1 - u0) / (2.0 * step_m)
-        violation = max(
-            violation,
-            a - dynamics.max_acceleration(u1, k),
-            -a - dynamics.max_deceleration(u0, k),
-        )
+    for u0, u1, k0, k1, k, h in zip(start, end, kappa, end_kappa, segments, steps, strict=False):
+        a = (u1 - u0) / (2.0 * h)
+        violation = max(violation, dynamics.drive_excess(u1, k, a), dynamics.brake_excess(u0, k, a))
         lateral = max(lateral, dynamics.lateral_usage(u0, k0), dynamics.lateral_usage(u1, k1))
         usage = max(usage, dynamics.grip_usage(u0, k0, a), dynamics.grip_usage(u1, k1, a))
         acceleration.append(a)
         mean_speed = 0.5 * (math.sqrt(u0) + math.sqrt(u1))
         if mean_speed <= 0.0:
             raise SolverError("le véhicule reste à l'arrêt : temps de parcours infini")
-        duration.append(step_m / mean_speed)
+        duration.append(h / mean_speed)
     if violation > VIOLATION_TOLERANCE or lateral > 1.0 + 1e-9:
         raise ConvergenceError(
             f"profil inadmissible pour {dynamics.vehicle.id} : excès de {violation:.3e} m/s², "
@@ -292,7 +282,8 @@ def _finish(
         )
     nodes = list(start) if len(start) == len(kappa) else [*start, end[-1]]
     return SpeedProfile(
-        step_m=step_m,
+        step_m=sum(steps) / len(steps),
+        segment_length_m=np.array(steps),
         curvature_1pm=np.array(kappa),
         segment_curvature_1pm=np.array(segments),
         speed_mps=np.sqrt(np.array(nodes)),

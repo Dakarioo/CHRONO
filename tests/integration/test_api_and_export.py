@@ -75,6 +75,7 @@ def test_csv_gives_back_the_telemetry(
             assert set(column) <= {state.value for state in DrivingState}
         else:
             values = np.array(column, dtype=float)
+            assert np.isfinite(values).all(), name
             np.testing.assert_allclose(values, result.telemetry[name], rtol=1e-9, atol=1e-12)
 
 

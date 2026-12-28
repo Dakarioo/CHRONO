@@ -18,11 +18,16 @@ def test_lists(capsys: pytest.CaptureFixture[str]) -> None:
         assert name in output
 
 
-def test_simulation_with_export(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+@pytest.mark.parametrize(
+    ("options", "lap_time"), [(["--physics", "1.0.0"], "0:55.771"), ([], "0:56.438")]
+)
+def test_simulation_with_export(
+    options: list[str], lap_time: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     arguments = ["simulate", "prototype", "technical", "--replay", "-o", str(tmp_path / "run")]
-    assert main(arguments) == 0
+    assert main([*arguments, *options]) == 0
     output = capsys.readouterr().out
-    assert "0:55.771" in output
+    assert lap_time in output
     assert "Relecture temporelle" in output
     assert (tmp_path / "run" / "telemetry.csv").is_file()
 
@@ -68,7 +73,7 @@ def test_errors_have_a_message_and_a_code(
 
 def test_validation_command_reports_failures(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["validate"]) == 0
-    assert "9 contrôles réussis sur 9" in capsys.readouterr().out
+    assert "12 contrôles réussis sur 12" in capsys.readouterr().out
     # A coarse mesh must be reported as insufficient, not hidden.
     assert main(["validate", "--step", "5"]) == 1
     assert "ÉCHEC" in capsys.readouterr().out

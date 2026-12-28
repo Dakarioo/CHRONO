@@ -18,7 +18,7 @@ from dataclasses import dataclass
 
 from chrono.core.checks import check_number
 from chrono.core.errors import SolverError
-from chrono.physics.dynamics import VehicleDynamics
+from chrono.physics.selection import create_dynamics
 from chrono.telemetry.result import LapResult
 
 _MAXIMUM_STEPS = 5_000_000
@@ -46,7 +46,7 @@ class ReplayReport:
 def replay_lap(result: LapResult, *, time_step_s: float = 0.002) -> ReplayReport:
     """Drive the lap again in the time domain and compare it with the profile."""
     check_number("time_step_s", time_step_s, gt=0, le=0.1)
-    dynamics = VehicleDynamics(result.vehicle, result.environment)
+    dynamics = create_dynamics(result.vehicle, result.environment, result.settings.physics_model)
     reference = result.telemetry["distance_m"].tolist()
     squares = (result.telemetry["speed_mps"] ** 2).tolist()
     length = result.distance_m
@@ -74,9 +74,7 @@ def replay_lap(result: LapResult, *, time_step_s: float = 0.002) -> ReplayReport
         kappa = path_curvature(distance)
         usage = max(usage, dynamics.lateral_usage(u, kappa))
         wanted = (reference_speed(distance + speed * dt) - speed) / dt
-        acceleration = max(
-            -dynamics.max_deceleration(u, kappa), min(dynamics.max_acceleration(u, kappa), wanted)
-        )
+        acceleration = dynamics.clip_acceleration(u, kappa, wanted)
         travelled = speed * dt + 0.5 * acceleration * dt * dt
         if distance + travelled >= length:
             # Root of the constant-acceleration motion, in the form that remains valid for a = 0.

@@ -9,7 +9,7 @@ from chrono import Environment, SimulationSettings, Vehicle, load_track, load_ve
 from chrono.physics import VehicleDynamics
 from chrono.simulation import solve_closed_profile, solve_open_profile
 
-COARSE = SimulationSettings(step_m=2.0)
+COARSE = SimulationSettings(step_m=2.0, physics_model="1.0.0")
 STRAIGHT = np.zeros(1001)
 
 
@@ -146,3 +146,29 @@ def test_thinner_air_raises_the_top_speed() -> None:
     vehicle = load_vehicle("prototype")
     altitude = VehicleDynamics(vehicle, Environment(air_density_kgpm3=1.0))
     assert altitude.top_speed_mps > VehicleDynamics(vehicle).top_speed_mps
+
+
+@pytest.mark.parametrize("track", ["oval", "technical", "fast"])
+@pytest.mark.parametrize("name", ["club_sport", "touring_race", "prototype"])
+@pytest.mark.parametrize(
+    ("parameter", "factor"),
+    [
+        ("engine.max_power_kw", 1.15),
+        ("tires.friction_coefficient", 1.1),
+        ("mass_kg", 0.9),
+        ("aerodynamics.drag_coefficient", 0.8),
+        ("aerodynamics.downforce_coefficient", 1.1),
+        ("chassis.tire_reference_load_n", 1.2),
+    ],
+)
+def test_axle_model_reacts_in_the_right_direction(
+    name: str, track: str, parameter: str, factor: float
+) -> None:
+    base, layout = load_vehicle(name), load_track(track)
+    settings = SimulationSettings(step_m=2.0, physics_model="2.0.0")
+    reference = simulate_lap(base, layout, settings=settings).lap_time_s
+    improved = simulate_lap(scaled(base, parameter, factor), layout, settings=settings).lap_time_s
+    if parameter == "aerodynamics.downforce_coefficient":
+        assert improved < reference * 1.001
+    else:
+        assert improved < reference

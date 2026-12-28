@@ -1,0 +1,21 @@
+{
+  "physics_model_version": "2.0.0",
+  "comment": "Default settings. Computed values, not measurements.",
+  "lap_time_s": {
+    "fast": {
+      "club_sport": 107.33476813,
+      "prototype": 66.4340787,
+      "touring_race": 81.747283048
+    },
+    "oval": {
+      "club_sport": 43.083474847,
+      "prototype": 27.395084823,
+      "touring_race": 33.486444996
+    },
+    "technical": {
+      "club_sport": 78.766822614,
+      "prototype": 56.437925675,
+      "touring_race": 62.698243569
+    }
+  }
+}

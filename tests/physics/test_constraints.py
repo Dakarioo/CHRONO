@@ -17,9 +17,8 @@ AIR_DENSITY = 1.225
 NODAL_TOLERANCE = 0.025
 
 
-@pytest.fixture
-def forces(any_lap: LapResult) -> dict[str, np.ndarray]:
-    vehicle, lap = any_lap.vehicle, any_lap.telemetry
+def recomputed_forces(result: LapResult) -> dict[str, np.ndarray]:
+    vehicle, lap = result.vehicle, result.telemetry
     pressure = 0.5 * AIR_DENSITY * vehicle.aerodynamics.frontal_area_m2 * lap["speed_mps"] ** 2
     load = vehicle.mass_kg * GRAVITY + pressure * vehicle.aerodynamics.downforce_coefficient
     resistance = (
@@ -34,33 +33,81 @@ def forces(any_lap: LapResult) -> dict[str, np.ndarray]:
     }
 
 
+@pytest.fixture
+def forces(any_lap: LapResult) -> dict[str, np.ndarray]:
+    return recomputed_forces(any_lap)
+
+
 def test_all_values_are_finite_and_the_car_never_stops(any_lap: LapResult) -> None:
     for name in any_lap.telemetry:
-        if name != "state":
+        if name.startswith(("front_axle", "rear_axle")) and any_lap.physics_model_version < "2":
+            assert np.isnan(any_lap.telemetry[name]).all(), "the model 1.0 knows no axle"
+        elif name != "state":
             assert np.isfinite(any_lap.telemetry[name]).all(), name
     assert any_lap.telemetry["speed_mps"].min() > 5
     assert 10 < any_lap.lap_time_s < 200
 
 
-def test_lateral_grip_is_never_exceeded(any_lap: LapResult, forces: dict[str, np.ndarray]) -> None:
-    grip = any_lap.vehicle.tires.friction_coefficient * forces["load"]
+def test_lateral_grip_is_never_exceeded(historical_lap: LapResult) -> None:
+    forces = recomputed_forces(historical_lap)
+    grip = historical_lap.vehicle.tires.friction_coefficient * forces["load"]
     assert (np.abs(forces["lateral"]) <= grip * (1 + 1e-9)).all()
 
 
-def test_forces_stay_in_the_friction_ellipse(
-    any_lap: LapResult, forces: dict[str, np.ndarray]
-) -> None:
-    tires = any_lap.vehicle.tires
+def test_forces_stay_in_the_friction_ellipse(historical_lap: LapResult) -> None:
+    forces = recomputed_forces(historical_lap)
+    tires = historical_lap.vehicle.tires
     lateral = forces["lateral"] / (tires.friction_coefficient * forces["load"])
     capacity = tires.friction_coefficient * tires.longitudinal_friction_ratio * forces["load"]
     driving = forces["longitudinal"] > 0
     capacity = np.where(
-        driving, capacity * any_lap.vehicle.transmission.driven_load_fraction, capacity
+        driving, capacity * historical_lap.vehicle.transmission.driven_load_fraction, capacity
     )
     usage = np.hypot(forces["longitudinal"] / capacity, lateral)
     assert usage.max() <= 1 + NODAL_TOLERANCE
     # The limit is reached: otherwise the car would not be at its limits.
     assert usage.max() > 0.99
+
+
+def test_each_axle_stays_in_its_friction_ellipse(axle_lap: LapResult) -> None:
+    """Model 2.0: loads, capacities and shares of the forces, axle by axle."""
+    forces, lap = recomputed_forces(axle_lap), axle_lap.telemetry
+    vehicle, chassis = axle_lap.vehicle, axle_lap.vehicle.chassis
+    assert chassis is not None
+    weight = vehicle.mass_kg * GRAVITY
+    transfer = (
+        vehicle.mass_kg
+        * lap["longitudinal_acceleration_mps2"]
+        * chassis.center_of_gravity_height_m
+        / chassis.wheelbase_m
+    )
+    downforce = forces["load"] - weight
+    front = chassis.front_weight_fraction * weight - transfer
+    front += chassis.front_downforce_fraction * downforce
+    rear = forces["load"] - front
+    np.testing.assert_allclose(lap["front_axle_load_n"], front, rtol=1e-9)
+    np.testing.assert_allclose(lap["rear_axle_load_n"], rear, rtol=1e-9)
+    assert min(front.min(), rear.min()) > 0
+
+    driving = forces["longitudinal"] > 0
+    front_share = np.where(driving, chassis.front_drive_fraction, chassis.front_brake_fraction)
+    worst = np.zeros(len(lap))
+    for load, share, side in (
+        (front, front_share, chassis.front_weight_fraction),
+        (rear, 1 - front_share, 1 - chassis.front_weight_fraction),
+    ):
+        ratio = np.maximum(load / (2 * chassis.tire_reference_load_n), 0.25)
+        friction = vehicle.tires.friction_coefficient * ratio**-chassis.tire_load_sensitivity
+        usage = np.hypot(
+            share * forces["longitudinal"] / vehicle.tires.longitudinal_friction_ratio,
+            side * forces["lateral"],
+        ) / (friction * load)
+        worst = np.maximum(worst, usage)
+    assert 0.99 < worst.max() <= 1 + NODAL_TOLERANCE
+    assert max(lap["front_axle_usage"].max(), lap["rear_axle_usage"].max()) <= 1 + 1e-9
+    np.testing.assert_array_equal(
+        lap["grip_usage"], np.maximum(lap["front_axle_usage"], lap["rear_axle_usage"])
+    )
 
 
 def test_engine_and_brakes_stay_within_their_capacity(

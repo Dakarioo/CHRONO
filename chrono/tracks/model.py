@@ -33,6 +33,9 @@ class TrackMesh:
     y_m: FloatArray
     heading_rad: FloatArray
     curvature_1pm: FloatArray
+    #: Position along the centerline of the track, and distance to it, positive to the left.
+    track_distance_m: FloatArray
+    lateral_offset_m: FloatArray
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +77,11 @@ class Track:
         """Length of one lap (m)."""
         return self.centerline.length_m
 
+    @property
+    def reference_length_m(self) -> float:
+        """Length of the centerline (m), to which the positions along the track refer."""
+        return self.length_m
+
     def mesh(self, step_m: float) -> TrackMesh:
         """Sample one lap. The step is reduced so that a whole number of segments fits exactly."""
         check_number("step_m", step_m, gt=0)
@@ -84,7 +92,16 @@ class Track:
         distance = step * np.arange(count, dtype=np.float64)
         points = self.centerline.evaluate(np.mod(distance + self.start_line_m, self.length_m))
         heading = np.unwrap(points.heading)
-        return TrackMesh(step, distance, points.x, points.y, heading, points.curvature)
+        return TrackMesh(
+            step_m=step,
+            distance_m=distance,
+            x_m=points.x,
+            y_m=points.y,
+            heading_rad=heading,
+            curvature_1pm=points.curvature,
+            track_distance_m=distance,
+            lateral_offset_m=np.zeros(count),
+        )
 
     def sections(self, step_m: float = 1.0) -> list[Section]:
         """Split the lap into straights and corners, from the sign and size of the curvature."""

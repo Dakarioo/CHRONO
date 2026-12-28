@@ -8,8 +8,10 @@ précédent dans le même dossier est remplacé.
 | `telemetry.csv` | Série complète du tour, une ligne par nœud du maillage |
 | `summary.json` | Paramètres, résultats, diagnostics, avertissements et métadonnées |
 
-La version du format est `schema_version` dans `summary.json`, actuellement **1.0.0**. Elle change dès
-qu'une colonne ou un champ change de nom, d'unité ou de sens.
+La version du format est `schema_version` dans `summary.json`, actuellement **1.1.0**. Elle change dès
+qu'une colonne ou un champ est ajouté, ou change de nom, d'unité ou de sens. La version 1.1.0 ajoute six
+colonnes à la fin du fichier : les 19 colonnes de la version 1.0.0 gardent leur nom, leur ordre et leur
+sens. Une grandeur que le modèle physique ne calcule pas reste vide.
 
 ## `telemetry.csv`
 
@@ -37,6 +39,12 @@ départ à la distance d'un tour complet : son temps est le temps au tour.
 | `gear` | 1 | Rapport qui donne la plus grande force à cette vitesse |
 | `engine_speed_rpm` | tr/min | Régime moteur sur ce rapport |
 | `state` | texte | Facteur limitant sur le segment suivant (voir DrivingState) |
+| `front_axle_load_n` | N | Charge verticale de l'essieu avant (modèle 2.x) |
+| `rear_axle_load_n` | N | Charge verticale de l'essieu arrière (modèle 2.x) |
+| `front_axle_usage` | 1 | Utilisation de l'ellipse de l'essieu avant, dans l'état de grip_usage (modèle 2.x) |
+| `rear_axle_usage` | 1 | Utilisation de l'ellipse de l'essieu arrière, dans l'état de grip_usage (modèle 2.x) |
+| `track_distance_m` | m | Abscisse le long de l'axe du circuit depuis le départ |
+| `lateral_offset_m` | m | Écart à l'axe du circuit, positif à gauche |
 
 L'accélération longitudinale est constante entre deux nœuds. Les colonnes de temps, de vitesse et de
 distance se déduisent donc exactement l'une de l'autre.

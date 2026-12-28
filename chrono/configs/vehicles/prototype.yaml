@@ -29,8 +29,14 @@ transmission:
   driven_load_fraction: 0.60
 brakes:
   max_force_n: 36000.0
-reserved:                 # stored, not used by the physical model 1.x
+chassis:                  # selects the physical model 2.x, where it replaces driven_load_fraction
   wheelbase_m: 3.00
   center_of_gravity_height_m: 0.32
   front_weight_fraction: 0.46
+  front_downforce_fraction: 0.44
+  front_drive_fraction: 0.0
+  front_brake_fraction: 0.60
+  tire_load_sensitivity: 0.12
+  tire_reference_load_n: 2330.0   # close to the static load of a wheel
+reserved:                 # stored, not used by the physical models
   gear_shift_time_s: 0.03

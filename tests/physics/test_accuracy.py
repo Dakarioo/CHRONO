@@ -7,10 +7,10 @@ from pathlib import Path
 import pytest
 
 from chrono import LapResult, load_track, load_vehicle, replay_lap
-from chrono._version import PHYSICS_MODEL_VERSION
+from chrono.physics import PHYSICS_MODELS
 from chrono.validation import run_convergence
 
-REFERENCE = Path(__file__).parent / "reference_laps.json"
+REFERENCES = Path(__file__).parent
 
 
 @pytest.mark.parametrize("track", ["oval", "technical", "fast"])
@@ -37,9 +37,12 @@ def test_a_car_driven_in_time_follows_the_profile(any_lap: LapResult) -> None:
 
 
 def test_reference_laps_are_unchanged(any_lap: LapResult) -> None:
-    """Non-regression. A deliberate change of the physics must raise PHYSICS_MODEL_VERSION."""
-    reference = json.loads(REFERENCE.read_text(encoding="utf-8"))
-    assert reference["physics_model_version"] == PHYSICS_MODEL_VERSION
+    """Non-regression. A deliberate change of the physics needs a new version and a new file."""
+    version = any_lap.physics_model_version
+    path = REFERENCES / f"reference_laps_{version}.json"
+    reference = json.loads(path.read_text(encoding="utf-8"))
+    assert reference["physics_model_version"] == version
+    assert version in PHYSICS_MODELS
     expected = reference["lap_time_s"][any_lap.track.id][any_lap.vehicle.id]
     assert any_lap.lap_time_s == pytest.approx(expected, rel=1e-8)
 

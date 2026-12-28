@@ -16,7 +16,7 @@ import yaml
 
 from chrono._version import PHYSICS_MODEL_VERSION, __version__
 from chrono.core.errors import ChronoError, ConfigurationError
-from chrono.physics import Environment, VehicleDynamics
+from chrono.physics import AUTO, PHYSICS_MODELS, Environment, create_dynamics
 from chrono.simulation import ReplayReport, SimulationSettings, replay_lap, simulate_lap
 from chrono.telemetry import LapResult
 from chrono.tracks import list_tracks, load_track
@@ -88,6 +88,12 @@ def _parser() -> argparse.ArgumentParser:
         metavar="PARAMÈTRE=VALEUR",
         help="modifier un paramètre du véhicule, par exemple mass_kg=900 (répétable)",
     )
+    command.add_argument(
+        "--physics",
+        choices=(AUTO, *PHYSICS_MODELS),
+        default=AUTO,
+        help="version du modèle physique (auto : 2.x si le véhicule a une section chassis)",
+    )
     command.add_argument("--replay", action="store_true", help="ajouter la relecture temporelle")
     command.add_argument("--json", action="store_true", help="afficher le résumé complet en JSON")
     command.set_defaults(run=_simulate)
@@ -112,7 +118,7 @@ def _vehicles(_: argparse.Namespace) -> int:
                 name,
                 f"{vehicle.mass_kg:.0f} kg",
                 f"{vehicle.engine.max_power_kw:.0f} kW",
-                f"{VehicleDynamics(vehicle).top_speed_mps * _KMH:.0f} km/h",
+                f"{create_dynamics(vehicle).top_speed_mps * _KMH:.0f} km/h",
                 vehicle.description,
             ]
         )
@@ -149,7 +155,7 @@ def _simulate(options: argparse.Namespace) -> int:
         environment=Environment(
             air_density_kgpm3=options.air_density, grip_multiplier=options.grip
         ),
-        settings=SimulationSettings(step_m=options.step),
+        settings=SimulationSettings(step_m=options.step, physics_model=options.physics),
     )
     replay = replay_lap(result) if options.replay else None
     if options.json:
@@ -183,6 +189,7 @@ def _print_summary(result: LapResult, replay: ReplayReport | None) -> None:
         ("Simulation", result.simulation_id),
         ("Véhicule", f"{result.vehicle.name} ({result.vehicle.id})"),
         ("Circuit", f"{result.track.name} ({result.track.id}), {result.distance_m:.1f} m"),
+        ("Modèle physique", result.physics_model_version),
         ("Temps au tour", f"{format_lap_time(result.lap_time_s)} ({result.lap_time_s:.3f} s)"),
         ("Vitesse moyenne", f"{result.average_speed_mps * _KMH:.1f} km/h"),
         (

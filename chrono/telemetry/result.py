@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from chrono._version import EXPORT_SCHEMA_VERSION, PHYSICS_MODEL_VERSION, __version__
+from chrono._version import EXPORT_SCHEMA_VERSION, __version__
 from chrono.physics.environment import Environment
 from chrono.telemetry.schema import CHANNELS, Telemetry
 from chrono.tracks.model import Track
@@ -30,6 +30,8 @@ class LapResult:
     settings: SimulationSettings
     profile: SpeedProfile
     telemetry: Telemetry
+    #: Version of the physical model that computed the lap.
+    physics_model_version: str
     warnings: tuple[str, ...]
     #: Wall-clock duration of the computation. The only value that changes between identical runs.
     compute_time_s: float
@@ -41,12 +43,15 @@ class LapResult:
             "id": self.track.id,
             "curvature_sha256": hashlib.sha256(self.profile.curvature_1pm.tobytes()).hexdigest(),
         }
+        settings = dataclasses.asdict(self.settings)
+        # The version really used says more than the requested one, which may be ``auto``.
+        del settings["physics_model"]
         inputs = {
-            "physics_model_version": PHYSICS_MODEL_VERSION,
+            "physics_model_version": self.physics_model_version,
             "vehicle": self.vehicle.to_dict(),
             "track": track,
             "environment": dataclasses.asdict(self.environment),
-            "settings": dataclasses.asdict(self.settings),
+            "settings": settings,
         }
         text = json.dumps(inputs, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(text.encode()).hexdigest()[:16]
@@ -78,7 +83,7 @@ class LapResult:
         return {
             "schema_version": EXPORT_SCHEMA_VERSION,
             "chrono_version": __version__,
-            "physics_model_version": PHYSICS_MODEL_VERSION,
+            "physics_model_version": self.physics_model_version,
             "simulation_id": self.simulation_id,
             "vehicle": self.vehicle.to_dict(),
             "track": {
