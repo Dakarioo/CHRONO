@@ -1,0 +1,27 @@
+# Scenario E: a full race.
+name: Course complète
+description: Vingt voitures, dix tours. La référence des mesures de durée et de mémoire.
+track: technical
+laps: 10
+seed: 15
+entries:
+  - {number: 1, car: prototype, driver: racer_steady}
+  - {number: 2, car: touring_race, driver: racer_bold}
+  - {number: 3, car: touring_race, driver: racer_patient}
+  - {number: 4, car: club_sport, driver: racer_rookie}
+  - {number: 5, car: prototype, driver: racer_steady}
+  - {number: 6, car: touring_race, driver: racer_bold}
+  - {number: 7, car: touring_race, driver: racer_patient}
+  - {number: 8, car: club_sport, driver: racer_rookie}
+  - {number: 9, car: prototype, driver: racer_steady}
+  - {number: 10, car: touring_race, driver: racer_bold}
+  - {number: 11, car: touring_race, driver: racer_patient}
+  - {number: 12, car: club_sport, driver: racer_rookie}
+  - {number: 13, car: prototype, driver: racer_steady}
+  - {number: 14, car: touring_race, driver: racer_bold}
+  - {number: 15, car: touring_race, driver: racer_patient}
+  - {number: 16, car: club_sport, driver: racer_rookie}
+  - {number: 17, car: prototype, driver: racer_steady}
+  - {number: 18, car: touring_race, driver: racer_bold}
+  - {number: 19, car: touring_race, driver: racer_patient}
+  - {number: 20, car: club_sport, driver: racer_rookie}

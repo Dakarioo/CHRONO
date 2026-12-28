@@ -9,7 +9,7 @@ The package also searches faster lines and setups, and simulates imperfect drive
 
 It then explains the results: :func:`analyze_session`, :func:`diagnose_session`,
 :func:`explain_session`, :func:`engineer_report`. :class:`MultiCarSimulation` drives several cars on
-the same clock, without any interaction yet.
+the same clock without any interaction, and :class:`RaceSimulation` runs whole races.
 """
 
 import logging
@@ -39,6 +39,17 @@ from chrono.optimization import (
     optimize_trajectory,
 )
 from chrono.physics import Environment
+from chrono.racing import (
+    GridSettings,
+    RaceResult,
+    RaceRules,
+    RaceSettings,
+    RaceSimulation,
+    Slipstream,
+    list_races,
+    load_race,
+    read_race,
+)
 from chrono.simulation import SimulationSettings, replay_lap, simulate_lap
 from chrono.telemetry import LapComparison, LapResult, compare_laps
 from chrono.tracks import (
@@ -61,13 +72,19 @@ __all__ = [
     "DiagnosticThresholds",
     "Driver",
     "Environment",
+    "GridSettings",
     "LapComparison",
     "LapResult",
     "MultiCarSimulation",
     "OptimizationResult",
+    "RaceResult",
+    "RaceRules",
+    "RaceSettings",
+    "RaceSimulation",
     "SessionResult",
     "SetupResult",
     "SimulationSettings",
+    "Slipstream",
     "Track",
     "TrackLayout",
     "Trajectory",
@@ -84,15 +101,18 @@ __all__ = [
     "engineer_report",
     "explain_session",
     "list_drivers",
+    "list_races",
     "list_tracks",
     "list_vehicles",
     "load_driver",
+    "load_race",
     "load_track",
     "load_trajectory",
     "load_vehicle",
     "optimize_setup",
     "optimize_trajectory",
     "read_multicar",
+    "read_race",
     "replay_lap",
     "restore_session",
     "simulate_lap",

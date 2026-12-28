@@ -1,0 +1,15 @@
+# Scenario D: a short race.
+name: Course courte
+description: Huit voitures, cinq tours.
+track: technical
+laps: 5
+seed: 14
+entries:
+  - {number: 1, car: prototype, driver: racer_steady}
+  - {number: 2, car: touring_race, driver: racer_bold}
+  - {number: 3, car: touring_race, driver: racer_patient}
+  - {number: 4, car: club_sport, driver: racer_rookie}
+  - {number: 5, car: prototype, driver: racer_steady}
+  - {number: 6, car: touring_race, driver: racer_bold}
+  - {number: 7, car: touring_race, driver: racer_patient}
+  - {number: 8, car: club_sport, driver: racer_rookie}

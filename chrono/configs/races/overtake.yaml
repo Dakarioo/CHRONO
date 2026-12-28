@@ -1,0 +1,12 @@
+# Scenario C: a faster car starts behind a slower one, with room to pass.
+name: Dépassement
+description: Une voiture plus rapide part derrière une plus lente, sur un circuit assez large.
+track: fast
+laps: 2
+seed: 13
+# One column: the faster car cannot pass at the start.
+settings:
+  grid: {columns: 1}
+entries:
+  - {number: 1, car: club_sport, driver: racer_steady, grid: 1}
+  - {number: 2, car: touring_race, driver: racer_steady, grid: 2}

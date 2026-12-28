@@ -12,7 +12,7 @@ import yaml
 
 from chrono.core.errors import ConfigurationError, ResourceNotFoundError
 
-ResourceKind = Literal["vehicles", "tracks", "drivers"]
+ResourceKind = Literal["vehicles", "tracks", "drivers", "races"]
 _SUFFIXES = (".yaml", ".yml", ".json")
 
 

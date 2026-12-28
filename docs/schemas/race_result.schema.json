@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/race_result.schema.json",
+  "title": "CHRONO, résultat d'une course (race_result.json), version 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format", "version", "chrono_version", "race_model_version", "race_id", "digest", "track",
+    "laps", "race_time_s", "classification", "statistics", "attempts", "contacts", "cars",
+    "columns", "config", "runtime"
+  ],
+  "$defs": {
+    "car": { "type": "string", "minLength": 1 },
+    "count": { "type": "integer", "minimum": 0 },
+    "rank": { "type": "integer", "minimum": 1 },
+    "duration": { "type": "number", "minimum": 0 },
+    "maybeTime": { "type": ["number", "null"], "minimum": 0 },
+    "maybeRank": { "type": ["integer", "null"], "minimum": 1 },
+    "place": {
+      "description": "Distance le long de l'axe depuis la ligne, en mètres.",
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "properties": {
+    "format": { "const": "chrono-race" },
+    "version": { "type": "string", "pattern": "^1\\." },
+    "chrono_version": { "type": "string" },
+    "race_model_version": { "type": "string" },
+    "race_id": {
+      "description": "Empreinte de tout ce qui définit la course.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "digest": {
+      "description": "Empreinte de ce que les voitures ont fait : deux courses qui la partagent sont identiques.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{16}$"
+    },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "length_m"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "length_m": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "laps": { "$ref": "#/$defs/rank" },
+    "race_time_s": {
+      "description": "Temps simulé, du signal à l'arrêt de la dernière voiture.",
+      "$ref": "#/$defs/duration"
+    },
+    "classification": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "position", "car", "number", "driver", "vehicle", "grid", "status", "laps",
+          "total_time_s", "gap_s", "laps_down", "best_lap_s", "best_lap", "overtakes",
+          "lapped_cars_passed", "attempts"
+        ],
+        "properties": {
+          "position": {
+            "description": "Nulle pour une voiture qui n'est pas classée.",
+            "$ref": "#/$defs/maybeRank"
+          },
+          "car": { "$ref": "#/$defs/car" },
+          "number": { "$ref": "#/$defs/count" },
+          "driver": { "type": "string" },
+          "vehicle": { "type": "string" },
+          "grid": { "$ref": "#/$defs/maybeRank" },
+          "status": {
+            "enum": ["finished", "classified", "retired", "not_started", "not_classified"]
+          },
+          "laps": { "$ref": "#/$defs/count" },
+          "total_time_s": {
+            "description": "Temps du signal à l'arrivée, nul pour une voiture qui ne la voit pas.",
+            "$ref": "#/$defs/maybeTime"
+          },
+          "gap_s": {
+            "description": "Écart au vainqueur, à nombre de tours égal.",
+            "$ref": "#/$defs/maybeTime"
+          },
+          "laps_down": { "$ref": "#/$defs/count" },
+          "best_lap_s": { "$ref": "#/$defs/maybeTime" },
+          "best_lap": { "$ref": "#/$defs/maybeRank" },
+          "overtakes": {
+            "description": "Tentatives réussies, sans compter les attardés.",
+            "$ref": "#/$defs/count"
+          },
+          "lapped_cars_passed": { "$ref": "#/$defs/count" },
+          "attempts": { "$ref": "#/$defs/count" }
+        }
+      }
+    },
+    "statistics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "starters", "finished", "retired", "attempts", "lapping_attempts", "position_changes",
+        "safety_braking", "off_track", "contacts", "closest_m", "closest_s", "closest_cars"
+      ],
+      "properties": {
+        "starters": { "$ref": "#/$defs/count" },
+        "finished": { "$ref": "#/$defs/count" },
+        "retired": { "$ref": "#/$defs/count" },
+        "attempts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["success", "abandoned", "cancelled", "unfinished"],
+          "properties": {
+            "success": { "$ref": "#/$defs/count" },
+            "abandoned": { "$ref": "#/$defs/count" },
+            "cancelled": { "$ref": "#/$defs/count" },
+            "unfinished": { "$ref": "#/$defs/count" }
+          }
+        },
+        "lapping_attempts": { "$ref": "#/$defs/count" },
+        "position_changes": {
+          "description": "Changements de position, par cause.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/rank" }
+        },
+        "safety_braking": { "$ref": "#/$defs/count" },
+        "off_track": { "$ref": "#/$defs/count" },
+        "contacts": { "$ref": "#/$defs/count" },
+        "closest_m": {
+          "description": "Plus petite distance entre deux carrosseries, négative en cas de contact.",
+          "type": ["number", "null"]
+        },
+        "closest_s": { "$ref": "#/$defs/maybeTime" },
+        "closest_cars": {
+          "type": ["array", "null"],
+          "items": { "$ref": "#/$defs/car" },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "attempts": {
+      "description": "Tentatives de dépassement, dans l'ordre de leur début.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "attacker", "target", "kind", "side", "corner", "lapping", "started_s", "start_m",
+          "start_gap_m", "attacker_speed_mps", "target_speed_mps", "foreseen_lead_m", "level_s",
+          "ended_s", "end_m", "end_speed_mps", "target_end_speed_mps", "outcome", "reason"
+        ],
+        "properties": {
+          "id": { "$ref": "#/$defs/rank" },
+          "attacker": { "$ref": "#/$defs/car" },
+          "target": { "$ref": "#/$defs/car" },
+          "kind": {
+            "description": "straight : dépassement prévu avant le freinage ; braking : au freinage.",
+            "enum": ["straight", "braking"]
+          },
+          "side": { "enum": ["left", "right"] },
+          "corner": {
+            "description": "Virage visé, à partir de 1 ; 0 sans virage.",
+            "$ref": "#/$defs/count"
+          },
+          "lapping": {
+            "description": "Voiture attaquée en retard d'au moins un tour.",
+            "type": "boolean"
+          },
+          "started_s": { "$ref": "#/$defs/duration" },
+          "start_m": { "$ref": "#/$defs/place" },
+          "start_gap_m": { "type": "number" },
+          "attacker_speed_mps": { "$ref": "#/$defs/duration" },
+          "target_speed_mps": { "$ref": "#/$defs/duration" },
+          "foreseen_lead_m": {
+            "description": "Avance que le pilote prévoit à l'entrée du virage quand il se décide.",
+            "type": "number"
+          },
+          "level_s": {
+            "description": "Premier instant à hauteur de l'autre voiture.",
+            "$ref": "#/$defs/maybeTime"
+          },
+          "ended_s": { "$ref": "#/$defs/maybeTime" },
+          "end_m": { "type": ["number", "null"], "minimum": 0 },
+          "end_speed_mps": { "type": ["number", "null"], "minimum": 0 },
+          "target_end_speed_mps": { "type": ["number", "null"], "minimum": 0 },
+          "outcome": { "enum": ["success", "abandoned", "cancelled", "unfinished"] },
+          "reason": {
+            "enum": [
+              "clear_ahead", "not_clear", "still_behind", "losing_ground", "too_long", "no_room",
+              "target_left", "race_over"
+            ]
+          }
+        }
+      }
+    },
+    "contacts": {
+      "description": "Voitures qui ont occupé la même place : un défaut de la simulation, toujours signalé.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cars", "started_s", "ended_s", "place_m", "depth_m"],
+        "properties": {
+          "cars": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/car" },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "started_s": { "$ref": "#/$defs/duration" },
+          "ended_s": { "$ref": "#/$defs/duration" },
+          "place_m": { "$ref": "#/$defs/place" },
+          "depth_m": { "$ref": "#/$defs/duration" }
+        }
+      }
+    },
+    "cars": {
+      "description": "Temps de réaction et tours de chaque partant.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reaction_s", "laps"],
+        "properties": {
+          "id": { "$ref": "#/$defs/car" },
+          "reaction_s": { "$ref": "#/$defs/duration" },
+          "laps": {
+            "description": "Effet des autres voitures sur chaque tour terminé. Les durées peuvent se recouvrir.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "lap", "lap_time_s", "kind", "behind_s", "held_s", "slipstream_s", "aside_s",
+                "beside_s", "danger_s", "attempts", "attacked", "zones"
+              ],
+              "properties": {
+                "lap": { "$ref": "#/$defs/rank" },
+                "lap_time_s": { "$ref": "#/$defs/duration" },
+                "kind": { "enum": ["free", "influenced", "hindered"] },
+                "behind_s": { "$ref": "#/$defs/duration" },
+                "held_s": { "$ref": "#/$defs/duration" },
+                "slipstream_s": { "$ref": "#/$defs/duration" },
+                "aside_s": { "$ref": "#/$defs/duration" },
+                "beside_s": { "$ref": "#/$defs/duration" },
+                "danger_s": { "$ref": "#/$defs/duration" },
+                "attempts": { "type": "array", "items": { "$ref": "#/$defs/rank" } },
+                "attacked": { "type": "array", "items": { "$ref": "#/$defs/rank" } },
+                "zones": {
+                  "description": "Situation, début et fin le long de l'axe.",
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "prefixItems": [
+                      {
+                        "enum": ["behind", "held", "slipstream", "aside", "beside", "danger"]
+                      },
+                      { "$ref": "#/$defs/place" },
+                      { "$ref": "#/$defs/place" }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "columns": {
+      "description": "Colonnes du fichier des positions.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "unit", "description"],
+        "properties": {
+          "name": { "type": "string" },
+          "unit": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "config": {
+      "description": "Tout ce qui permet de refaire la course (docs/RACING.md).",
+      "type": "object",
+      "required": ["track", "laps", "seed", "environment", "simulation", "settings", "entries"],
+      "properties": {
+        "name": { "type": "string" },
+        "track": { "type": "object" },
+        "laps": { "$ref": "#/$defs/rank" },
+        "seed": { "$ref": "#/$defs/count" },
+        "environment": { "type": "object" },
+        "simulation": { "type": "object" },
+        "settings": { "type": "object" },
+        "entries": { "type": "array", "minItems": 1, "items": { "type": "object" } }
+      }
+    },
+    "runtime": {
+      "description": "Date, durées mesurées et versions : rien qui dépende de la course.",
+      "type": "object"
+    }
+  }
+}
