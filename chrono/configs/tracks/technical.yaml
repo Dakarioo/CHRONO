@@ -1,0 +1,26 @@
+# Fictional technical track: nine corners between 17 and 38 m of radius.
+# The two straights marked "auto" get the only lengths that close the loop.
+id: technical
+name: Technique
+description: Circuit fictif sinueux, virages serrés, une épingle et de courtes lignes droites.
+start_line_m: 200.0
+width_m: 10.0
+segments:
+  - {type: straight, length_m: auto}
+  - {type: corner, radius_m: 32.0, angle_deg: 90.0, transition_m: 14.0}
+  - {type: straight, length_m: 160.0}
+  - {type: corner, radius_m: 28.0, angle_deg: -60.0, transition_m: 10.0}
+  - {type: straight, length_m: 90.0}
+  - {type: corner, radius_m: 17.0, angle_deg: 150.0, transition_m: 10.0}
+  - {type: straight, length_m: 230.0}
+  - {type: corner, radius_m: 18.0, angle_deg: -90.0, transition_m: 10.0}
+  - {type: straight, length_m: 60.0}
+  - {type: corner, radius_m: 20.0, angle_deg: 90.0, transition_m: 10.0}
+  - {type: straight, length_m: 180.0}
+  - {type: corner, radius_m: 38.0, angle_deg: 70.0, transition_m: 14.0}
+  - {type: straight, length_m: 90.0}
+  - {type: corner, radius_m: 30.0, angle_deg: -50.0, transition_m: 10.0}
+  - {type: straight, length_m: 70.0}
+  - {type: corner, radius_m: 26.0, angle_deg: 70.0, transition_m: 12.0}
+  - {type: straight, length_m: auto}
+  - {type: corner, radius_m: 30.0, angle_deg: 90.0, transition_m: 14.0}

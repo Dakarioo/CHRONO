@@ -1,0 +1,12 @@
+# Fictional oval, meant for the validation of the geometry.
+# Its length is known exactly: 2 x 450 + 2 x (pi x 110 + 40) = 1671.1504 m.
+id: oval
+name: Ovale
+description: Ovale fictif symétrique, deux lignes droites et deux virages identiques à gauche.
+start_line_m: 225.0
+width_m: 14.0
+segments:
+  - {type: straight, length_m: 450.0}
+  - {type: corner, radius_m: 110.0, angle_deg: 180.0, transition_m: 40.0}
+  - {type: straight, length_m: 450.0}
+  - {type: corner, radius_m: 110.0, angle_deg: 180.0, transition_m: 40.0}

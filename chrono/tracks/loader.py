@@ -1,0 +1,170 @@
+"""Loading of the tracks from their configuration files."""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from chrono.core.checks import check_number
+from chrono.core.config import (
+    as_mapping,
+    check_keys,
+    list_bundled,
+    read_config,
+    resolve_resource,
+)
+from chrono.core.errors import ConfigurationError, TrackGeometryError
+from chrono.tracks.geometry import (
+    Centerline,
+    CurvaturePiece,
+    SegmentCenterline,
+    SplineCenterline,
+    integrate_direction,
+)
+from chrono.tracks.model import Track
+
+AUTO = "auto"
+
+
+def list_tracks() -> list[str]:
+    """Identifiers of the tracks delivered with CHRONO."""
+    return list_bundled("tracks")
+
+
+def load_track(reference: str | Path) -> Track:
+    """Load a track from a bundled identifier or from a YAML or JSON file."""
+    path = resolve_resource(reference, "tracks")
+    data = read_config(path)
+    try:
+        return track_from_dict(data)
+    except ConfigurationError as error:
+        raise type(error)(f"{path.name} : {error}") from error
+
+
+def track_from_dict(data: Mapping[str, Any]) -> Track:
+    """Build a track from a mapping that holds either ``segments`` or ``points``."""
+    check_keys(
+        data,
+        "circuit",
+        required=("id", "name"),
+        optional=("description", "start_line_m", "width_m", "segments", "points"),
+    )
+    if ("segments" in data) == ("points" in data):
+        raise ConfigurationError("circuit : « segments » ou « points » attendu, un seul des deux")
+    centerline = (
+        _centerline_from_segments(data["segments"])
+        if "segments" in data
+        else _centerline_from_points(data["points"])
+    )
+    return Track(
+        id=data["id"],
+        name=data["name"],
+        centerline=centerline,
+        description=data.get("description", ""),
+        start_line_m=data.get("start_line_m", 0.0),
+        width_m=data.get("width_m"),
+        source=dict(data),
+    )
+
+
+def _centerline_from_points(points: object) -> Centerline:
+    if not isinstance(points, list):
+        raise ConfigurationError("points : liste de couples [x, y] attendue")
+    for index, point in enumerate(points):
+        if not isinstance(point, list | tuple) or len(point) != 2:
+            raise ConfigurationError(f"points[{index}] : couple [x, y] attendu")
+        for value in point:
+            check_number(f"points[{index}]", value)
+    return SplineCenterline(np.array(points, dtype=np.float64))
+
+
+def _centerline_from_segments(segments: object) -> Centerline:
+    """Expand the segments into pieces and compute the straights whose length is ``auto``."""
+    if not isinstance(segments, list) or not segments:
+        raise ConfigurationError("segments : liste non vide attendue")
+    pieces: list[CurvaturePiece | None] = []
+    for index, segment in enumerate(segments):
+        where = f"segments[{index}]"
+        mapping = as_mapping(segment, where)
+        kind = mapping.get("type")
+        if kind == "straight":
+            check_keys(mapping, where, required=("type", "length_m"))
+            if mapping["length_m"] == AUTO:
+                pieces.append(None)
+            else:
+                check_number(f"{where}.length_m", mapping["length_m"], gt=0)
+                pieces.append(CurvaturePiece(float(mapping["length_m"]), 0.0, 0.0))
+        elif kind == "corner":
+            pieces.extend(_corner_pieces(mapping, where))
+        else:
+            raise ConfigurationError(f"{where}.type : « straight » ou « corner » attendu")
+    return SegmentCenterline(_close_loop(pieces))
+
+
+def _corner_pieces(segment: Mapping[str, Any], where: str) -> list[CurvaturePiece]:
+    """Arc of ``radius_m`` with an optional clothoid of ``transition_m`` at each end.
+
+    ``angle_deg`` is the total change of direction, clothoids included; positive turns left.
+    """
+    check_keys(
+        segment, where, required=("type", "radius_m", "angle_deg"), optional=("transition_m",)
+    )
+    radius, angle = segment["radius_m"], segment["angle_deg"]
+    transition = segment.get("transition_m", 0.0)
+    check_number(f"{where}.radius_m", radius, gt=0)
+    check_number(f"{where}.angle_deg", angle, ge=-360, le=360)
+    check_number(f"{where}.transition_m", transition, ge=0)
+    # Each clothoid turns by half of what an arc of the same length would.
+    arc = radius * abs(math.radians(angle)) - transition
+    if arc <= 0:
+        raise TrackGeometryError(
+            f"{where} : virage trop court pour ses transitions (arc restant : {arc:.2f} m)"
+        )
+    curvature = math.copysign(1.0 / radius, angle)
+    pieces = [CurvaturePiece(arc, curvature, curvature)]
+    if transition > 0:
+        entry = CurvaturePiece(float(transition), 0.0, curvature)
+        pieces = [entry, *pieces, CurvaturePiece(float(transition), curvature, 0.0)]
+    return pieces
+
+
+def _close_loop(pieces: list[CurvaturePiece | None]) -> list[CurvaturePiece]:
+    """Give the two ``auto`` straights the lengths that close the loop.
+
+    The directions are known beforehand, so the end point is linear in both lengths.
+    """
+    unknown = [index for index, piece in enumerate(pieces) if piece is None]
+    known = [piece for piece in pieces if piece is not None]
+    if not unknown:
+        return known
+    if len(unknown) != 2:
+        raise TrackGeometryError("segments : zéro ou exactement deux longueurs « auto » attendues")
+
+    x = y = heading = 0.0
+    directions = []
+    for piece in pieces:
+        if piece is None:
+            directions.append((math.cos(heading), math.sin(heading)))
+            continue
+        dx, dy = integrate_direction(
+            np.array([heading]),
+            np.array([piece.start_curvature]),
+            np.array([piece.curvature_rate]),
+            np.array([piece.length_m]),
+        )
+        x, y, heading = x + float(dx[0]), y + float(dy[0]), heading + piece.turning
+    matrix = np.array(directions).T
+    if abs(np.linalg.det(matrix)) < 1e-6:
+        raise TrackGeometryError("segments : les deux lignes droites « auto » sont parallèles")
+    lengths = np.linalg.solve(matrix, [-x, -y])
+    if lengths.min() <= 0:
+        raise TrackGeometryError(
+            "segments : fermeture impossible, longueurs « auto » obtenues : "
+            f"{lengths[0]:.1f} m et {lengths[1]:.1f} m"
+        )
+    solved = iter(CurvaturePiece(float(length), 0.0, 0.0) for length in lengths)
+    return [next(solved) if piece is None else piece for piece in pieces]
