@@ -5,11 +5,12 @@
 
 CHRONO est un moteur Python de simulation de tours de circuit. À partir d'un véhicule et d'un tracé, il
 calcule le profil de vitesse le plus rapide permis par les limites physiques du modèle, le temps au tour
-et une télémétrie complète.
+et une télémétrie complète. Il cherche aussi des trajectoires et des réglages plus rapides, et fait rouler
+des pilotes virtuels imparfaits.
 
-**CHRONO est un moteur expérimental.** Ce n'est pas un simulateur professionnel certifié. Les véhicules
-et les circuits fournis sont fictifs, et aucun résultat n'a été comparé à des mesures réelles. Les temps
-servent à comparer des configurations entre elles.
+**CHRONO est un moteur expérimental.** Ce n'est pas un simulateur professionnel certifié. Les
+véhicules, les circuits et les pilotes fournis sont fictifs, et aucun résultat n'a été comparé à des mesures
+réelles. Les temps servent à comparer des configurations entre elles.
 
 ![Vitesse et accélération des trois véhicules sur le circuit technique](reports/figures/profile_technical.png)
 
@@ -37,10 +38,11 @@ uv run chrono simulate prototype technical --replay --output outputs/session_001
 ```text
 Véhicule                 Prototype (prototype)
 Circuit                  Technique (technical), 1987.9 m
-Temps au tour            0:55.771 (55.771 s)
-Vitesse moyenne          128.3 km/h
-Vitesse min. / max.      60.0 / 270.4 km/h
-Accélération / freinage  12.11 / 41.73 m/s²
+Modèle physique          2.0.0
+Temps au tour            0:56.438 (56.438 s)
+Vitesse moyenne          126.8 km/h
+Vitesse min. / max.      59.4 / 269.3 km/h
+Accélération / freinage  12.11 / 39.65 m/s²
 ```
 
 En Python :
@@ -54,33 +56,54 @@ print(result.telemetry["speed_mps"].max())
 result.export("outputs/session_001")
 ```
 
-Le dossier contient `telemetry.csv` (19 colonnes, un point tous les 0,5 m) et `summary.json`.
+Le dossier contient `telemetry.csv` (25 colonnes, un point tous les 0,5 m) et `summary.json`.
+
+## Trajectoire, réglage et pilotes
+
+```bash
+uv run chrono optimize prototype technical -o outputs/line                # environ 30 s
+uv run chrono setup prototype outputs/line -o outputs/setup
+uv run chrono session prototype technical attacker --laps 50 --seed 42 -o outputs/session
+uv run chrono compare outputs/session_001 outputs/line
+```
+
+![Axe et trajectoire de temps minimal sur le circuit technique](reports/figures/line_technical.png)
+
+Une trajectoire trouvée est un **minimum local**, vérifié sur un maillage plus fin, sans garantie d'optimum
+global. Le temps d'un pilote résulte de sa conduite simulée, jamais d'un coefficient sur le temps du moteur.
+Une même graine redonne les mêmes tours.
 
 ## Commandes
 
 | Commande | Rôle |
 | --- | --- |
-| `chrono vehicles`, `chrono tracks` | Lister les véhicules et circuits fournis |
+| `chrono vehicles`, `chrono tracks`, `chrono drivers` | Lister ce qui est fourni |
 | `chrono simulate VÉHICULE CIRCUIT` | Simuler un tour lancé, à partir d'identifiants ou de fichiers |
-| `chrono validate` | Comparer le moteur à neuf solutions exactes |
+| `chrono optimize VÉHICULE CIRCUIT` | Chercher une trajectoire plus rapide que l'axe |
+| `chrono setup VÉHICULE CIRCUIT` | Chercher l'appui, le rapport final et la répartition de freinage |
+| `chrono drive VÉHICULE CIRCUIT PILOTE` | Faire rouler un pilote sur un tour |
+| `chrono session VÉHICULE CIRCUIT PILOTE` | Faire rouler un pilote sur plusieurs tours |
+| `chrono compare TOUR TOUR...` | Comparer des tours exportés au premier, mètre par mètre |
+| `chrono validate` | Comparer le moteur à douze solutions exactes |
 | `chrono benchmark --convergence` | Comparer les véhicules et étudier le maillage |
 
-`simulate` accepte `--set mass_kg=900` pour modifier un paramètre, `--grip`, `--air-density`, `--step`,
-`--json` et `--replay`. `chrono simulate --help` donne le détail.
+Un dossier d'export de `optimize` remplace un circuit dans les autres commandes. Les simulations acceptent
+`--set mass_kg=900` pour modifier un paramètre, `--grip`, `--air-density`, `--step` et `--physics 1.0.0`
+pour revenir au modèle précédent. `chrono COMMANDE --help` donne le détail.
 
 ## Ce que le modèle prend en compte
 
 - Puissance selon le régime, rapports de boîte, rendement, limite de motricité.
 - Traînée, appui aérodynamique, résistance au roulement.
-- Freinage limité par le système ou par l'adhérence.
+- Freinage limité par le système, sa répartition ou l'adhérence.
+- Transfert de charge entre les essieux et adhérence qui baisse quand la charge augmente.
 - Ellipse d'adhérence : freiner ou accélérer en virage réduit l'adhérence latérale disponible.
 - Tour lancé : la vitesse à l'arrivée est celle du départ.
 
 ## Ce qu'il ignore
 
-Le véhicule est un point qui suit l'axe d'une piste plate, conduit sans erreur. Il n'y a ni trajectoire
-de course, ni suspension, ni transfert de charge, ni température des pneus, ni météo, ni autre voiture.
-L'adhérence ne dépend pas de la charge, ce qui avantage les voitures à fort appui.
+La voiture a deux essieux mais ni roues gauche et droite, ni suspension, ni inertie en lacet. La piste est
+plate. Il n'y a ni température ou usure des pneus, ni carburant consommé, ni météo, ni autre voiture.
 [Hypothèses et conséquences](docs/MODEL.md#hypothèses-et-conséquences).
 
 ## Documentation
@@ -88,10 +111,14 @@ L'adhérence ne dépend pas de la charge, ce qui avantage les voitures à fort a
 - [Modèle physique et méthode numérique](docs/MODEL.md)
 - [Validation : ce qui est vérifié et ce qui ne l'est pas](docs/VALIDATION.md)
 - [Véhicules](docs/VEHICLES.md) et [circuits](docs/TRACKS.md) : formats et paramètres
+- [Trajectoires et réglages](docs/TRAJECTORIES.md) : méthodes de recherche et contrôles
+- [Pilotes virtuels](docs/DRIVERS.md) : paramètres, fonctionnement, reproductibilité
 - [Exports et télémétrie](docs/TELEMETRY.md)
 - [Architecture](docs/ARCHITECTURE.md)
-- [Résultats des benchmarks](reports/benchmarks/RESULTS.md)
-- [Rapport de la phase 01](reports/PHASE_01_REPORT.md) et [feuille de route](docs/ROADMAP.md)
+- Résultats : [moteur](reports/benchmarks/RESULTS.md) et
+  [trajectoires, réglages, pilotes](reports/benchmarks/phase_02/RESULTS.md)
+- Rapports : [phase 01](reports/PHASE_01_REPORT.md), [phase 02](reports/PHASE_02_REPORT.md) et
+  [feuille de route](docs/ROADMAP.md)
 
 ## Développement
 
@@ -99,5 +126,7 @@ L'adhérence ne dépend pas de la charge, ce qui avantage les voitures à fort a
 uv run pytest -n auto --cov
 uv run ruff check . && uv run ruff format --check .
 uv run mypy
-uv run python scripts/build_report_assets.py   # tableaux et figures de reports/
+uv run python scripts/build_report_assets.py   # tableaux et figures du moteur
+uv run python scripts/driving_study.py         # trajectoires, réglages et pilotes
+uv run python scripts/driving_study_report.py  # tableaux lisibles de cette étude
 ```
