@@ -35,6 +35,26 @@
         "length_m": { "$ref": "#/$defs/positive" }
       }
     },
+    "trajectory": {
+      "description": "Présent si la voiture ne suit pas l'axe du circuit (depuis la version 1.1.0).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "method", "margin_m", "axis", "parameters", "length_m", "min_edge_distance_m",
+        "max_curvature_1pm", "metadata"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "method": { "type": "string" },
+        "margin_m": { "$ref": "#/$defs/nonNegative" },
+        "axis": { "enum": ["smooth", "exact"] },
+        "parameters": { "type": "integer", "minimum": 4 },
+        "length_m": { "$ref": "#/$defs/positive" },
+        "min_edge_distance_m": { "type": "number" },
+        "max_curvature_1pm": { "$ref": "#/$defs/nonNegative" },
+        "metadata": { "type": "object" }
+      }
+    },
     "environment": {
       "type": "object",
       "additionalProperties": false,

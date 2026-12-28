@@ -1,7 +1,23 @@
 # Exports et télémétrie
 
-`result.export("dossier")` ou `chrono simulate ... --output dossier` écrivent deux fichiers. Un export
-précédent dans le même dossier est remplacé.
+Chaque résultat a une méthode `export("dossier")`, appelée par l'option `--output` des commandes. Un
+export précédent dans le même dossier est remplacé.
+
+| Commande | Fichiers | Format et version |
+| --- | --- | --- |
+| `simulate` | `telemetry.csv`, `summary.json` | `schema_version` 1.1.0 |
+| `optimize` | les précédents, `trajectory.json`, `trajectory.csv`, `optimization.json`, `convergence.csv` | `chrono-trajectory` 1.0.0, `chrono-optimization` 1.0.0 |
+| `setup` | ceux de `simulate`, `setup.json`, `sensitivity.csv`, `vehicle.json` | `chrono-setup` 1.0.0 |
+| `drive`, `session` | `session.json`, `laps.csv`, `events.csv`, `lap_NNN.csv` | `chrono-session` 1.0.0 |
+| `compare` | `comparison.json`, `comparison.csv` | `chrono-comparison` 1.0.0 |
+
+Chaque fichier JSON porte aussi la version de CHRONO et celle du modèle physique utilisé. Le fichier
+`vehicle.json` d'un réglage et le fichier `trajectory.json` d'une ligne servent d'entrée aux autres
+commandes.
+
+## Un tour du moteur
+
+`chrono simulate` écrit deux fichiers.
 
 | Fichier | Contenu |
 | --- | --- |
@@ -78,3 +94,96 @@ vérifient que chaque export le respecte.
   portent le même identifiant.
 - `runtime` regroupe la date, la durée de calcul et les versions. C'est la seule section qui varie entre
   deux exécutions identiques. `telemetry.csv` est identique à l'octet près sur une même machine.
+- `trajectory` n'existe que si la voiture suit une trajectoire. La section donne sa méthode, sa marge et
+  son origine.
+
+## Une trajectoire
+
+`trajectory.json` suffit à reconstruire la ligne : il contient la définition du circuit et les paramètres
+du décalage latéral. `load_trajectory` le relit et refait tous les contrôles géométriques.
+`trajectory.csv` en donne une version échantillonnée tous les mètres, bords compris, pour un affichage en
+2D ou en 3D.
+
+| Colonne | Unité | Description |
+| --- | --- | --- |
+| `distance_m` | m | Distance le long de la trajectoire depuis la ligne de départ |
+| `track_distance_m` | m | Abscisse le long de l'axe du circuit |
+| `lateral_offset_m` | m | Écart à l'axe, positif à gauche |
+| `x_m` | m | Position X de la trajectoire |
+| `y_m` | m | Position Y de la trajectoire |
+| `heading_rad` | rad | Direction de la trajectoire |
+| `curvature_1pm` | 1/m | Courbure de la trajectoire, positive à gauche |
+| `center_x_m` | m | Position X de l'axe à la même abscisse |
+| `center_y_m` | m | Position Y de l'axe à la même abscisse |
+| `left_x_m` | m | Position X du bord gauche |
+| `left_y_m` | m | Position Y du bord gauche |
+| `right_x_m` | m | Position X du bord droit |
+| `right_y_m` | m | Position Y du bord droit |
+
+`optimization.json` décrit la recherche : véhicule, objectif, budget, graine, candidates, temps confirmé
+sur un maillage plus fin, avertissements. Le champ `global_optimum` vaut toujours `false`.
+`convergence.csv` donne la meilleure valeur après chaque évaluation, pour chaque point de départ.
+
+## Un réglage
+
+`setup.json` contient les réglages initial et retenu, les deux temps, la vérification sur maillage fin, la
+sensibilité et les avertissements, par exemple un paramètre en limite de plage. `sensitivity.csv` donne le
+temps au tour quand un seul paramètre s'écarte du réglage retenu.
+
+## Une session
+
+Le schéma de `session.json` est [schemas/session.schema.json](schemas/session.schema.json). Les
+statistiques portent sur les tours valides : terminés et sans sortie de piste. Les erreurs sont comptées
+sur tous les tours.
+
+- `laps.csv` : temps, secteurs, validité, nombre d'erreurs, vitesse maximale et écart quadratique moyen à
+  la ligne, un tour par ligne. Un tour abandonné n'a pas de temps.
+- `events.csv` : une erreur par ligne, avec le virage, la distance et l'ampleur.
+- `lap_007.csv` : télémétrie du tour 7. Par défaut, seul le meilleur tour est écrit ;
+  `--telemetry all` les écrit tous.
+
+| `kind` | Sens | Ampleur (`value`) |
+| --- | --- | --- |
+| `late_braking` | Faute tirée au hasard : freinage retardé | Retard (s) |
+| `slide` | Adhérence insuffisante, la voiture s'écarte de plus de 0,5 m de la ligne voulue | Écart maximal (m) |
+| `off_track` | Le centre de la voiture dépasse le bord de la piste | Dépassement maximal (m) |
+| `retired` | Écart de plus de 15 m : tour abandonné | Écart (m) |
+
+### Télémétrie d'un pilote
+
+Une ligne toutes les 0,05 s, plus une dernière sur la ligne d'arrivée.
+
+| Colonne | Unité | Description |
+| --- | --- | --- |
+| `time_s` | s | Temps écoulé depuis la ligne de départ |
+| `distance_m` | m | Distance le long de la trajectoire de référence |
+| `track_distance_m` | m | Abscisse le long de l'axe du circuit depuis le départ |
+| `x_m` | m | Position X de la voiture |
+| `y_m` | m | Position Y de la voiture |
+| `reference_x_m` | m | Position X de la trajectoire de référence, à la même distance |
+| `reference_y_m` | m | Position Y de la trajectoire de référence, à la même distance |
+| `lateral_offset_m` | m | Écart de la voiture à l'axe du circuit, positif à gauche |
+| `line_deviation_m` | m | Écart de la voiture à la trajectoire de référence |
+| `speed_mps` | m/s | Vitesse réalisée |
+| `target_speed_mps` | m/s | Vitesse visée par le pilote |
+| `longitudinal_acceleration_mps2` | m/s² | Accélération longitudinale |
+| `lateral_acceleration_mps2` | m/s² | Accélération latérale des pneus |
+| `throttle` | 1 | Force motrice divisée par la plus grande force du moteur |
+| `brake` | 1 | Force de freinage divisée par la capacité des freins |
+| `grip_usage` | 1 | Utilisation de l'ellipse d'adhérence (1 = limite) |
+| `grip_margin` | 1 | Part de l'adhérence restée libre : 1 - grip_usage |
+| `gear` | 1 | Rapport qui donne la plus grande force à cette vitesse |
+| `engine_speed_rpm` | tr/min | Régime moteur sur ce rapport |
+| `corner` | 1 | Rang du virage en cours, compté depuis le début du tour |
+| `event` | texte | slide : adhérence dépassée ; off_track : hors piste ; vide sinon |
+
+**Grandeurs absentes.** L'angle du volant, les angles de dérive, la pression des freins, la position des
+pédales, les températures et l'usure n'existent pas dans le modèle. Elles ne sont donc pas exportées.
+`throttle` et `brake` sont des forces rapportées à leur maximum, pas des positions de pédale.
+
+## Une comparaison
+
+`compare_laps` et `chrono compare` comparent deux tours du même circuit à la même abscisse le long de
+l'axe, même si leurs lignes n'ont pas la même longueur. Les écarts valent toujours « autre moins
+référence ». Les fichiers `telemetry.csv` de la version 1.0.0 restent lisibles : ils ne contiennent pas
+l'abscisse, mais leurs tours suivaient l'axe.

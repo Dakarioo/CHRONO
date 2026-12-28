@@ -13,8 +13,11 @@ EXAMPLES = Path(__file__).parents[2] / "examples"
 def test_lists(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["vehicles"]) == 0
     assert main(["tracks"]) == 0
+    assert main(["drivers"]) == 0
     output = capsys.readouterr().out
     for name in ("club_sport", "touring_race", "prototype", "oval", "technical", "fast"):
+        assert name in output
+    for name in ("reference", "cautious", "attacker", "erratic"):
         assert name in output
 
 
@@ -60,6 +63,10 @@ def test_example_files_can_be_simulated(capsys: pytest.CaptureFixture[str]) -> N
         (["simulate", "prototype", "oval", "--step", "0"], 2),
         (["simulate", "prototype", "oval", "--set", "engine.max_power_kw=0.1"], 3),
         (["validate", "--step", "-1"], 2),
+        (["drive", "prototype", "oval", "nobody"], 2),
+        (["session", "prototype", "oval", "cautious", "-n", "0"], 2),
+        (["optimize", "prototype", "oval", "--margin", "20"], 2),
+        (["compare", "nowhere", "nowhere"], 2),
     ],
 )
 def test_errors_have_a_message_and_a_code(
@@ -77,6 +84,58 @@ def test_validation_command_reports_failures(capsys: pytest.CaptureFixture[str])
     # A coarse mesh must be reported as insufficient, not hidden.
     assert main(["validate", "--step", "5"]) == 1
     assert "ÉCHEC" in capsys.readouterr().out
+
+
+def test_from_the_trajectory_to_the_comparison(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The files written by a command are the inputs of the next ones."""
+    car = ["touring_race", "oval", "--step", "2"]
+    assert main(["simulate", *car, "-o", str(tmp_path / "axe")]) == 0
+    options = ["--evaluations", "20", "--spacing", "40", "-o", str(tmp_path / "line")]
+    assert main(["optimize", *car, *options]) == 0
+    output = capsys.readouterr().out
+    assert "Retenue : minimum_time" in output
+    assert "Optimum local au mieux" in output
+
+    drive = ["drive", "touring_race", str(tmp_path / "line"), "cautious", "--step", "2"]
+    assert main([*drive, "--seed", "4", "-o", str(tmp_path / "drive")]) == 0
+    assert "graine 4" in capsys.readouterr().out
+    lap = tmp_path / "drive" / "lap_001.csv"
+    assert main(["compare", str(tmp_path / "axe"), str(lap), "-o", str(tmp_path / "gap")]) == 0
+    output = capsys.readouterr().out
+    assert "axe" in output
+    assert "drive/lap_001" in output
+    # Even a cautious driver on the optimised line beats the engine on the centerline.
+    gap = json.loads((tmp_path / "gap" / "comparison.json").read_text(encoding="utf-8"))
+    assert gap["lap_time_difference_s"] < 0
+
+
+def test_curvature_objective(capsys: pytest.CaptureFixture[str]) -> None:
+    options = ["--objective", "curvature", "--step", "2", "--spacing", "40"]
+    assert main(["optimize", "touring_race", "oval", *options]) == 0
+    assert "Retenue : minimum_curvature" in capsys.readouterr().out
+
+
+def test_setup_command(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    options = ["--evaluations", "20", "--step", "4", "-o", str(tmp_path)]
+    assert main(["setup", "prototype", "oval", *options]) == 0
+    output = capsys.readouterr().out
+    assert "final_drive_ratio" in output
+    assert "budget d'évaluations épuisé" in output
+    assert main(["simulate", str(tmp_path / "vehicle.json"), "oval", "--step", "4"]) == 0
+
+
+def test_session_command(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    arguments = ["session", "club_sport", "oval", "erratic", "--step", "2"]
+    assert main([*arguments, "-n", "4", "--sectors", "2", "-o", str(tmp_path)]) == 0
+    output = capsys.readouterr().out
+    assert "S2" in output
+    assert "S3" not in output
+    assert "Écart type" in output
+    assert (tmp_path / "laps.csv").is_file()
+    assert main([*arguments, "-n", "21"]) == 0
+    assert "tour  temps" not in capsys.readouterr().out
 
 
 def test_benchmark_command(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

@@ -8,25 +8,29 @@ import io
 import json
 import logging
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 import yaml
 
 from chrono._version import PHYSICS_MODEL_VERSION, __version__
 from chrono.core.errors import ChronoError, ConfigurationError
+from chrono.drivers import SessionResult, list_drivers, load_driver, simulate_session
+from chrono.drivers.session import Kept
+from chrono.optimization import ObjectiveName, optimize_setup, optimize_trajectory
 from chrono.physics import AUTO, PHYSICS_MODELS, Environment, create_dynamics
 from chrono.simulation import ReplayReport, SimulationSettings, replay_lap, simulate_lap
-from chrono.telemetry import LapResult
+from chrono.telemetry import LapResult, compare_laps
 from chrono.tracks import list_tracks, load_track
-from chrono.trajectories import load_path
+from chrono.trajectories import DEFAULT_MARGIN_M, DEFAULT_SPACING_M, load_path
 from chrono.validation import run_analytic_checks, run_benchmark, run_convergence
 from chrono.validation.benchmark import write_rows
 from chrono.vehicles import Vehicle, list_vehicles, load_vehicle
 
 EXIT_OK, EXIT_FAILED_CHECK, EXIT_USAGE, EXIT_ENGINE = 0, 1, 2, 3
 _KMH = 3.6
+_VEHICLE_HELP = "identifiant ou fichier YAML/JSON du véhicule"
 _PATH_HELP = "identifiant ou fichier du circuit, ou trajectoire exportée (fichier ou répertoire)"
 
 
@@ -70,14 +74,79 @@ def _parser() -> argparse.ArgumentParser:
     command = commands.add_parser("tracks", help="lister les circuits fournis")
     command.set_defaults(run=_tracks)
 
+    command = commands.add_parser("drivers", help="lister les pilotes virtuels fournis")
+    command.set_defaults(run=_drivers)
+
     command = commands.add_parser("simulate", help="simuler un tour lancé")
-    command.add_argument("vehicle", help="identifiant ou fichier YAML/JSON du véhicule")
+    command.add_argument("vehicle", help=_VEHICLE_HELP)
     command.add_argument("track", help=_PATH_HELP)
     command.add_argument("-o", "--output", type=Path, help="répertoire d'export (CSV et JSON)")
     _add_vehicle_options(command)
     command.add_argument("--replay", action="store_true", help="ajouter la relecture temporelle")
     command.add_argument("--json", action="store_true", help="afficher le résumé complet en JSON")
     command.set_defaults(run=_simulate)
+
+    command = commands.add_parser("optimize", help="chercher une trajectoire plus rapide que l'axe")
+    command.add_argument("vehicle", help=_VEHICLE_HELP)
+    command.add_argument("track", help="identifiant ou fichier du circuit")
+    command.add_argument("-o", "--output", type=Path, help="répertoire d'export")
+    command.add_argument(
+        "--objective",
+        choices=get_args(ObjectiveName),
+        default="lap_time",
+        help="temps au tour (défaut) ou courbure",
+    )
+    command.add_argument(
+        "--margin", type=float, default=DEFAULT_MARGIN_M, help="distance aux bords (m)"
+    )
+    command.add_argument(
+        "--spacing", type=float, default=DEFAULT_SPACING_M, help="écart entre paramètres (m)"
+    )
+    command.add_argument("--evaluations", type=int, default=300, help="budget d'évaluations")
+    command.add_argument("--seed", type=int, default=0, help="graine du départ perturbé")
+    _add_vehicle_options(command)
+    command.set_defaults(run=_optimize)
+
+    command = commands.add_parser("setup", help="chercher le réglage le plus rapide")
+    command.add_argument("vehicle", help=_VEHICLE_HELP)
+    command.add_argument("track", help=_PATH_HELP)
+    command.add_argument("-o", "--output", type=Path, help="répertoire d'export")
+    command.add_argument("--evaluations", type=int, default=200, help="budget d'évaluations")
+    _add_vehicle_options(command)
+    command.set_defaults(run=_setup)
+
+    for name, laps, text in (
+        ("drive", 1, "faire rouler un pilote virtuel sur un tour"),
+        ("session", 10, "faire rouler un pilote virtuel sur plusieurs tours"),
+    ):
+        command = commands.add_parser(name, help=text)
+        command.add_argument("vehicle", help=_VEHICLE_HELP)
+        command.add_argument("track", help=_PATH_HELP)
+        command.add_argument("driver", help="identifiant ou fichier YAML/JSON du pilote")
+        if name == "session":
+            command.add_argument("-n", "--laps", type=int, default=laps, help="nombre de tours")
+        else:
+            command.set_defaults(laps=laps)
+        command.add_argument("--seed", type=int, help="graine (défaut : celle du pilote)")
+        command.add_argument("--sectors", type=int, default=3, help="nombre de secteurs")
+        command.add_argument("-o", "--output", type=Path, help="répertoire d'export")
+        command.add_argument(
+            "--telemetry",
+            choices=get_args(Kept),
+            default="best" if name == "session" else "all",
+            help="tours dont la télémétrie est exportée",
+        )
+        _add_vehicle_options(command)
+        command.set_defaults(run=_session)
+
+    command = commands.add_parser("compare", help="comparer deux tours exportés, mètre par mètre")
+    command.add_argument(
+        "reference", type=Path, help="répertoire d'export ou fichier CSV d'un tour"
+    )
+    command.add_argument("other", type=Path, help="tour comparé au premier")
+    command.add_argument("--sectors", type=int, default=3, help="nombre de secteurs")
+    command.add_argument("-o", "--output", type=Path, help="répertoire d'export")
+    command.set_defaults(run=_compare)
 
     command = commands.add_parser("validate", help="comparer le moteur à des solutions exactes")
     command.add_argument("--step", type=float, default=SimulationSettings().step_m, help="pas (m)")
@@ -168,6 +237,15 @@ def _tracks(_: argparse.Namespace) -> int:
     return EXIT_OK
 
 
+def _drivers(_: argparse.Namespace) -> int:
+    rows = []
+    for name in list_drivers():
+        driver = load_driver(name)
+        rows.append([name, driver.name, f"{100 * driver.grip_usage:.1f} %", driver.description])
+    _table(["identifiant", "nom", "adhérence visée", "description"], rows)
+    return EXIT_OK
+
+
 def _simulate(options: argparse.Namespace) -> int:
     result = simulate_lap(_vehicle(options), load_path(options.track), **_conditions(options))
     replay = replay_lap(result) if options.replay else None
@@ -183,6 +261,178 @@ def _simulate(options: argparse.Namespace) -> int:
         if not options.json:
             print("\nExport : " + ", ".join(str(path) for path in paths))
     return EXIT_OK
+
+
+def _optimize(options: argparse.Namespace) -> int:
+    result = optimize_trajectory(
+        _vehicle(options),
+        load_track(options.track),
+        options.objective,
+        margin_m=options.margin,
+        spacing_m=options.spacing,
+        max_evaluations=options.evaluations,
+        seed=options.seed,
+        **_conditions(options),
+    )
+    reference = result.reference
+    rows = [
+        [
+            "axe du circuit",
+            f"{reference.lap_time_s:.3f} s",
+            "",
+            f"{reference.distance_m:.1f} m",
+            f"{abs(reference.profile.curvature_1pm).max():.4f} 1/m",
+            "",
+        ]
+    ]
+    for candidate in result.candidates:
+        time = candidate.lap_time_s
+        rows.append(
+            [
+                candidate.name,
+                "refusée" if time is None else f"{time:.3f} s",
+                "" if time is None else f"{time - reference.lap_time_s:+.3f} s",
+                f"{candidate.length_m:.1f} m",
+                f"{candidate.max_curvature_1pm:.4f} 1/m",
+                str(candidate.evaluations),
+            ]
+        )
+    _table(["trajectoire", "tour", "écart", "longueur", "courbure max.", "évaluations"], rows)
+    fine = result.confirmation_s
+    print(
+        f"\nRetenue : {result.trajectory.method}, gain de {result.gain_s:.3f} s "
+        f"({result.gain_percent:.2f} %), {fine[0] - fine[1]:.3f} s avec un pas divisé par deux.\n"
+        f"Optimum local au mieux. {result.evaluations} évaluations, {result.compute_time_s:.1f} s."
+    )
+    _print_end(options, result.warnings, result.export)
+    return EXIT_OK
+
+
+def _setup(options: argparse.Namespace) -> int:
+    result = optimize_setup(
+        _vehicle(options),
+        load_path(options.track),
+        max_evaluations=options.evaluations,
+        **_conditions(options),
+    )
+    _table(
+        ["réglage", "initial", "retenu"],
+        [
+            [name, f"{value:.3f}", f"{result.setup[name]:.3f}"]
+            for name, value in result.initial.items()
+        ]
+        + [
+            [
+                "vitesse max. (km/h)",
+                f"{result.reference.max_speed_mps * _KMH:.1f}",
+                f"{result.lap.max_speed_mps * _KMH:.1f}",
+            ],
+            [
+                "temps au tour (s)",
+                f"{result.reference.lap_time_s:.3f}",
+                f"{result.lap.lap_time_s:.3f}",
+            ],
+        ],
+    )
+    print(
+        f"\nGain de {result.gain_s:.3f} s, meilleur des {result.evaluations} réglages essayés, "
+        f"{result.compute_time_s:.1f} s."
+    )
+    _print_end(options, result.warnings, result.export)
+    return EXIT_OK
+
+
+def _session(options: argparse.Namespace) -> int:
+    result = simulate_session(
+        _vehicle(options),
+        load_path(options.track),
+        load_driver(options.driver),
+        options.laps,
+        seed=options.seed,
+        sectors=options.sectors,
+        **_conditions(options),
+    )
+    _print_session(result)
+    _print_end(options, (), lambda directory: result.export(directory, telemetry=options.telemetry))
+    return EXIT_OK
+
+
+def _print_session(result: SessionResult) -> None:
+    statistics = result.statistics()
+    print(
+        f"Session {result.session_id} : {result.driver.name} ({result.driver.id}), "
+        f"{result.reference.vehicle.name}, {result.reference.track.name}, graine {result.seed}\n"
+    )
+    if len(result.laps) <= 20:
+        _table(
+            ["tour", "temps", *(f"S{i + 1}" for i in range(len(result.sector_ends_m))), "erreurs"],
+            [
+                [
+                    str(lap.number),
+                    "abandonné" if lap.lap_time_s is None else format_lap_time(lap.lap_time_s),
+                    *(f"{time:.3f}" for time in lap.sector_times_s),
+                    *[""] * (len(result.sector_ends_m) - len(lap.sector_times_s)),
+                    ", ".join(f"{e.kind.value} (virage {e.corner})" for e in lap.events),
+                ]
+                for lap in result.laps
+            ],
+        )
+        print()
+    print(
+        f"Tours valides : {statistics['valid_laps']} sur {statistics['laps']}, "
+        f"{statistics['errors']} erreurs"
+    )
+    engine = statistics["reference_lap_time_s"]
+    print(f"Moteur (pilote parfait) : {engine:.3f} s")
+    if statistics["mean_gap_s"] is not None:
+        print(f"Écart moyen au moteur : {statistics['mean_gap_s']:+.3f} s")
+    if len(result.laps) == 1:
+        return
+    for label, key in (("Meilleur", "best_s"), ("Moyenne", "mean_s"), ("Médiane", "median_s")):
+        if statistics[key] is not None:
+            print(f"{label} : {statistics[key]:.3f} s")
+    if statistics["std_s"] is not None:
+        print(f"Écart type : {statistics['std_s']:.3f} s")
+    print(f"Calcul : {result.compute_time_s:.1f} s")
+
+
+def _compare(options: argparse.Namespace) -> int:
+    result = compare_laps(options.reference, options.other, sectors=options.sectors)
+    _table(
+        ["secteur", "fin", result.reference.label, result.other.label, "écart"],
+        [
+            [
+                str(index),
+                f"{sector.end_m:.0f} m",
+                f"{sector.reference_s:.3f} s",
+                f"{sector.other_s:.3f} s",
+                f"{sector.delta_s:+.3f} s",
+            ]
+            for index, sector in enumerate(result.sectors, start=1)
+        ]
+        + [
+            [
+                "tour",
+                "",
+                f"{result.reference.lap_time_s:.3f} s",
+                f"{result.other.lap_time_s:.3f} s",
+                f"{result.lap_time_difference_s:+.3f} s",
+            ]
+        ],
+    )
+    _print_end(options, (), result.export)
+    return EXIT_OK
+
+
+def _print_end(
+    options: argparse.Namespace, warnings: Sequence[str], export: Callable[[Path], object]
+) -> None:
+    """Warnings, then the export if a directory was given."""
+    for warning in warnings:
+        print(f"Avertissement : {warning}")
+    if options.output:
+        export(options.output)
+        print(f"\nExport : {options.output}")
 
 
 def _parse_override(text: str) -> tuple[str, Any]:

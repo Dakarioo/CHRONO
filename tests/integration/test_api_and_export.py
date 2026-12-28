@@ -2,6 +2,7 @@ import csv
 import json
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import jsonschema
 import numpy as np
@@ -11,14 +12,24 @@ from chrono import (
     Environment,
     LapResult,
     SimulationSettings,
+    load_driver,
     load_track,
     load_vehicle,
     simulate_lap,
+    simulate_session,
 )
 from chrono.core.errors import ExportError
+from chrono.drivers import DRIVER_CHANNELS
 from chrono.telemetry import CHANNELS, DrivingState
+from chrono.trajectories import constant_offset
 
 DOCS = Path(__file__).parents[2] / "docs"
+
+
+def _schema(name: str) -> dict[str, Any]:
+    schema = json.loads((DOCS / "schemas" / f"{name}.schema.json").read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator.check_schema(schema)
+    return dict(schema)
 
 
 def test_documented_example(tmp_path: Path) -> None:
@@ -82,17 +93,40 @@ def test_csv_gives_back_the_telemetry(
 def test_summary_follows_its_schema(any_lap: LapResult, tmp_path: Path) -> None:
     _, path = any_lap.export(tmp_path)
     summary = json.loads(path.read_text(encoding="utf-8"))
-    schema = json.loads((DOCS / "schemas" / "summary.schema.json").read_text(encoding="utf-8"))
-    jsonschema.Draft202012Validator.check_schema(schema)
-    jsonschema.validate(summary, schema)
+    jsonschema.validate(summary, _schema("summary"))
     assert summary["results"]["lap_time_s"] == any_lap.lap_time_s
     durations = summary["results"]["duration_by_state_s"]
     assert sum(durations.values()) == pytest.approx(any_lap.lap_time_s)
 
 
+def test_the_summary_of_a_trajectory_follows_the_same_schema(tmp_path: Path) -> None:
+    line = constant_offset(load_track("oval"), 1.5)
+    result = simulate_lap(load_vehicle("prototype"), line, settings=SimulationSettings(step_m=2.0))
+    _, path = result.export(tmp_path)
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    jsonschema.validate(summary, _schema("summary"))
+    assert summary["trajectory"]["method"] == "constant"
+
+
+@pytest.mark.parametrize("laps", [1, 6])
+@pytest.mark.parametrize("track", ["oval", "line"])
+def test_sessions_follow_their_schema(laps: int, track: str, tmp_path: Path) -> None:
+    path = load_track("oval")
+    session = simulate_session(
+        load_vehicle("club_sport"),
+        path if track == "oval" else constant_offset(path, 1.5),
+        load_driver("erratic"),
+        laps,
+        settings=SimulationSettings(step_m=2.0),
+    )
+    session.export(tmp_path)
+    data = json.loads((tmp_path / "session.json").read_text(encoding="utf-8"))
+    jsonschema.validate(data, _schema("session"))
+
+
 def test_every_channel_is_documented() -> None:
     text = (DOCS / "TELEMETRY.md").read_text(encoding="utf-8")
-    for channel in CHANNELS:
+    for channel in (*CHANNELS, *DRIVER_CHANNELS):
         assert f"| `{channel.name}` | {channel.unit or 'texte'} |" in text, channel.name
     for state in DrivingState:
         assert f"`{state.value}`" in text
