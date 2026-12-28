@@ -59,6 +59,8 @@ def track_from_dict(data: Mapping[str, Any]) -> Track:
             "description",
             "start_line_m",
             "width_m",
+            "width_left_m",
+            "width_right_m",
             "segments",
             "points",
             "points_noise_m",
@@ -80,8 +82,19 @@ def track_from_dict(data: Mapping[str, Any]) -> Track:
         description=data.get("description", ""),
         start_line_m=data.get("start_line_m", 0.0),
         width_m=data.get("width_m"),
+        width_left_m=_width(data.get("width_left_m"), "width_left_m"),
+        width_right_m=_width(data.get("width_right_m"), "width_right_m"),
         source=dict(data),
     )
+
+
+def _width(value: Any, name: str) -> Any:
+    """Turn a list of pairs into tuples; the track checks the values."""
+    if not isinstance(value, list | tuple):
+        return value
+    if any(not isinstance(pair, list | tuple) or len(pair) != 2 for pair in value):
+        raise ConfigurationError(f"{name} : nombre ou liste de couples [position, largeur] attendu")
+    return tuple(tuple(pair) for pair in value)
 
 
 def _centerline_from_points(points: object, noise: Any) -> Centerline:

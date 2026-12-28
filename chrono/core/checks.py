@@ -13,6 +13,7 @@ def check_number(
     *,
     gt: float | None = None,
     ge: float | None = None,
+    lt: float | None = None,
     le: float | None = None,
 ) -> None:
     """Raise :class:`ConfigurationError` unless ``value`` is a finite number within the bounds."""
@@ -24,6 +25,8 @@ def check_number(
         raise ConfigurationError(f"{name} : doit être > {gt}, reçu {value}")
     if ge is not None and not value >= ge:
         raise ConfigurationError(f"{name} : doit être >= {ge}, reçu {value}")
+    if lt is not None and not value < lt:
+        raise ConfigurationError(f"{name} : doit être < {lt}, reçu {value}")
     if le is not None and not value <= le:
         raise ConfigurationError(f"{name} : doit être <= {le}, reçu {value}")
 

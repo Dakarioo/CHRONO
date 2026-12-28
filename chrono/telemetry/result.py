@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 from chrono._version import EXPORT_SCHEMA_VERSION, __version__
 from chrono.physics.environment import Environment
 from chrono.telemetry.schema import CHANNELS, Telemetry
-from chrono.tracks.model import Track
+from chrono.tracks.model import LapPath
 from chrono.vehicles.model import Vehicle
 
 if TYPE_CHECKING:
@@ -25,7 +25,8 @@ class LapResult:
     """Inputs, speed profile and telemetry of one flying lap."""
 
     vehicle: Vehicle
-    track: Track
+    #: Path followed by the car: a track, hence its centerline, or a trajectory on a track.
+    track: LapPath
     environment: Environment
     settings: SimulationSettings
     profile: SpeedProfile
@@ -86,11 +87,7 @@ class LapResult:
             "physics_model_version": self.physics_model_version,
             "simulation_id": self.simulation_id,
             "vehicle": self.vehicle.to_dict(),
-            "track": {
-                "id": self.track.id,
-                "name": self.track.name,
-                "length_m": self.track.length_m,
-            },
+            **self.track.describe(),
             "environment": dataclasses.asdict(self.environment),
             "settings": dataclasses.asdict(self.settings)
             | {"effective_step_m": self.profile.step_m, "segments": len(self.profile.duration_s)},

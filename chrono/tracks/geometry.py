@@ -14,6 +14,7 @@ Coordinates are local and in metres. A positive curvature turns left.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import NamedTuple, Protocol
 
@@ -46,6 +47,8 @@ class PathPoints(NamedTuple):
     y: FloatArray
     heading: FloatArray
     curvature: FloatArray
+    #: Derivative of the curvature with respect to the distance (1/m²).
+    curvature_rate: FloatArray
 
 
 class Centerline(Protocol):
@@ -57,8 +60,17 @@ class Centerline(Protocol):
     @property
     def closure_gap_m(self) -> float: ...
 
+    @property
+    def breaks(self) -> FloatArray:
+        """Distances where the curvature may lose its smoothness, from 0 to the length."""
+        ...
+
     def evaluate(self, distance: FloatArray) -> PathPoints:
         """Evaluate the curve at distances within ``[0, length_m]``."""
+        ...
+
+    def bend(self, distance: FloatArray) -> tuple[FloatArray, FloatArray]:
+        """Curvature and its derivative only, which costs less than :meth:`evaluate`."""
         ...
 
 
@@ -135,6 +147,10 @@ class SegmentCenterline:
     def closure_gap_m(self) -> float:
         return math.hypot(self._x[-1], self._y[-1])
 
+    @property
+    def breaks(self) -> FloatArray:
+        return self._start
+
     def evaluate(self, distance: FloatArray) -> PathPoints:
         index = np.clip(
             np.searchsorted(self._start, distance, side="right") - 1, 0, len(self.pieces) - 1
@@ -143,9 +159,65 @@ class SegmentCenterline:
         dx, dy = integrate_direction(
             self._heading[index], self._k0[index], self._rate[index], local
         )
-        curvature = self._k0[index] + self._rate[index] * local
+        curvature, rate = self.bend(distance)
         heading = self._heading[index] + 0.5 * (self._k0[index] + curvature) * local
-        return PathPoints(self._x[index] + dx, self._y[index] + dy, heading, curvature)
+        return PathPoints(self._x[index] + dx, self._y[index] + dy, heading, curvature, rate)
+
+    def bend(self, distance: FloatArray) -> tuple[FloatArray, FloatArray]:
+        index = np.clip(
+            np.searchsorted(self._start, distance, side="right") - 1, 0, len(self.pieces) - 1
+        )
+        rate = self._rate[index]
+        return self._k0[index] + rate * (distance - self._start[index]), rate
+
+
+class ArcLength:
+    """Distance travelled along a curve of known parametric speed, and its inverse.
+
+    The speed must be smooth between two consecutive knots, on which ``nodes`` values of it are
+    enough to integrate it.
+    """
+
+    def __init__(
+        self, knots: FloatArray, speed: Callable[[FloatArray], FloatArray], nodes: int = 24
+    ) -> None:
+        self._gauss = np.polynomial.legendre.leggauss(nodes)
+        self._knots = knots
+        self._speed = speed
+        lengths = self._partial(np.arange(len(knots) - 1), knots[1:])
+        self._start = np.concatenate([[0.0], np.cumsum(lengths)])
+
+    @property
+    def total(self) -> float:
+        return float(self._start[-1])
+
+    def _partial(self, index: NDArray[np.intp], end: FloatArray) -> FloatArray:
+        """Arc length from the start of the knot intervals ``index`` to the parameters ``end``."""
+        half = 0.5 * (end - self._knots[index])
+        abscissae, weights = self._gauss
+        t = self._knots[index, None] + half[:, None] * (abscissae + 1.0)
+        speed = self._speed(t.ravel()).reshape(t.shape)
+        return np.asarray(half * (speed @ weights), dtype=np.float64)
+
+    def distance(self, parameter: FloatArray) -> FloatArray:
+        """Distance travelled at each parameter."""
+        last = len(self._start) - 2
+        index = np.clip(np.searchsorted(self._knots, parameter, side="right") - 1, 0, last)
+        return np.asarray(self._start[index] + self._partial(index, parameter), dtype=np.float64)
+
+    def parameter(self, distance: FloatArray) -> FloatArray:
+        """Invert the arc length with Newton iterations inside each knot interval."""
+        last = len(self._start) - 2
+        index = np.clip(np.searchsorted(self._start, distance, side="right") - 1, 0, last)
+        target = distance - self._start[index]
+        low, high = self._knots[index], self._knots[index + 1]
+        t = low + (high - low) * target / (self._start[index + 1] - self._start[index])
+        for _ in range(20):
+            error = self._partial(index, t) - target
+            t = np.clip(t - error / self._speed(t), low, high)
+            if np.abs(error).max() < 1e-10:
+                return np.asarray(t, dtype=np.float64)
+        raise TrackGeometryError("le paramétrage par la distance n'a pas convergé")
 
 
 def check_points(points: FloatArray) -> FloatArray:
@@ -178,54 +250,46 @@ class SplineCenterline:
         self._spline = CubicSpline(self._knots, closed, bc_type="periodic")
         self._velocity = self._spline.derivative(1)
         self._second = self._spline.derivative(2)
-        lengths = self._partial_length(np.arange(len(points)), self._knots[1:])
-        self._start = np.concatenate([[0.0], np.cumsum(lengths)])
+        self._third = self._spline.derivative(3)
+        self._arc = ArcLength(self._knots, lambda t: np.hypot(*self._velocity(t).T))
 
         fine = np.linspace(0.0, self._knots[-1], 20 * len(points) + 1)
         _check_radius(float(np.abs(self._curvature(fine)).max()))
 
     @property
     def length_m(self) -> float:
-        return float(self._start[-1])
+        return self._arc.total
 
     @property
     def closure_gap_m(self) -> float:
         ends = self._spline(self._knots[[0, -1]])
         return math.hypot(*(ends[1] - ends[0]))
 
-    def _partial_length(self, index: NDArray[np.intp], end: FloatArray) -> FloatArray:
-        """Arc length from the start of the knot intervals ``index`` to the parameters ``end``."""
-        half = 0.5 * (end - self._knots[index])
-        t = self._knots[index, None] + half[:, None] * (_GAUSS_X + 1.0)
-        velocity = self._velocity(t)
-        speed = np.hypot(velocity[..., 0], velocity[..., 1])
-        return np.asarray(half * (speed @ _GAUSS_W), dtype=np.float64)
+    @property
+    def breaks(self) -> FloatArray:
+        return self._arc.distance(self._knots)
 
     def _curvature(self, parameter: FloatArray) -> FloatArray:
         velocity, second = self._velocity(parameter), self._second(parameter)
         cross = velocity[:, 0] * second[:, 1] - velocity[:, 1] * second[:, 0]
         return np.asarray(cross / np.hypot(velocity[:, 0], velocity[:, 1]) ** 3, dtype=np.float64)
 
-    def _parameter(self, distance: FloatArray) -> FloatArray:
-        """Invert the arc length with Newton iterations inside each knot interval."""
-        last = len(self._start) - 2
-        index = np.clip(np.searchsorted(self._start, distance, side="right") - 1, 0, last)
-        target = distance - self._start[index]
-        low, high = self._knots[index], self._knots[index + 1]
-        t = low + (high - low) * target / (self._start[index + 1] - self._start[index])
-        for _ in range(20):
-            velocity = self._velocity(t)
-            error = self._partial_length(index, t) - target
-            t = np.clip(t - error / np.hypot(velocity[:, 0], velocity[:, 1]), low, high)
-            if np.abs(error).max() < 1e-10:
-                return np.asarray(t, dtype=np.float64)
-        raise TrackGeometryError("le paramétrage par la distance n'a pas convergé")
-
     def evaluate(self, distance: FloatArray) -> PathPoints:
-        t = self._parameter(distance)
+        t = self._arc.parameter(distance)
         position, velocity = self._spline(t), self._velocity(t)
         heading = np.unwrap(np.arctan2(velocity[:, 1], velocity[:, 0]))
-        return PathPoints(position[:, 0], position[:, 1], heading, self._curvature(t))
+        return PathPoints(position[:, 0], position[:, 1], heading, *self._bend(t))
+
+    def bend(self, distance: FloatArray) -> tuple[FloatArray, FloatArray]:
+        return self._bend(self._arc.parameter(distance))
+
+    def _bend(self, t: FloatArray) -> tuple[FloatArray, FloatArray]:
+        curvature, velocity = self._curvature(t), self._velocity(t)
+        second, third = self._second(t), self._third(t)
+        speed = np.hypot(velocity[:, 0], velocity[:, 1])
+        cross = velocity[:, 0] * third[:, 1] - velocity[:, 1] * third[:, 0]
+        rate = cross / speed**4 - 3.0 * curvature * (velocity * second).sum(axis=1) / speed**3
+        return curvature, np.asarray(rate, dtype=np.float64)
 
 
 def _check_radius(largest_curvature: float) -> None:

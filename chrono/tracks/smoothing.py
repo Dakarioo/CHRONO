@@ -14,8 +14,9 @@ from __future__ import annotations
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.interpolate import BSpline
 from scipy.linalg import eigh
+
+from chrono.core.splines import periodic_basis
 
 FloatArray = NDArray[np.float64]
 
@@ -34,11 +35,12 @@ def smooth_points(points: FloatArray, noise_m: float | None) -> FloatArray:
     """
     chords = np.hypot(*(np.roll(points, -1, axis=0) - points).T)
     knots = np.concatenate([[0.0], np.cumsum(chords)])
-    data = _basis(knots, knots[:-1], 0)
+    data = periodic_basis(knots, knots[:-1], derivative=0, degree=_DEGREE)
     middle, half = 0.5 * (knots[1:] + knots[:-1]), 0.5 * chords
     nodes = (middle[:, None] + half[:, None] * _GAUSS_X).ravel()
     weights = (half[:, None] * _GAUSS_W).ravel()
-    third = _basis(knots, nodes, _PENALISED_DERIVATIVE) * np.sqrt(weights)[:, None]
+    third = periodic_basis(knots, nodes, derivative=_PENALISED_DERIVATIVE, degree=_DEGREE)
+    third *= np.sqrt(weights)[:, None]
 
     # In the generalised eigenbasis, smoothing multiplies each component by 1 / (1 + λ e).
     values, vectors = eigh(third.T @ third, data.T @ data)
@@ -47,8 +49,11 @@ def smooth_points(points: FloatArray, noise_m: float | None) -> FloatArray:
     strength = _strength(values, (components**2).sum(axis=1), noise_m)
     coefficients = vectors @ (components / (1.0 + strength * values)[:, None])
     count = _DENSITY * len(points)
-    smoothed: FloatArray = _basis(knots, knots[-1] / count * np.arange(count), 0) @ coefficients
-    return smoothed
+    parameter = knots[-1] / count * np.arange(count)
+    return np.asarray(
+        periodic_basis(knots, parameter, derivative=0, degree=_DEGREE) @ coefficients,
+        dtype=np.float64,
+    )
 
 
 def _strength(values: FloatArray, energy: FloatArray, noise_m: float | None) -> float:
@@ -70,15 +75,3 @@ def _strength(values: FloatArray, energy: FloatArray, noise_m: float | None) -> 
     else:
         score = residuals + 2.0 * noise_m**2 * freedom
     return float(strengths[int(np.argmin(score))])
-
-
-def _basis(knots: FloatArray, parameter: FloatArray, derivative: int) -> FloatArray:
-    """Values at ``parameter`` of the periodic B-splines built on the knots, one per column."""
-    count, period = len(knots) - 1, knots[-1]
-    extended = np.concatenate(
-        [knots[-_DEGREE - 1 : -1] - period, knots, knots[1 : _DEGREE + 1] + period]
-    )
-    open_basis = BSpline(extended, np.eye(count + _DEGREE), _DEGREE)(parameter, derivative)
-    periodic = np.array(open_basis[:, :count])
-    periodic[:, :_DEGREE] += open_basis[:, count:]
-    return periodic

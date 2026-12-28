@@ -16,7 +16,7 @@ from chrono.simulation.speed_profile import SpeedProfile, solve_closed_profile
 from chrono.telemetry.result import LapResult
 from chrono.telemetry.schema import DrivingState, Telemetry
 from chrono.tracks.geometry import FloatArray
-from chrono.tracks.model import Track, TrackMesh
+from chrono.tracks.model import LapPath, TrackMesh
 from chrono.vehicles.model import Vehicle
 
 logger = logging.getLogger(__name__)
@@ -30,12 +30,15 @@ _CORNERING_USAGE = 0.99
 
 def simulate_lap(
     vehicle: Vehicle,
-    track: Track,
+    track: LapPath,
     *,
     environment: Environment | None = None,
     settings: SimulationSettings | None = None,
 ) -> LapResult:
-    """Compute the fastest flying lap of one car on the centerline of a closed track."""
+    """Compute the fastest flying lap of one car along a given path.
+
+    ``track`` is a track, whose centerline is then followed, or a trajectory on a track.
+    """
     environment = environment or Environment()
     settings = settings or SimulationSettings()
     started = time.perf_counter()
@@ -73,7 +76,7 @@ def _close(values: FloatArray, last: float | None = None) -> FloatArray:
 
 
 def _build_telemetry(
-    dynamics: VehicleDynamics, track: Track, mesh: TrackMesh, profile: SpeedProfile
+    dynamics: VehicleDynamics, track: LapPath, mesh: TrackMesh, profile: SpeedProfile
 ) -> Telemetry:
     speed = _close(profile.speed_mps)
     curvature = _close(profile.curvature_1pm)
