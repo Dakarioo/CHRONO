@@ -20,6 +20,7 @@ from chrono.analysis.influence import Influences
 from chrono.analysis.laps import rank_of
 from chrono.analysis.statistics import (
     CONFIDENCE,
+    MINIMUM_SAMPLE,
     Distribution,
     Interval,
     describe,
@@ -66,6 +67,11 @@ THEORETICAL_BEST_LIMITS = (
     "forcément la vitesse d'entrée de l'autre, ni la trajectoire",
     "minimum d'un échantillon : il baisse quand le nombre de tours ou de parties augmente",
 )
+#: Given with every interval on the laps of a driver whose pace drifts, see ``docs/STATISTICS.md``.
+DRIFT_WARNING = (
+    "le rythme du pilote dérive d'un tour à l'autre : les tours se ressemblent et les intervalles "
+    "sont trop étroits, surtout sur une session courte"
+)
 
 
 @dataclass(frozen=True, eq=False)
@@ -93,6 +99,11 @@ class SessionData:
     @property
     def layout(self) -> TrackLayout | None:
         return self.context.layout
+
+    @property
+    def drifts(self) -> bool:
+        """Whether the pace of the driver drifts slowly: close laps look like one another."""
+        return bool(self.driver.get("pace_variation"))
 
     @cached_property
     def valid_laps(self) -> tuple[DrivenLap, ...]:
@@ -316,12 +327,15 @@ def analyze_session(
 
     ``reference`` is ``"engine"``, ``"best"``, ``"median"`` or the number of a lap. Only the valid
     laps enter the statistics. ``block`` groups consecutive laps for the intervals; by default, the
-    laps count as independent if the session draws them so, and are paired otherwise.
+    laps count as independent if the session draws them so, and are paired otherwise. If the pace of
+    the driver drifts, the groups are as long as the smallest sample allows.
     """
     data = session_data(session)
-    block = block or (1 if data.independent else 2)
-    warnings = []
     valid = data.valid_laps
+    if block is None:
+        longest = len(valid) // MINIMUM_SAMPLE if data.drifts else 0
+        block = 1 if data.independent else max(2, longest)
+    warnings = []
     choice, chosen = _reference(data, reference)
     if choice != "engine" and chosen is None:
         # Nothing to compare with, but the session can still be described.
@@ -336,6 +350,8 @@ def analyze_session(
         )
     elif not data.independent and times.autocorrelation is None:
         warnings.append("trop peu de tours pour mesurer leur dépendance")
+    if data.drifts:
+        warnings.append(DRIFT_WARNING)
     if data.layout is None:
         warnings.append("virages inconnus : seuls les secteurs sont analysés")
 
@@ -476,6 +492,8 @@ def _check_sessions(first: SessionData, second: SessionData) -> tuple[str, ...]:
 
     traces = [stand_in(data, length) for data, length in zip((first, second), lengths, strict=True)]
     warnings = list(check_comparable(*traces))
+    if first.drifts or second.drifts:
+        warnings.append(DRIFT_WARNING)
     if first.context.vehicle_key != second.context.vehicle_key:
         warnings.append(
             f"voitures différentes : {first.context.vehicle_id} et {second.context.vehicle_id}, "
@@ -645,7 +663,7 @@ def _read_session(directory: Path) -> SessionData:
             sector_ends_m=ends or (float(data["track"]["length_m"]),),
             engine_lap_time_s=engine_time,
             engine=dataclasses.replace(engine, label="moteur") if engine else None,
-            independent=data.get("independent_laps", True) is True,
+            independent=not data["driver"].get("pace_variation"),
             driver=data["driver"],
             seed=data["seed"],
             directory=directory,

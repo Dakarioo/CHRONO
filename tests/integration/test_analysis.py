@@ -54,6 +54,25 @@ def exported(session: SessionResult, tmp_path_factory: pytest.TempPathFactory) -
 # Statistics -----------------------------------------------------------------------------------
 
 
+def test_the_laps_of_a_driver_who_drifts_are_grouped(driven: Driven, tmp_path: Path) -> None:
+    session = driven("touring_race", "oval", "racer_steady", 16)
+    steady = analyze_session(driven("touring_race", "oval", "cautious", 16))
+    for source in (session, session.export(tmp_path / "session")):
+        analysis = analyze_session(source)
+        valid = sum(lap.valid for lap in session.laps)
+        assert valid >= 15
+        assert analysis.block == valid // 5
+        assert analysis.lap_times is not None
+        assert analysis.lap_times.mean_interval is not None
+        assert "blocs de 3 tours" in analysis.lap_times.mean_interval.method
+        assert any("dérive" in text for text in analysis.warnings)
+        assert analyze_session(source, block=1).block == 1
+    assert steady.block == 1
+    assert not any("dérive" in text for text in steady.warnings)
+    gap = compare_sessions(session, driven("touring_race", "oval", "cautious", 16))
+    assert any("dérive" in text for text in gap.warnings)
+
+
 def test_only_valid_laps_count(session: SessionResult) -> None:
     analysis = analyze_session(session)
     times = np.array([lap.lap_time_s for lap in session.laps if lap.valid])

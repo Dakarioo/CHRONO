@@ -66,10 +66,28 @@ toute loi continue. Il faut au moins six tours pour un niveau de 95 %.
 
 ### Dépendance entre les tours
 
-Le bootstrap suppose des tours indépendants. C'est vrai pour `simulate_session`, où chaque tour a son propre
-tirage : la corrélation mesurée entre deux tours consécutifs va de −0,02 à −0,07. Pour des tours enchaînés, comme
-ceux de la [simulation à plusieurs voitures](MULTICAR_ARCHITECTURE.md), les valeurs sont d'abord moyennées par
-paires. L'option `block` fixe la taille des groupes.
+Le bootstrap suppose des tours indépendants. Trois cas existent :
+
+| Tours | Corrélation entre deux tours | Groupes par défaut |
+| --- | ---: | --- |
+| `simulate_session`, pilotes historiques : chaque tour a son propre tirage | −0,02 à −0,07 | Aucun |
+| Enchaînés, dans une [simulation à plusieurs voitures](MULTICAR_ARCHITECTURE.md) | faible | Par deux |
+| Pilotes dont le [rythme dérive](DRIVERS.md#dérive-du-rythme) | 0,70 à 0,90 | Un cinquième des tours, deux au moins |
+
+Les valeurs d'un groupe sont d'abord moyennées. L'option `block` fixe leur taille.
+
+**Avec une dérive, l'intervalle reste trop étroit sur une session courte.** Part des intervalles à 95 % qui contiennent
+la vraie moyenne, mesurée sur une session de 3 000 tours par pilote de course, découpée :
+
+| Tours | Sans groupes | Par deux | Groupes par défaut |
+| ---: | ---: | ---: | ---: |
+| 12 | 41 à 69 % | 62 à 83 % | 62 à 83 % |
+| 20 | 41 à 71 % | 56 à 82 % | 79 à 90 % |
+| 50 | 38 à 67 % | 52 à 79 % | 88 à 94 % |
+
+Une session courte ne montre qu'un moment de la dérive : aucun calcul ne peut deviner le reste. Chaque analyse le dit
+par un avertissement. Les intervalles des diagnostics et des comparaisons entre deux sessions ne forment pas de groupes.
+Pour ces pilotes, ils décrivent la session étudiée, pas le rythme habituel.
 
 ## Comparer deux sessions
 
@@ -101,9 +119,9 @@ plus lent, écart moyen à la référence.
 - Un intervalle décrit le hasard des tirages, pas les erreurs du modèle.
 - Sur vingt intervalles à 95 % lus ensemble, un est faux en moyenne. Aucune correction n'est appliquée : les
   diagnostics exigent donc aussi une perte minimale et une répétition.
-- Les temps des pilotes virtuels sont près de quatre fois moins dispersés que ceux de deux pilotes réels
+- Les temps des quatre pilotes historiques sont près de quatre fois moins dispersés que ceux de deux pilotes réels
   ([VALIDATION.md](VALIDATION.md#régularité-des-pilotes)). Leurs intervalles sont donc plus étroits que ceux
-  d'une vraie session.
+  d'une vraie session. Les pilotes de course sont plus irréguliers, mais leurs tours ne sont pas indépendants.
 
 ## Vérifications
 
