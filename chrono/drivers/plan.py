@@ -20,8 +20,7 @@ from chrono.physics.selection import create_dynamics
 from chrono.simulation.settings import SimulationSettings
 from chrono.simulation.speed_profile import solve_closed_profile
 from chrono.tracks.geometry import FloatArray
-from chrono.tracks.model import LapPath, Track
-from chrono.trajectories.model import Trajectory
+from chrono.tracks.model import LapPath, track_of
 from chrono.trajectories.offset import LateralOffset
 from chrono.vehicles.model import Vehicle
 
@@ -59,6 +58,12 @@ class LapIntention:
     grip: FloatArray
     braking_shift_s: FloatArray
     mistake_s: FloatArray
+    #: Zone of each node, and grip believed in each zone. The zones are the corners, plus one for
+    #: the end of the previous lap when a car goes on: see :meth:`DrivingPlan.intend`.
+    zone: NDArray[np.intp]
+    zone_grip: FloatArray
+    #: Distance to the reference line and its first two derivatives with respect to the time.
+    lateral: FloatArray
 
 
 class DrivingPlan:
@@ -110,6 +115,17 @@ class DrivingPlan:
         )
         self.limits = _limits(path, self.mesh.track_distance_m, self.mesh.lateral_offset_m)
         self.corner_index = self._corner_index()
+        #: Distance from the start line at which a car that goes on takes its decisions for the next
+        #: lap: halfway between the last apex and the first braking point, negative if this is
+        #: before the line. No braking point is ever moved beyond it.
+        self.renewal_m = self._renewal_node() * self.mesh.step_m
+
+    def _renewal_node(self) -> int:
+        if not self.corners:
+            return 0
+        first, last = self.corners[0], self.corners[-1]
+        room = (first.braking - last.apex) % len(self._speed) or len(self._speed)
+        return first.braking - room // 2
 
     def _corner_index(self) -> NDArray[np.intp]:
         """Corner to which each node belongs: from its braking point to the next one."""
@@ -117,21 +133,35 @@ class DrivingPlan:
         nodes = np.arange(len(self._speed))
         return np.asarray((np.searchsorted(np.sort(starts), nodes, side="right") - 1) % len(starts))
 
-    def intend(self, generator: np.random.Generator) -> LapIntention:
+    @property
+    def draws(self) -> tuple[int, int]:
+        """Numbers of random draws of each kind in a lap: by corner, and for the line.
+
+        Two plans with the same numbers turn the same generator into the same events.
+        """
+        knots = max(4, round(float(self._time[-1]) / _LATERAL_PERIOD_S))
+        return max(1, len(self.corners)), knots
+
+    def intend(
+        self, generator: np.random.Generator, previous: LapIntention | None = None
+    ) -> LapIntention:
         """Draw the decisions of one lap.
 
         The number of draws only depends on the car and the line: two drivers with the same seed
         meet the same random events, scaled by their own parameters.
+
+        ``previous`` holds the decisions of the lap before, for a car that goes on. What the driver
+        decided for his last corner then stays valid until the first braking point, and he moves
+        smoothly from his previous line to the new one.
         """
         driver, mesh = self.driver, self.mesh
-        count = max(1, len(self.corners))
+        count, knots = self.draws
         level, shift, chance, size = (
             generator.standard_normal(count),
             generator.standard_normal(count),
             generator.random(count),
             generator.standard_exponential(count),
         )
-        knots = max(4, round(float(self._time[-1]) / _LATERAL_PERIOD_S))
         sideways = generator.standard_normal(knots)
 
         bounded = np.clip(level, -_LARGEST_DRAW, _LARGEST_DRAW)
@@ -144,39 +174,75 @@ class DrivingPlan:
             0.0,
         )
         shift = driver.braking_precision_s * np.clip(shift, -_LARGEST_DRAW, _LARGEST_DRAW) + mistake
+        if driver.braking_bias_s:
+            shift = shift + driver.braking_bias_s
 
-        u = self._speeds(grip)
+        zone, zone_grip = self.corner_index, grip
+        if previous is not None and self.corners:
+            before = self.corners[0].braking - np.arange(1, 1 + self._straight_nodes())
+            zone = zone.copy()
+            zone[before % len(zone)] = len(grip)
+            zone_grip = np.append(grip, previous.grip[-1])
+        u = self._speeds(zone_grip, zone)
         if self.corners and shift.any():
             starts = [corner.braking for corner in self.corners]
             u = self._move_braking(u, grip, shift * self._speed[starts] / mesh.step_m)
         if driver.command_time_s > 0:
             u = self._soften(u)
 
-        deviation, slope, bend = np.zeros((3, len(u)))
+        lateral = np.zeros((3, len(u)))
         if driver.lateral_precision_m > 0:
             scale = driver.lateral_precision_m / math.sqrt(_SPLINE_VARIANCE)
             spline = LateralOffset(float(self._time[-1]), scale * sideways)
-            deviation, rate, second = spline.evaluate(self._time[:-1])
-            # From derivatives in time to derivatives along the line.
-            slope = rate / self._speed
-            bend = (second - slope * self._acceleration) / self._speed**2
+            lateral = np.array(spline.evaluate(self._time[:-1]))
+        if previous is not None:
+            lateral = self._join(previous.lateral, lateral)
+        deviation, rate, second = lateral
+        # From derivatives in time to derivatives along the line.
+        slope = rate / self._speed
+        bend = (second - slope * self._acceleration) / self._speed**2
         curvature = mesh.curvature_1pm + bend + mesh.curvature_1pm**2 * deviation
-        return LapIntention(u, curvature, deviation, grip, shift, mistake)
+        return LapIntention(u, curvature, deviation, grip, shift, mistake, zone, zone_grip, lateral)
+
+    def _straight_nodes(self) -> int:
+        """Nodes between the place where the decisions are renewed and the first braking point."""
+        return self.corners[0].braking - self._renewal_node()
+
+    def _join(self, old: FloatArray, new: FloatArray) -> FloatArray:
+        """Go from one line to the next in the time that a car takes to move sideways.
+
+        The weight of the new line grows as ``6x⁵ - 15x⁴ + 10x³``: position, direction and
+        curvature are continuous.
+        """
+        start, total = self._renewal_node(), float(self._time[-1])
+        period = min(_LATERAL_PERIOD_S, 0.5 * total)
+        elapsed = (self._time[:-1] - self._time[start % len(self._speed)]) % total
+        x = np.minimum(elapsed / period, 1.0)
+        weight = x**3 * (10.0 - 15.0 * x + 6.0 * x**2)
+        first = 30.0 * x**2 * (1.0 - x) ** 2 / period
+        second = 60.0 * x * (1.0 - x) * (1.0 - 2.0 * x) / period**2
+        gap = new - old
+        return np.array(
+            [
+                old[0] + weight * gap[0],
+                old[1] + weight * gap[1] + first * gap[0],
+                old[2] + weight * gap[2] + 2.0 * first * gap[1] + second * gap[0],
+            ]
+        )
 
     def believed_dynamics(self, grip: float) -> VehicleDynamics:
         """Limits of the car at the first computed level that reaches ``grip``."""
         index = int(np.searchsorted(self.levels, grip - 1e-12))
         return self.believed[min(index, len(self.believed) - 1)]
 
-    def _speeds(self, grip: FloatArray, corner: int | None = None) -> FloatArray:
-        """Squared speeds for the grip believed in each corner, or for one corner everywhere."""
+    def _speeds(self, grip: FloatArray, which: NDArray[np.intp] | int) -> FloatArray:
+        """Squared speeds at each node, ``which`` giving the grip believed there."""
         if len(self.levels) == 1:
             return np.array(self._u[0])
         spacing = self.levels[1] - self.levels[0]
         wanted = (grip - self.levels[0]) / spacing
         low = np.minimum(wanted.astype(np.intp), len(self.levels) - 2)
         ratio = wanted - low
-        which: NDArray[np.intp] | int = self.corner_index if corner is None else corner
         nodes = np.arange(self._u.shape[1])
         below, above = self._u[low[which], nodes], self._u[low[which] + 1, nodes]
         return np.asarray(below + ratio[which] * (above - below))
@@ -252,13 +318,6 @@ def _find_corners(speed: FloatArray) -> tuple[Corner, ...]:
             corners.append(Corner((highest + start) % count, (lowest + start) % count))
             falling, highest = False, i
     return tuple(sorted(corners, key=lambda corner: corner.braking))
-
-
-def track_of(path: LapPath) -> Track | None:
-    """Track on which a path lies, if it is known."""
-    if isinstance(path, Trajectory):
-        return path.track
-    return path if isinstance(path, Track) else None
 
 
 def _limits(

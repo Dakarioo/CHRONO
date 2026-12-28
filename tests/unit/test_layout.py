@@ -13,9 +13,11 @@ import pytest
 from chrono import (
     LapResult,
     list_tracks,
+    load_driver,
     load_track,
     load_vehicle,
     simulate_lap,
+    simulate_session,
 )
 from chrono.core.errors import ConfigurationError
 from chrono.telemetry import lap_trace
@@ -319,6 +321,22 @@ class TestExactTimes:
         )
         positions = np.array([809.3, 1345.7])
         assert coarse.time_at(positions) == pytest.approx(trace.time_at(positions), abs=5e-4)
+
+    @pytest.mark.parametrize("name", list_tracks())
+    def test_driven_laps(self, name: str) -> None:
+        session = simulate_session(
+            load_vehicle("touring_race"), load_track(name), load_driver("attacker"), 2, seed=1
+        )
+        assert session.layout is not None
+        assert len(session.sector_ends_m) == 3
+        for lap in session.laps:
+            assert lap.lap_time_s is not None
+            assert sum(lap.sector_times_s) == pytest.approx(lap.lap_time_s, abs=1e-9)
+            assert sum(lap.zone_times_s) == pytest.approx(lap.lap_time_s, abs=1e-9)
+            # The timing lines of the loop agree with the telemetry of the lap.
+            trace = session.trace(lap.number)
+            durations = [trace.duration(zone.intervals) for zone in session.layout.zones()]
+            assert durations == pytest.approx(lap.zone_times_s, abs=2e-3)
 
     def test_an_empty_or_unordered_position_is_not_a_lap(self) -> None:
         data = {

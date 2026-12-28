@@ -16,9 +16,10 @@ import numpy as np
 from numpy.typing import NDArray
 
 from chrono.core.errors import ExportError
-from chrono.drivers.driving import RECORDED, Drive, EventKind
+from chrono.drivers.car import RECORDED, Drive, EventKind
 from chrono.drivers.plan import DrivingPlan
 from chrono.telemetry.schema import Channel
+from chrono.telemetry.trace import LapContext
 from chrono.tracks.geometry import FloatArray
 
 DRIVER_CHANNELS: tuple[Channel, ...] = (
@@ -54,6 +55,8 @@ class DriverTelemetry:
     """Values of every channel at regular times, plus a last row on the finish line."""
 
     channels: Mapping[str, NDArray[Any]]
+    #: Where the lap comes from, for the comparisons.
+    context: LapContext | None = None
 
     def __getitem__(self, name: str) -> NDArray[Any]:
         return self.channels[name]
@@ -80,13 +83,18 @@ class DriverTelemetry:
         return path
 
 
-def build_telemetry(plan: DrivingPlan, drive: Drive) -> DriverTelemetry:
+def build_telemetry(
+    plan: DrivingPlan,
+    drive: Drive,
+    sampling_s: float = SAMPLING_S,
+    context: LapContext | None = None,
+) -> DriverTelemetry:
     """Sample the record of a drive at regular times, from the start line."""
     if drive.record is None:
         raise ValueError("the drive was not recorded")
     raw = dict(zip(RECORDED, drive.record.T, strict=True))
     end = drive.lap_time_s if drive.lap_time_s is not None else float(raw["time_s"][-1])
-    time = np.append(np.arange(0.0, end - 1e-6, SAMPLING_S), end)
+    time = np.append(np.arange(0.0, end - 1e-6, sampling_s), end)
     values = {name: np.interp(time, raw["time_s"], data) for name, data in raw.items()}
 
     mesh, dynamics = plan.mesh, plan.dynamics
@@ -101,10 +109,8 @@ def build_telemetry(plan: DrivingPlan, drive: Drive) -> DriverTelemetry:
     heading = along(mesh.heading_rad, float(mesh.heading_rad[0]) + turn)
     x = along(mesh.x_m, float(mesh.x_m[0]))
     y = along(mesh.y_m, float(mesh.y_m[0]))
-    axis_length = plan.path.reference_length_m
-    position = np.unwrap(mesh.track_distance_m, period=axis_length)
-    position -= axis_length * round(float(position[0]) / axis_length)
-    track_distance = along(position, float(position[0]) + axis_length)
+    _, position = mesh.closed_positions(plan.path.reference_length_m)
+    track_distance = np.interp(distance, nodes, position)
     reference_offset = along(mesh.lateral_offset_m, float(mesh.lateral_offset_m[0]))
     deviation = values["deviation_m"]
 
@@ -155,5 +161,6 @@ def build_telemetry(plan: DrivingPlan, drive: Drive) -> DriverTelemetry:
             ),
             "corner": plan.corner_index[index] + 1,
             "event": event,
-        }
+        },
+        context,
     )

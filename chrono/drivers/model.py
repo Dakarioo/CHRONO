@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from chrono._version import DRIVER_MODEL_VERSION
 from chrono.core.checks import check_identifier, check_number
 from chrono.core.config import check_keys
 from chrono.core.errors import ConfigurationError
@@ -44,6 +45,8 @@ class Driver:
     mistake_delay_s: float = 0.0
     #: Default seed of the random draws.
     seed: int = 0
+    #: Systematic shift (s) of the braking points, negative for a driver who always brakes early.
+    braking_bias_s: float = 0.0
 
     def __post_init__(self) -> None:
         check_identifier("id", self.id)
@@ -59,6 +62,7 @@ class Driver:
             ("lateral_precision_m", 0.0, 1.0),
             ("mistake_probability", 0.0, 1.0),
             ("mistake_delay_s", 0.0, 1.0),
+            ("braking_bias_s", -0.5, 0.5),
         ):
             check_number(name, getattr(self, name), ge=lowest, le=highest)
         check_seed("seed", self.seed)
@@ -66,6 +70,22 @@ class Driver:
             raise ConfigurationError(
                 "mistake_probability : sans « mistake_delay_s », ces erreurs n'auraient aucun effet"
             )
+
+    @property
+    def model_version(self) -> str:
+        """Oldest version of the driver model that describes this driver.
+
+        A driver without systematic shift behaves exactly as in the version 1.0.0, and his sessions
+        keep their identifiers.
+        """
+        return DRIVER_MODEL_VERSION if self.braking_bias_s else "1.0.0"
+
+    def identity(self) -> dict[str, Any]:
+        """Parameters that enter the identifiers of the sessions."""
+        values = self.to_dict()
+        if not self.braking_bias_s:
+            del values["braking_bias_s"]
+        return values
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Driver:

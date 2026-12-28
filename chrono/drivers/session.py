@@ -12,15 +12,17 @@ import time
 from collections import Counter
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from itertools import pairwise
 from pathlib import Path
 from typing import Any, Literal, get_args
 
 import numpy as np
 
-from chrono._version import DRIVER_MODEL_VERSION, DRIVER_SCHEMA_VERSION, __version__
+from chrono._version import DRIVER_SCHEMA_VERSION, __version__
 from chrono.core.checks import check_number
 from chrono.core.errors import ConfigurationError, ExportError
-from chrono.drivers.driving import Drive, Event, EventKind, drive_lap
+from chrono.drivers.car import Drive, Event, EventKind
+from chrono.drivers.driving import drive_lap
 from chrono.drivers.model import Driver, check_seed
 from chrono.drivers.plan import DrivingPlan
 from chrono.drivers.telemetry import DRIVER_CHANNELS, SAMPLING_S, DriverTelemetry, build_telemetry
@@ -28,7 +30,9 @@ from chrono.physics.environment import Environment
 from chrono.simulation.lap import simulate_lap
 from chrono.simulation.settings import SimulationSettings
 from chrono.telemetry.result import LapResult
-from chrono.tracks.model import LapPath
+from chrono.telemetry.trace import LapContext, LapTrace, engine_context, lap_trace
+from chrono.tracks.layout import DEFAULT_SECTORS, Sector, TrackLayout, track_layout
+from chrono.tracks.model import LapPath, track_of
 from chrono.vehicles.model import Vehicle
 
 logger = logging.getLogger(__name__)
@@ -36,6 +40,8 @@ logger = logging.getLogger(__name__)
 Kept = Literal["none", "best", "all"]
 #: Quantiles of the lap times given in the statistics.
 QUANTILES = (0.05, 0.25, 0.75, 0.95)
+#: Time (s) between two samples of a lap meant for the analyses.
+TRACE_SAMPLING_S = 0.02
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +57,8 @@ class DrivenLap:
     max_speed_mps: float
     #: Root mean square distance to the reference line.
     rms_deviation_m: float
+    #: Time in each corner and straight of the layout, for a completed lap. They add up to the lap.
+    zone_times_s: tuple[float, ...] = ()
 
     @property
     def completed(self) -> bool:
@@ -81,18 +89,21 @@ class SessionResult:
     sector_ends_m: tuple[float, ...]
     compute_time_s: float
     plan: DrivingPlan = dataclasses.field(repr=False)
+    #: Sectors and corners along the centerline, ``None`` if the path lies on an unknown track.
+    layout: TrackLayout | None = None
 
     @property
     def session_id(self) -> str:
         """Hash of the inputs and of the versions: same inputs, same identifier."""
+        own = self.layout is not None and self.layout.sectors_origin == "track"
         inputs = {
             "simulation_id": self.reference.simulation_id,
-            "driver_model_version": DRIVER_MODEL_VERSION,
-            "driver": self.driver.to_dict(),
+            "driver_model_version": self.driver.model_version,
+            "driver": self.driver.identity(),
             "seed": self.seed,
             "laps": len(self.laps),
             "time_step_s": self.time_step_s,
-            "sectors": len(self.sector_ends_m),
+            "sectors": list(self.sector_ends_m) if own else len(self.sector_ends_m),
         }
         text = json.dumps(inputs, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(text.encode()).hexdigest()[:16]
@@ -116,16 +127,42 @@ class SessionResult:
         times = self.lap_times_s
         return float(times.mean()) if len(times) else None
 
-    def telemetry(self, number: int) -> DriverTelemetry:
+    def telemetry(self, number: int, sampling_s: float = SAMPLING_S) -> DriverTelemetry:
         """Telemetry of one lap. The lap is driven again, identically."""
         if not 1 <= number <= len(self.laps):
             raise ConfigurationError(f"tour {number} absent d'une session de {len(self.laps)}")
-        return build_telemetry(self.plan, self._drive(number, record=True))
+        check_number("sampling_s", sampling_s, ge=self.time_step_s, le=1)
+        drive = _drive(self.plan, self.seed, number, self.time_step_s, self.sector_ends_m, True)
+        return build_telemetry(self.plan, drive, sampling_s, self._context(number))
 
-    def _drive(self, number: int, *, record: bool) -> Drive:
-        return _drive(
-            self.plan, self.seed, number, self.time_step_s, self.sector_ends_m, record=record
+    def trace(self, number: int, sampling_s: float = TRACE_SAMPLING_S) -> LapTrace:
+        """One completed lap, ready to be compared, more finely sampled than the exports."""
+        if not self.laps[number - 1].completed:
+            raise ConfigurationError(f"tour {number} abandonné : aucune comparaison possible")
+        label = f"{self.driver.id}, tour {number}"
+        return lap_trace(self.telemetry(number, sampling_s), label)
+
+    def _context(self, number: int) -> LapContext:
+        reference = engine_context(self.reference)
+        return dataclasses.replace(
+            reference,
+            driver_id=self.driver.id,
+            kind="driver",
+            lap=number,
+            run_id=self.session_id,
+            driver_model_version=self.driver.model_version,
+            layout=self.layout,
+            valid=self.laps[number - 1].valid,
         )
+
+    def track_corner(self, event: Event) -> int | None:
+        """Rank of the corner of the track where an event happened, ``None`` on a straight."""
+        if self.layout is None:
+            return None
+        mesh, path = self.plan.mesh, self.plan.path
+        position = np.interp(event.distance_m, *mesh.closed_positions(path.reference_length_m))
+        corner = self.layout.corner_at(float(position))
+        return corner.number if corner else None
 
     def statistics(self) -> dict[str, Any]:
         """Lap times of the valid laps, errors of all the laps."""
@@ -165,6 +202,19 @@ class SessionResult:
                 for end, column in zip(self.sector_ends_m, sectors.T, strict=True)
             ]
             result["sum_of_best_sectors_s"] = float(sectors.min(axis=0).sum())
+        if best and self.layout is not None:
+            zones = np.array([lap.zone_times_s for lap in self.valid_laps])
+            result["zones"] = [
+                {
+                    "name": zone.name,
+                    "kind": zone.kind,
+                    "corner": zone.corner,
+                    "best_s": float(column.min()),
+                    "mean_s": float(column.mean()),
+                    "std_s": float(column.std(ddof=1)) if spread else None,
+                }
+                for zone, column in zip(self.layout.zones(), zones.T, strict=True)
+            ]
         return result
 
     def summary(self) -> dict[str, Any]:
@@ -175,22 +225,23 @@ class SessionResult:
             "version": DRIVER_SCHEMA_VERSION,
             "chrono_version": __version__,
             "physics_model_version": reference.physics_model_version,
-            "driver_model_version": DRIVER_MODEL_VERSION,
+            "driver_model_version": self.driver.model_version,
             "session_id": self.session_id,
             "reference_simulation_id": reference.simulation_id,
             "driver": self.driver.to_dict(),
             "seed": self.seed,
             "vehicle": reference.vehicle.to_dict(),
             **reference.track.describe(),
-            "environment": dataclasses.asdict(reference.environment),
+            "environment": reference.environment.to_dict(),
             "settings": dataclasses.asdict(reference.settings)
             | {"time_step_s": self.time_step_s, "sampling_s": SAMPLING_S},
             "statistics": self.statistics(),
             "telemetry": {"columns": [channel._asdict() for channel in DRIVER_CHANNELS]},
+            "layout": self.layout.to_dict() if self.layout else None,
         }
 
     def export(self, directory: str | Path, *, telemetry: Kept = "best") -> Path:
-        """Write ``session.json``, ``laps.csv``, ``events.csv`` and the telemetry of some laps.
+        """Write ``session.json``, ``laps.csv``, ``zones.csv``, ``events.csv`` and some laps.
 
         The telemetry of the lap 7 is written in ``lap_007.csv``.
         """
@@ -229,6 +280,7 @@ class SessionResult:
                 event.kind.value,
                 f"{event.distance_m:.2f}",
                 f"{event.value:.4f}",
+                self.track_corner(event) or "",
             ]
             for lap in self.laps
             for event in lap.events
@@ -240,9 +292,18 @@ class SessionResult:
             )
             (directory / "session.json").write_text(text + "\n", encoding="utf-8", newline="\n")
             _write_rows(directory / "laps.csv", [*header, "max_speed_mps", "rms_deviation_m"], rows)
-            _write_rows(
-                directory / "events.csv", ["lap", "corner", "kind", "distance_m", "value"], events
-            )
+            names = ["lap", "corner", "kind", "distance_m", "value", "track_corner"]
+            _write_rows(directory / "events.csv", names, events)
+            if self.layout is not None:
+                _write_rows(
+                    directory / "zones.csv",
+                    ["lap", *(zone.name for zone in self.layout.zones())],
+                    [
+                        [lap.number, *(f"{value:.6f}" for value in lap.zone_times_s)]
+                        for lap in self.laps
+                        if lap.completed
+                    ],
+                )
         except OSError as error:
             raise ExportError(f"export impossible dans {directory} : {error}") from error
         best = self.best_lap
@@ -263,7 +324,7 @@ def simulate_session(
     laps: int = 10,
     *,
     seed: int | None = None,
-    sectors: int = 3,
+    sectors: int | None = None,
     environment: Environment | None = None,
     settings: SimulationSettings | None = None,
     time_step_s: float = 0.01,
@@ -271,35 +332,28 @@ def simulate_session(
     """Drive several flying laps. ``track`` is a track or a trajectory, as for ``simulate_lap``.
 
     Tyres, fuel and weather do not change. The laps are independent: the lap ``n`` only depends on
-    the inputs, on the seed (by default the one of the driver) and on ``n``. The sectors have equal
-    lengths along the line, since the tracks do not define any.
+    the inputs, on the seed (by default the one of the driver) and on ``n``. The sectors are those
+    of the track. If it has none, or if ``sectors`` is given, they have equal lengths on the line.
     """
     started = time.perf_counter()
     seed = driver.seed if seed is None else seed
     check_seed("seed", seed)
     for name, value, highest in (("laps", laps, 10_000), ("sectors", sectors, 50)):
-        check_number(name, value, ge=1, le=highest)
+        if name == "sectors" and value is None:
+            continue
+        check_number(name, value, ge=1, le=highest)  # type: ignore[arg-type]
         if not isinstance(value, int):
             raise ConfigurationError(f"{name} : entier attendu, reçu {value!r}")
     check_number("time_step_s", time_step_s, gt=0, le=0.05)
     environment, settings = environment or Environment(), settings or SimulationSettings()
     reference = simulate_lap(vehicle, track, environment=environment, settings=settings)
     plan = DrivingPlan(vehicle, track, driver, environment, settings)
-    length = plan.mesh.step_m * len(plan.mesh.distance_m)
-    ends = tuple(length * (i + 1) / sectors for i in range(sectors))
+    ends, layout = split_lap(plan, sectors)
+    timing = LapTiming(plan, layout, ends[-1])
     driven = []
     for number in range(1, laps + 1):
-        drive = _drive(plan, seed, number, time_step_s, ends, record=False)
-        driven.append(
-            DrivenLap(
-                number=number,
-                lap_time_s=drive.lap_time_s,
-                sector_times_s=drive.sector_times_s,
-                events=drive.events,
-                max_speed_mps=drive.max_speed_mps,
-                rms_deviation_m=drive.rms_deviation_m,
-            )
-        )
+        drive = _drive(plan, seed, number, time_step_s, ends, False, timing.distances)
+        driven.append(timing.lap(number, drive))
     result = SessionResult(
         driver=driver,
         seed=seed,
@@ -309,6 +363,7 @@ def simulate_session(
         sector_ends_m=ends,
         compute_time_s=time.perf_counter() - started,
         plan=plan,
+        layout=layout,
     )
     logger.info(
         "%s, %s sur %s : %d tours, %d valides, calcul en %.1f s",
@@ -322,18 +377,89 @@ def simulate_session(
     return result
 
 
+def split_lap(
+    plan: DrivingPlan, sectors: int | None
+) -> tuple[tuple[float, ...], TrackLayout | None]:
+    """Distances along the line of the ends of the sectors, and the layout of the lap."""
+    mesh, path = plan.mesh, plan.path
+    length = mesh.step_m * len(mesh.distance_m)
+    along, position = mesh.closed_positions(path.reference_length_m)
+    track = track_of(path)
+    layout = None if track is None else track_layout(track, sectors)
+    if layout is not None and layout.sectors_origin == "track":
+        inner = np.interp(layout.sector_ends_m[:-1], position, along).tolist()
+        return (*inner, length), layout
+    count = sectors or DEFAULT_SECTORS
+    ends = tuple(length * (i + 1) / count for i in range(count))
+    if layout is not None:
+        # Equal parts of the line, given at their positions along the centerline.
+        bounds = [0.0, *np.interp(ends[:-1], along, position).tolist(), layout.length_m]
+        layout = dataclasses.replace(
+            layout,
+            sectors=tuple(Sector(i, a, b) for i, (a, b) in enumerate(pairwise(bounds), start=1)),
+        )
+    return ends, layout
+
+
+class LapTiming:
+    """Timing lines at the ends of the corners, and the laps that result from them."""
+
+    def __init__(self, plan: DrivingPlan, layout: TrackLayout | None, length: float) -> None:
+        """``length`` is the distance at which the laps end."""
+        along, position = plan.mesh.closed_positions(plan.path.reference_length_m)
+        self._zones: list[list[tuple[float, float]]] = []
+        for zone in layout.zones() if layout else ():
+            lap_m = layout.length_m if layout else length
+            self._zones.append(
+                [
+                    (
+                        0.0 if a <= 0.0 else float(np.interp(a, position, along)),
+                        length if b >= lap_m else float(np.interp(b, position, along)),
+                    )
+                    for a, b in zone.intervals
+                ]
+            )
+        #: Distances to time along the line, besides the ends of the sectors.
+        self.distances = tuple(
+            sorted({x for zone in self._zones for pair in zone for x in pair if 0.0 < x < length})
+        )
+
+    def lap(self, number: int, drive: Drive) -> DrivenLap:
+        times = drive.split_times_s
+        return DrivenLap(
+            number=number,
+            lap_time_s=drive.lap_time_s,
+            sector_times_s=drive.sector_times_s,
+            events=drive.events,
+            max_speed_mps=drive.max_speed_mps,
+            rms_deviation_m=drive.rms_deviation_m,
+            zone_times_s=()
+            if drive.lap_time_s is None
+            else tuple(sum(times[b] - times[a] for a, b in zone) for zone in self._zones),
+        )
+
+
+def lap_generator(seed: int, number: int) -> np.random.Generator:
+    """Random generator of one lap. It depends on nothing else than the seed and the lap."""
+    return np.random.default_rng(np.random.SeedSequence([seed, number]))
+
+
 def _drive(
     plan: DrivingPlan,
     seed: int,
     number: int,
     time_step_s: float,
     ends: tuple[float, ...],
-    *,
     record: bool,
+    splits: tuple[float, ...] = (),
 ) -> Drive:
-    generator = np.random.default_rng(np.random.SeedSequence([seed, number]))
     return drive_lap(
-        plan, plan.intend(generator), time_step_s=time_step_s, sectors=ends, record=record
+        plan,
+        plan.intend(lap_generator(seed, number)),
+        time_step_s=time_step_s,
+        sectors=ends,
+        splits=splits,
+        record=record,
     )
 
 
