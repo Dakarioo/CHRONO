@@ -185,7 +185,7 @@ perte d'appui derrière une voiture, ni arrêt au stand.
   [validation externe, performances](reports/benchmarks/phase_03/RESULTS.md) et
   [courses](reports/benchmarks/phase_04/RESULTS.md)
 - Rapports : [phase 01](reports/PHASE_01_REPORT.md), [phase 02](reports/PHASE_02_REPORT.md),
-  [phase 03](reports/PHASE_03_REPORT.md) et [feuille de route](docs/ROADMAP.md)
+  [phase 03](reports/PHASE_03_REPORT.md), [phase 04](reports/PHASE_04_REPORT.md) et [feuille de route](docs/ROADMAP.md)
 
 ## Développement
 

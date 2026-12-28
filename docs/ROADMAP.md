@@ -13,20 +13,26 @@
 | Diagnostics, simulations contrefactuelles, rapport d'ingénieur | 03 |
 | Première comparaison à une télémétrie réelle : 1 critère sur 6 respecté | 03 |
 | Plusieurs voitures sur une horloge commune, sans interaction | 03 |
+| Dérive lente du rythme des pilotes, quatre pilotes de course | 04 |
+| Grille, départ arrêté, trafic, détection des contacts | 04 |
+| Aspiration (expérimentale), dépassements par l'intérieur | 04 |
+| Classement, arrivée, abandons, journal d'événements, relecture d'une course | 04 |
+| Effet du trafic dans les diagnostics | 04 |
 
 ## À venir
 
-Rien de ce qui suit n'est implémenté. Le détail de la phase 04 est dans
-[PHASE_04_RECOMMENDATIONS.md](../reports/PHASE_04_RECOMMENDATIONS.md).
+Rien de ce qui suit n'est implémenté. Le détail de la phase 05 est dans
+[PHASE_05_RECOMMENDATIONS.md](../reports/PHASE_05_RECOMMENDATIONS.md).
 
 | Sujet | Intérêt |
 | --- | --- |
-| Grille de départ, course à plusieurs voitures, classement | Premier prototype de course |
-| Aspiration, dépassements, défense | Interactions entre voitures |
+| Interface locale : animation d'une course, classement en direct | Voir ce que le moteur calcule déjà |
+| Usure des pneus, carburant, arrêts, stratégie | Des courses qui évoluent |
+| Défense, dépassement par l'extérieur, perte d'appui derrière une voiture | Interactions plus fidèles |
+| Course sur une trajectoire optimisée | Les courses suivent l'axe du circuit |
+| Calage de l'aspiration et du trafic sur des mesures | Coefficients choisis à la main |
 | Relief et dévers | Hypothèse réfutée par la [comparaison aux mesures](VALIDATION.md#où-sont-les-écarts) |
-| Pilotes moins réguliers | Dispersion près de quatre fois trop faible |
 | Inertie en lacet et vitesse de braquage | Donner une limite physique à la finesse des lignes |
 | Transfert de charge latéral | Équilibre de la voiture en virage |
 | Inertie en rotation et durée des changements de rapport | Accélérations réalistes |
-| Usure et température des pneus, carburant, arrêts, stratégie | Après le premier prototype de course |
-| Interface Web et 3D | Phases ultérieures, à partir des exports CSV et JSON |
+| Site Web et 3D | Phases ultérieures, à partir des exports CSV et JSON |
