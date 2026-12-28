@@ -1,13 +1,24 @@
 from collections.abc import Callable
+from pathlib import Path
 
 import numpy as np
 import pytest
 
-from chrono import LapResult, load_track
+from chrono import (
+    LapResult,
+    OptimizationResult,
+    SimulationSettings,
+    load_driver,
+    load_track,
+    load_vehicle,
+    optimize_setup,
+    optimize_trajectory,
+    simulate_session,
+)
 from chrono.validation.benchmark import BenchmarkRow, ConvergenceRow
 
 pytest.importorskip("matplotlib")
-from chrono.validation import plots
+from chrono.validation import driving_plots, plots
 
 NAMES = {"a": "Voiture A", "b": "Voiture B", "oval": "Ovale"}
 
@@ -49,3 +60,58 @@ def test_studies_show_every_row() -> None:
     ]
     lines = plots.plot_convergence(study, NAMES).axes[0].lines
     assert [list(line.get_ydata()) for line in lines] == [pytest.approx([0.01, 0.005])] * 2
+
+
+@pytest.fixture(scope="module")
+def optimised() -> OptimizationResult:
+    return optimize_trajectory(
+        load_vehicle("touring_race"),
+        load_track("oval"),
+        settings=SimulationSettings(step_m=2.0),
+        search_step_m=5.0,
+        spacing_m=40.0,
+        max_evaluations=18,
+    )
+
+
+def test_trajectory_figures(optimised: OptimizationResult, tmp_path: Path) -> None:
+    lines = [optimised.candidates[0].trajectory, optimised.trajectory]
+    whole, detail = driving_plots.plot_trajectories(lines).axes
+    # Two edges, the centerline and the two trajectories.
+    assert len(whole.lines) == len(detail.lines) == 5
+    figure = driving_plots.plot_line_effect(optimised.reference, optimised.lap)
+    curvature, speed, gain = figure.axes
+    assert len(curvature.lines) == len(speed.lines) == 2
+    assert gain.lines[0].get_ydata()[-1] == pytest.approx(optimised.gain_s)
+    figure.savefig(tmp_path / "line.png")
+    assert (tmp_path / "line.png").stat().st_size > 10_000
+
+
+def test_search_figure(optimised: OptimizationResult) -> None:
+    (panel,) = driving_plots.plot_search([optimised]).axes
+    assert len(panel.lines) == 4
+    assert min(line.get_ydata()[-1] for line in panel.lines) == optimised.searches["final"].value
+
+
+def test_setup_figure() -> None:
+    result = optimize_setup(
+        load_vehicle("club_sport"),
+        load_track("oval"),
+        settings=SimulationSettings(step_m=4.0),
+        search_step_m=4.0,
+        max_evaluations=20,
+    )
+    figure = driving_plots.plot_setups([result], {"club_sport": "Club Sport"})
+    assert len(figure.axes) == 4
+    assert figure.axes[3].patches[0].get_width() == result.gain_s
+
+
+def test_driver_figure() -> None:
+    sessions = [
+        simulate_session(load_vehicle("club_sport"), load_track("oval"), load_driver(name), 5)
+        for name in ("cautious", "erratic")
+    ]
+    (panel,) = driving_plots.plot_drivers([sessions]).axes
+    dots = [line for line in panel.lines if line.get_marker() == "o"]
+    for line, session in zip(dots, sessions, strict=True):
+        np.testing.assert_allclose(line.get_xdata(), session.lap_times_s)
