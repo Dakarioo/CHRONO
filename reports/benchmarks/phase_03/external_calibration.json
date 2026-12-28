@@ -1,0 +1,355 @@
+{
+  "source": "https://purl.stanford.edu/tt103jr6546",
+  "license": "ODC-By 1.0",
+  "calibration_sessions": [
+    "20130810_01_01_01",
+    "20130810_02_01_01",
+    "20130811_01_01_01",
+    "20130811_02_01_01"
+  ],
+  "evaluation_sessions": [
+    "20130815_01_01_02",
+    "20130816_01_01_02",
+    "20130817_01_01_02",
+    "20130817_02_01_02"
+  ],
+  "representative_laps": {
+    "20130810_01_01_01": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "20130810_02_01_01": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "20130811_01_01_01": [
+      3,
+      4
+    ],
+    "20130811_02_01_01": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "limit_percentile": 99.0,
+  "criteria": {
+    "share_of_laps_not_slower_than_measured_min": 0.95,
+    "mean_lap_time_error_percent_max": 5.0,
+    "median_speed_rms_mps_max": 3.0,
+    "corner_minimum_speed_bias_mps_max": 1.0,
+    "corner_minimum_speed_rms_mps_max": 2.0,
+    "median_braking_point_error_m_max": 15.0
+  },
+  "documented": {
+    "mass_kg": 1014.0,
+    "wheel_radius_m": 0.31990143561470963,
+    "gear_ratios": [
+      2.43,
+      1.61,
+      1.23,
+      1.0
+    ],
+    "final_drive_ratio": 3.77,
+    "wheelbase_m": 2.49,
+    "front_weight_fraction": 0.5187376725838264
+  },
+  "assumed": {
+    "rolling_resistance_coefficient": 0.015,
+    "efficiency": 0.92,
+    "center_of_gravity_height_m": 0.45,
+    "front_brake_fraction": 0.65,
+    "tire_load_sensitivity": 0.1,
+    "downforce_coefficient": 0.0,
+    "frontal_area_m2": 1.8
+  },
+  "estimated": {
+    "wheel_power_kw": [
+      200.2,
+      208.2,
+      201.2,
+      225.2,
+      246.1,
+      250.7,
+      218.9
+    ],
+    "drag_area_m2": 0.6754,
+    "lateral_grip": 1.2667,
+    "longitudinal_grip": 1.3574,
+    "brake_force_n": 9136.0,
+    "samples": {
+      "power": 8995,
+      "cornering": 15334,
+      "braking": 23149,
+      "traction": 310
+    }
+  },
+  "estimated_by_session": {
+    "20130810_01_01_01": {
+      "wheel_power_kw": [
+        196.9,
+        201.3,
+        195.5,
+        222.0,
+        246.4,
+        249.4,
+        0.0
+      ],
+      "drag_area_m2": 0.6364,
+      "lateral_grip": 1.233,
+      "longitudinal_grip": 1.2658,
+      "brake_force_n": 10910.0,
+      "samples": {
+        "power": 1523,
+        "cornering": 3573,
+        "braking": 877,
+        "traction": 20
+      }
+    },
+    "20130810_02_01_01": {
+      "wheel_power_kw": [
+        199.5,
+        209.0,
+        197.9,
+        227.0,
+        246.5,
+        248.1,
+        187.8
+      ],
+      "drag_area_m2": 0.6826,
+      "lateral_grip": 1.2693,
+      "longitudinal_grip": 1.3713,
+      "brake_force_n": 8737.0,
+      "samples": {
+        "power": 2748,
+        "cornering": 4188,
+        "braking": 8530,
+        "traction": 106
+      }
+    },
+    "20130811_01_01_01": {
+      "wheel_power_kw": [
+        202.2,
+        208.1,
+        209.1,
+        223.1,
+        242.9,
+        243.9,
+        193.7
+      ],
+      "drag_area_m2": 0.5756,
+      "lateral_grip": 1.2779,
+      "longitudinal_grip": 1.2773,
+      "brake_force_n": 9277.0,
+      "samples": {
+        "power": 948,
+        "cornering": 1489,
+        "braking": 2861,
+        "traction": 21
+      }
+    },
+    "20130811_02_01_01": {
+      "wheel_power_kw": [
+        205.2,
+        213.0,
+        205.3,
+        225.2,
+        247.2,
+        254.2,
+        243.1
+      ],
+      "drag_area_m2": 0.7122,
+      "lateral_grip": 1.2728,
+      "longitudinal_grip": 1.3279,
+      "brake_force_n": 8435.0,
+      "samples": {
+        "power": 3776,
+        "cornering": 6084,
+        "braking": 10881,
+        "traction": 163
+      }
+    }
+  },
+  "corners": [
+    {
+      "id": "t1",
+      "name": "Virage 1",
+      "start_m": 0.9838346921563115,
+      "apex_m": 0.012017295869210269,
+      "end_m": 0.03317402305313467
+    },
+    {
+      "id": "t2",
+      "name": "Virage 2",
+      "start_m": 0.03317402305313467,
+      "apex_m": 0.08985683461637016,
+      "end_m": 0.11765532752319371
+    },
+    {
+      "id": "t3",
+      "name": "Virage 3",
+      "start_m": 0.12018554962046668,
+      "apex_m": 0.16874251524471218,
+      "end_m": 0.19749789148158559
+    },
+    {
+      "id": "t4",
+      "name": "Virage 4",
+      "start_m": 0.22350295192578015,
+      "apex_m": 0.2520035794083287,
+      "end_m": 0.3226033174023053
+    },
+    {
+      "id": "t5",
+      "name": "Virage 5",
+      "start_m": 0.35113859994377283,
+      "apex_m": 0.38425719510076123,
+      "end_m": 0.4217036828788305
+    },
+    {
+      "id": "t6",
+      "name": "Virage 6",
+      "start_m": 0.477649704807422,
+      "apex_m": 0.5012436379745704,
+      "end_m": 0.5507450098397526
+    },
+    {
+      "id": "t7",
+      "name": "Virage 7",
+      "start_m": 0.5903851560303627,
+      "apex_m": 0.6162909503895597,
+      "end_m": 0.6262299690750632
+    },
+    {
+      "id": "t8",
+      "name": "Virage 8",
+      "start_m": 0.6272139443351139,
+      "apex_m": 0.6374908416080284,
+      "end_m": 0.644363227438853
+    },
+    {
+      "id": "t9",
+      "name": "Virage 9",
+      "start_m": 0.6449254990160247,
+      "apex_m": 0.6546455973724343,
+      "end_m": 0.6747258926061287
+    },
+    {
+      "id": "t10",
+      "name": "Virage 10",
+      "start_m": 0.6768344110205229,
+      "apex_m": 0.7097290474020153,
+      "end_m": 0.7516165307843689
+    },
+    {
+      "id": "t11",
+      "name": "Virage 11",
+      "start_m": 0.758644925499016,
+      "apex_m": 0.7855585031266653,
+      "end_m": 0.8150126511104864
+    },
+    {
+      "id": "t12",
+      "name": "Virage 12",
+      "start_m": 0.8498734888951364,
+      "apex_m": 0.8661207284989123,
+      "end_m": 0.8833286477368568
+    },
+    {
+      "id": "t13",
+      "name": "Virage 13",
+      "start_m": 0.9509418048917627,
+      "apex_m": 0.965644395310177,
+      "end_m": 0.9838346921563115
+    }
+  ],
+  "vehicle": {
+    "id": "measured_grand_sport",
+    "name": "Corvette Grand Sport 1963, calée sur des mesures",
+    "mass_kg": 1014.0,
+    "wheel_radius_m": 0.31990143561470963,
+    "aerodynamics": {
+      "drag_coefficient": 0.37522222222222223,
+      "frontal_area_m2": 1.8,
+      "downforce_coefficient": 0.0
+    },
+    "tires": {
+      "friction_coefficient": 1.2667,
+      "longitudinal_friction_ratio": 1.0716033788584511,
+      "rolling_resistance_coefficient": 0.015
+    },
+    "engine": {
+      "max_power_kw": 272.5,
+      "power_curve": [
+        [
+          2500.0,
+          0.4991025129637016
+        ],
+        [
+          4000.0,
+          0.7985640207419225
+        ],
+        [
+          4500.0,
+          0.8304746709214199
+        ],
+        [
+          5000.0,
+          0.8025528520143598
+        ],
+        [
+          5500.0,
+          0.8982848025528519
+        ],
+        [
+          6000.0,
+          0.981651376146789
+        ],
+        [
+          6500.0,
+          1.0
+        ],
+        [
+          7000.0,
+          0.8731551655364979
+        ]
+      ]
+    },
+    "transmission": {
+      "efficiency": 0.92,
+      "gear_ratios": [
+        2.43,
+        1.61,
+        1.23,
+        1.0
+      ],
+      "final_drive_ratio": 3.77,
+      "driven_load_fraction": 0.6
+    },
+    "brakes": {
+      "max_force_n": 9136.0
+    },
+    "chassis": {
+      "wheelbase_m": 2.49,
+      "center_of_gravity_height_m": 0.45,
+      "front_weight_fraction": 0.5187376725838264,
+      "front_downforce_fraction": 0.5,
+      "front_drive_fraction": 0.0,
+      "front_brake_fraction": 0.65,
+      "tire_load_sensitivity": 0.1,
+      "tire_reference_load_n": 2485.9857749999996
+    }
+  }
+}
