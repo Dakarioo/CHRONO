@@ -200,11 +200,12 @@ class MultiCarSimulation:
         self.steps = 0
         self.compute_time_s = 0.0
 
-        plans: dict[tuple[int, int, Driver], DrivingPlan] = {}
+        # A plan is the slowest part to prepare: two identical cars share it, even loaded twice.
+        plans: dict[tuple[str, int, Driver], DrivingPlan] = {}
         self._seats = []
         for name, entry in zip(_names(entries), entries, strict=True):
             check_seed("seed", entry.driver.seed if entry.seed is None else entry.seed)
-            key = (id(entry.vehicle), id(entry.path), entry.driver)
+            key = (vehicle_key(entry.vehicle.to_dict()), id(entry.path), entry.driver)
             if key not in plans:
                 plans[key] = DrivingPlan(
                     entry.vehicle, entry.path, entry.driver, self.environment, self.settings

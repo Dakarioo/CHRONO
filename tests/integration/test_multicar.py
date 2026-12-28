@@ -8,6 +8,7 @@ import itertools
 import json
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -100,6 +101,22 @@ def test_together_or_apart(count: int) -> None:
         assert [lap.lap_time_s for lap in car.laps] == [drive.lap_time_s for drive in alone.drives]
         assert [lap.events for lap in car.laps] == [drive.events for drive in alone.drives]
         assert car.positions.driven_m[-1] == alone.driven_m
+
+
+def test_identical_cars_share_their_preparation(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The plan depends on the parameters of the car, not on the file being read once or twice."""
+    prepared = []
+
+    def plan(*arguments: Any) -> DrivingPlan:
+        prepared.append(arguments[0].id)
+        return DrivingPlan(*arguments)
+
+    monkeypatch.setattr("chrono.multicar.simulation.DrivingPlan", plan)
+    track, driver = load_track("oval"), load_driver("cautious")
+    other = load_vehicle("club_sport").with_overrides({"mass_kg": 1000.0})
+    cars = [load_vehicle("club_sport"), load_vehicle("club_sport"), other]
+    MultiCarSimulation([CarEntry(car, track, driver, seed=i) for i, car in enumerate(cars)])
+    assert len(prepared) == 2
 
 
 def test_the_order_and_the_delays_change_nothing() -> None:
