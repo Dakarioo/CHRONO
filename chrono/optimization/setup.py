@@ -25,7 +25,7 @@ from chrono.simulation.lap import simulate_lap
 from chrono.simulation.settings import SimulationSettings
 from chrono.simulation.speed_profile import solve_closed_profile
 from chrono.telemetry.result import LapResult
-from chrono.tracks.model import LapPath
+from chrono.tracks.model import LapPath, TrackMesh
 from chrono.vehicles.model import Vehicle
 
 logger = logging.getLogger(__name__)
@@ -143,6 +143,50 @@ def current_setup(vehicle: Vehicle, model: str) -> dict[str, float]:
     return setup
 
 
+def _lap_time(
+    vehicle: Vehicle,
+    setup: Mapping[str, float],
+    mesh: TrackMesh,
+    environment: Environment,
+    settings: SimulationSettings,
+) -> float:
+    dynamics = create_dynamics(vehicle.with_setup(**setup), environment, settings.physics_model)
+    return solve_closed_profile(dynamics, mesh.curvature_1pm, mesh.step_m, settings).total_time_s
+
+
+def setup_sensitivity(
+    vehicle: Vehicle,
+    path: LapPath,
+    *,
+    share: float = 0.1,
+    environment: Environment | None = None,
+    settings: SimulationSettings | None = None,
+) -> tuple[SensitivityPoint, ...]:
+    """Lap time around the present setup, one parameter at a time.
+
+    Each parameter takes its present value, then one lower and one higher by ``share`` of its range
+    as far as this range allows.
+    """
+    if vehicle.setup is None:
+        raise ConfigurationError(f"{vehicle.id} : section « setup » absente, aucun réglage défini")
+    check_number("share", share, gt=0, le=0.5)
+    environment, settings = environment or Environment(), settings or SimulationSettings()
+    model = create_dynamics(vehicle, environment, settings.physics_model).model_version
+    present = current_setup(vehicle, model)
+    mesh = path.mesh(settings.step_m)
+    now = _lap_time(vehicle, present, mesh, environment, settings)
+    points = []
+    for name, value in present.items():
+        low, high = getattr(vehicle.setup, name)
+        points.append(SensitivityPoint(name, value, now))
+        for tried in (value - share * (high - low), value + share * (high - low)):
+            tried = min(high, max(low, tried))
+            if tried != value:
+                time_s = _lap_time(vehicle, present | {name: tried}, mesh, environment, settings)
+                points.append(SensitivityPoint(name, tried, time_s))
+    return tuple(points)
+
+
 def optimize_setup(
     vehicle: Vehicle,
     path: LapPath,
@@ -175,10 +219,7 @@ def optimize_setup(
     best_time, best = np.inf, dict(initial)
 
     def lap_time(setup: Mapping[str, float]) -> float:
-        dynamics = create_dynamics(vehicle.with_setup(**setup), environment, settings.physics_model)
-        return solve_closed_profile(
-            dynamics, mesh.curvature_1pm, mesh.step_m, settings
-        ).total_time_s
+        return _lap_time(vehicle, setup, mesh, environment, settings)
 
     def evaluate(position: np.ndarray) -> float:
         nonlocal best_time, best, failures
