@@ -214,7 +214,9 @@ un profil trop prudent se suit très bien. L'étude de convergence complète don
 | Un tour simulé sans pilote virtuel est conduit sans erreur | Temps optimistes |
 | Un tour simulé sur l'axe de la piste | Temps pessimistes de 6 à 10 % face aux lignes optimisées |
 | Coefficients aérodynamiques constants | Pas d'effet de l'assiette ni de la hauteur de caisse |
-| Piste plate, sans dévers, pneus à l'équilibre | Non applicable tel quel à un circuit vallonné |
+| Piste plate, sans dévers, pneus à l'équilibre | Non applicable tel quel à un circuit vallonné : à Laguna Seca, vitesse sous-estimée de 1 à 4 m/s dans les virages relevés |
 
-Ces effets ne se compensent pas de façon connue. **Aucune comparaison avec des mesures réelles n'a été
-faite** : les temps servent à comparer des configurations entre elles, pas à prédire un chrono.
+Ces effets ne se compensent pas de façon connue. Sur la seule voiture réelle comparée, le moteur est **6,9 % trop
+rapide**, et l'hypothèse d'une piste plate est réfutée dans trois virages relevés ou en creux : voir
+[VALIDATION.md](VALIDATION.md#comparaison-à-des-mesures-réelles). Les temps servent à comparer des configurations
+entre elles, pas à prédire un chrono.
