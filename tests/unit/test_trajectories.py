@@ -38,7 +38,7 @@ def random_trajectory(name: str, seed: int = 0, share: float = 0.6) -> Trajector
     count = parameter_count(track, 20.0)
     low, high = offset_bounds(track, 1.2, count)
     values = np.random.default_rng(seed).uniform(low, high) * share
-    return Trajectory(track, LateralOffset(track.length_m, values))
+    return Trajectory(track, values)
 
 
 class TestOffset:
@@ -68,9 +68,10 @@ class TestOffset:
         line = random_trajectory("fast").line
         position = np.linspace(280.0, 400.0, 200)
         assert np.abs(track.centerline.evaluate(position).curvature).max() < 1e-12
+        assert np.abs(line.base.bend(position)[0]).max() < 1e-6
         state = line.state(position)
         _, first, second = line.offset.evaluate(position)
-        np.testing.assert_allclose(state.curvature, second / (1 + first**2) ** 1.5, atol=1e-12)
+        np.testing.assert_allclose(state.curvature, second / (1 + first**2) ** 1.5, atol=2e-6)
 
     @pytest.mark.parametrize("name", TRACKS)
     def test_curvature_and_length_match_the_coordinates(self, name: str) -> None:
@@ -91,7 +92,7 @@ class TestOffset:
         points = np.column_stack([90 * np.cos(angle), 60 * np.sin(angle)]).tolist()
         track = track_from_dict({"id": "loop", "name": "B", "points": points, "width_m": 10.0})
         values = 2.0 * np.cos(2 * np.pi * np.arange(16) / 16)
-        line = Trajectory(track, LateralOffset(track.length_m, values)).check()
+        line = Trajectory(track, values).check()
         mesh = line.mesh(0.25)
         turn = np.diff(mesh.heading_rad) / mesh.step_m
         middle = 0.5 * (mesh.curvature_1pm[1:] + mesh.curvature_1pm[:-1])
@@ -119,6 +120,34 @@ class TestCenteredTrajectory:
             np.testing.assert_allclose(
                 line.telemetry[channel], center.telemetry[channel], atol=1e-6
             )
+
+
+class TestSmoothAxis:
+    @pytest.mark.parametrize("name", TRACKS)
+    def test_stays_close_to_the_centerline(self, name: str) -> None:
+        track = load_track(name)
+        line = Trajectory(track, np.zeros(parameter_count(track, 20.0)))
+        assert np.abs(line.mesh(0.5).lateral_offset_m).max() < 6e-3
+        vehicle = load_vehicle("prototype")
+        smooth, exact = (simulate_lap(vehicle, path).lap_time_s for path in (line, track))
+        assert smooth == pytest.approx(exact, rel=1.5e-3)
+
+    def test_removes_the_jumps_of_curvature(self) -> None:
+        """Shifted from the exact axis, a line gets a step ``n n' Δκ'`` at each clothoid."""
+        track = load_track("technical")
+        values = 3.0 * np.sin(2 * np.pi * 7 * np.arange(100) / 100)
+        around = track.centerline.breaks[1:-1, None] + np.array([-1e-3, 1e-3])
+        jumps = {}
+        for axis in ("exact", "smooth"):
+            line = Trajectory(track, values, axis=axis).line  # type: ignore[arg-type]
+            curvature = line.state(around.ravel()).curvature.reshape(-1, 2)
+            jumps[axis] = np.abs(np.diff(curvature)).max()
+        assert jumps["exact"] > 5e-4
+        assert jumps["smooth"] < 1e-5
+
+    def test_unknown_axis(self) -> None:
+        with pytest.raises(ConfigurationError, match="axis"):
+            Trajectory(load_track("oval"), np.zeros(20), axis="other")  # type: ignore[arg-type]
 
 
 class TestMesh:
@@ -157,8 +186,8 @@ class TestLimits:
     def test_bounded_coefficients_never_leave_the_track(self, name: str, seed: int) -> None:
         line = random_trajectory(name, seed, share=1.0)
         half = 0.5 * float(line.track.width_m or 0)
-        offset = line.line.state(np.linspace(0, line.track.length_m, 20001)).offset
-        assert np.abs(offset).max() <= half - 1.2 + 1e-12
+        assert np.abs(line.mesh(0.25).lateral_offset_m).max() <= half - 1.2 + 1e-4
+        assert line.report.min_edge_distance_m >= 1.2 - 1e-4
 
     def test_variable_widths(self) -> None:
         data = dict(load_track("oval").source)
@@ -171,9 +200,9 @@ class TestLimits:
         assert set(right.tolist()) == {7.0}
         count = parameter_count(track, 20.0)
         low, high = offset_bounds(track, 1.0, count)
-        assert (low == -6.0).all()
+        assert low.tolist() == pytest.approx([-6.0] * count, abs=1e-3)
         for values in (low, high):
-            Trajectory(track, LateralOffset(track.length_m, values), margin_m=1.0).check()
+            Trajectory(track, values, margin_m=1.0).check()
 
     def test_leaving_the_track_is_an_error(self) -> None:
         with pytest.raises(TrackGeometryError, match="d'un bord"):
@@ -230,8 +259,9 @@ class TestSingularities:
         )
         assert constant_offset(track, 3.0).report.valid
         values = np.where(np.arange(20) % 4 < 2, 4.0, -4.0)
-        line = Trajectory(track, LateralOffset(track.length_m, values))
+        line = Trajectory(track, values, axis="exact")
         assert any("anguleux" in problem for problem in line.report.problems)
+        assert Trajectory(track, values).report.max_kink_rad < 1e-3
 
     def test_loops_are_detected(self) -> None:
         line = random_trajectory("oval")
@@ -255,7 +285,7 @@ class TestFiles:
         definition, points = line.export(tmp_path)
         again = load_trajectory(tmp_path)
         assert load_trajectory(definition).source == line.source
-        np.testing.assert_array_equal(again.offset.coefficients, line.offset.coefficients)
+        np.testing.assert_array_equal(again.coefficients, line.coefficients)
         vehicle = load_vehicle("club_sport")
         laps = [simulate_lap(vehicle, path) for path in (line, again)]
         assert laps[0].lap_time_s == laps[1].lap_time_s

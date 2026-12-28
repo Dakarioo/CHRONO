@@ -20,12 +20,14 @@ from chrono.physics import AUTO, PHYSICS_MODELS, Environment, create_dynamics
 from chrono.simulation import ReplayReport, SimulationSettings, replay_lap, simulate_lap
 from chrono.telemetry import LapResult
 from chrono.tracks import list_tracks, load_track
+from chrono.trajectories import load_path
 from chrono.validation import run_analytic_checks, run_benchmark, run_convergence
 from chrono.validation.benchmark import write_rows
-from chrono.vehicles import list_vehicles, load_vehicle
+from chrono.vehicles import Vehicle, list_vehicles, load_vehicle
 
 EXIT_OK, EXIT_FAILED_CHECK, EXIT_USAGE, EXIT_ENGINE = 0, 1, 2, 3
 _KMH = 3.6
+_PATH_HELP = "identifiant ou fichier du circuit, ou trajectoire exportée (fichier ou répertoire)"
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -70,30 +72,9 @@ def _parser() -> argparse.ArgumentParser:
 
     command = commands.add_parser("simulate", help="simuler un tour lancé")
     command.add_argument("vehicle", help="identifiant ou fichier YAML/JSON du véhicule")
-    command.add_argument("track", help="identifiant ou fichier YAML/JSON du circuit")
+    command.add_argument("track", help=_PATH_HELP)
     command.add_argument("-o", "--output", type=Path, help="répertoire d'export (CSV et JSON)")
-    command.add_argument("--step", type=float, default=SimulationSettings().step_m, help="pas (m)")
-    command.add_argument("--grip", type=float, default=1.0, help="multiplicateur d'adhérence")
-    command.add_argument(
-        "--air-density",
-        type=float,
-        default=Environment().air_density_kgpm3,
-        help="masse volumique de l'air (kg/m³)",
-    )
-    command.add_argument(
-        "--set",
-        dest="overrides",
-        action="append",
-        default=[],
-        metavar="PARAMÈTRE=VALEUR",
-        help="modifier un paramètre du véhicule, par exemple mass_kg=900 (répétable)",
-    )
-    command.add_argument(
-        "--physics",
-        choices=(AUTO, *PHYSICS_MODELS),
-        default=AUTO,
-        help="version du modèle physique (auto : 2.x si le véhicule a une section chassis)",
-    )
+    _add_vehicle_options(command)
     command.add_argument("--replay", action="store_true", help="ajouter la relecture temporelle")
     command.add_argument("--json", action="store_true", help="afficher le résumé complet en JSON")
     command.set_defaults(run=_simulate)
@@ -107,6 +88,48 @@ def _parser() -> argparse.ArgumentParser:
     command.add_argument("--convergence", action="store_true", help="ajouter l'étude du maillage")
     command.set_defaults(run=_benchmark)
     return parser
+
+
+def _add_vehicle_options(command: argparse.ArgumentParser) -> None:
+    """Options shared by the commands that simulate a vehicle."""
+    command.add_argument("--step", type=float, default=SimulationSettings().step_m, help="pas (m)")
+    command.add_argument("--grip", type=float, default=1.0, help="multiplicateur d'adhérence")
+    command.add_argument(
+        "--air-density",
+        type=float,
+        default=Environment().air_density_kgpm3,
+        help="masse volumique de l'air (kg/m³)",
+    )
+    command.add_argument(
+        "--physics",
+        choices=(AUTO, *PHYSICS_MODELS),
+        default=AUTO,
+        help="version du modèle physique (auto : 2.x si le véhicule a une section chassis)",
+    )
+    command.add_argument(
+        "--set",
+        dest="overrides",
+        action="append",
+        default=[],
+        metavar="PARAMÈTRE=VALEUR",
+        help="modifier un paramètre du véhicule, par exemple mass_kg=900 (répétable)",
+    )
+
+
+def _vehicle(options: argparse.Namespace) -> Vehicle:
+    vehicle = load_vehicle(options.vehicle)
+    if options.overrides:
+        vehicle = vehicle.with_overrides(dict(map(_parse_override, options.overrides)))
+    return vehicle
+
+
+def _conditions(options: argparse.Namespace) -> dict[str, Any]:
+    return {
+        "environment": Environment(
+            air_density_kgpm3=options.air_density, grip_multiplier=options.grip
+        ),
+        "settings": SimulationSettings(step_m=options.step, physics_model=options.physics),
+    }
 
 
 def _vehicles(_: argparse.Namespace) -> int:
@@ -146,17 +169,7 @@ def _tracks(_: argparse.Namespace) -> int:
 
 
 def _simulate(options: argparse.Namespace) -> int:
-    vehicle = load_vehicle(options.vehicle)
-    if options.overrides:
-        vehicle = vehicle.with_overrides(dict(map(_parse_override, options.overrides)))
-    result = simulate_lap(
-        vehicle,
-        load_track(options.track),
-        environment=Environment(
-            air_density_kgpm3=options.air_density, grip_multiplier=options.grip
-        ),
-        settings=SimulationSettings(step_m=options.step, physics_model=options.physics),
-    )
+    result = simulate_lap(_vehicle(options), load_path(options.track), **_conditions(options))
     replay = replay_lap(result) if options.replay else None
     if options.json:
         summary = result.summary()

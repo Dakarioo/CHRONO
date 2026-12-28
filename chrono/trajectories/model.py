@@ -5,25 +5,35 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from functools import cached_property
+from functools import cached_property, lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, get_args
 
 import numpy as np
 
 from chrono.core.checks import check_identifier, check_number
 from chrono.core.errors import ConfigurationError, TrackGeometryError
-from chrono.tracks.geometry import MINIMUM_RADIUS_M, FloatArray
+from chrono.tracks.geometry import (
+    MINIMUM_RADIUS_M,
+    Centerline,
+    FloatArray,
+    PathPoints,
+    SplineCenterline,
+)
 from chrono.tracks.model import Track, TrackMesh
-from chrono.trajectories.offset import LateralOffset, OffsetCenterline
+from chrono.trajectories.offset import LateralOffset, OffsetCenterline, OffsetState
+
+Axis = Literal["smooth", "exact"]
 
 #: Default distance (m) between the centre of the car and the edge of the track: half of the width
 #: of a car, about 0.95 m, and 0.25 m of safety.
 DEFAULT_MARGIN_M = 1.2
 #: Default distance (m) between two parameters of the lateral offset.
 DEFAULT_SPACING_M = 20.0
+#: Distance (m) between the points of the centerline that define its smooth version.
+AXIS_SPACING_M = 5.0
 #: Tolerance (m) on the distance to the edges.
-_LIMIT_TOLERANCE_M = 1e-6
+_LIMIT_TOLERANCE_M = 1e-3
 #: Direction change (rad) not explained by the curvature, above which a line has a kink.
 _KINK_TOLERANCE_RAD = 2e-3
 _CHECK_STEP_M = 0.25
@@ -54,20 +64,39 @@ class GeometryReport:
         return not self.problems
 
 
+@lru_cache(maxsize=32)
+def smooth_axis(centerline: Centerline) -> SplineCenterline:
+    """Quintic spline through the centerline, a few millimetres away from it at most.
+
+    The curvature of a shifted line contains ``n n' κ'``, with ``κ'`` the slope of the curvature of
+    the axis. A clothoid starts with a jump of ``κ'``: shifted from the exact centerline, a line
+    would get small jumps of curvature that no driver makes and that depend on the mesh.
+    """
+    count = max(16, math.ceil(centerline.length_m / AXIS_SPACING_M))
+    nodes = centerline.evaluate(centerline.length_m / count * np.arange(count, dtype=np.float64))
+    return SplineCenterline(np.column_stack([nodes.x, nodes.y]), degree=5)
+
+
 @dataclass(frozen=True, eq=False)
 class Trajectory:
     """Lateral offset along a track. It can replace the track in :func:`chrono.simulate_lap`."""
 
     track: Track
-    offset: LateralOffset
+    #: Coefficients (m) of the spline ``n(s)``: see :class:`LateralOffset`.
+    coefficients: FloatArray
     #: Smallest distance kept between the centre of the car and the edges.
     margin_m: float = DEFAULT_MARGIN_M
     #: How the trajectory was obtained.
     method: str = "manual"
     #: Free information on its origin: vehicle, evaluations, gain...
     metadata: Mapping[str, Any] = field(default_factory=dict)
+    #: Line from which the offset is measured: ``smooth`` (see :func:`smooth_axis`), or ``exact``
+    #: for the centerline itself, meant for the parallel lines.
+    axis: Axis = "smooth"
 
     def __post_init__(self) -> None:
+        if self.axis not in get_args(Axis):
+            raise ConfigurationError(f"axis : « smooth » ou « exact » attendu, reçu {self.axis!r}")
         check_identifier("method", self.method)
         check_number("margin_m", self.margin_m, ge=0, le=50)
 
@@ -84,7 +113,19 @@ class Trajectory:
     @cached_property
     def line(self) -> OffsetCenterline:
         """The curve followed by the centre of the car."""
-        return OffsetCenterline(self.track.centerline, self.offset)
+        base: Centerline = self.track.centerline
+        if self.axis == "smooth":
+            base = smooth_axis(base)
+        return OffsetCenterline(base, LateralOffset(base.length_m, self.coefficients))
+
+    def _on_track(self, state: OffsetState, points: PathPoints) -> tuple[FloatArray, FloatArray]:
+        """Position along the centerline of the track and distance to it."""
+        position = state.position * (self.track.length_m / self.line.base.length_m)
+        if self.axis == "exact":
+            return position, state.offset
+        center = self.track.centerline.evaluate(position)
+        dx, dy = points.x - center.x, points.y - center.y
+        return position, dy * np.cos(center.heading) - dx * np.sin(center.heading)
 
     @property
     def length_m(self) -> float:
@@ -101,7 +142,8 @@ class Trajectory:
             return {}
         return {
             "track": dict(self.track.source),
-            "offset_m": self.offset.coefficients.tolist(),
+            "axis": self.axis,
+            "offset_m": self.coefficients.tolist(),
         }
 
     def describe(self) -> dict[str, Any]:
@@ -111,7 +153,8 @@ class Trajectory:
                 "id": self.id,
                 "method": self.method,
                 "margin_m": self.margin_m,
-                "parameters": len(self.offset.coefficients),
+                "axis": self.axis,
+                "parameters": len(self.coefficients),
                 "length_m": report.length_m,
                 "min_edge_distance_m": report.min_edge_distance_m,
                 "max_curvature_1pm": report.max_curvature_1pm,
@@ -127,9 +170,11 @@ class Trajectory:
             raise ConfigurationError(f"pas de {step_m} m trop grand pour le circuit {self.id}")
         step = self.length_m / count
         distance = step * np.arange(count, dtype=np.float64)
-        start = float(self.line.distance(np.array([self.track.start_line_m]))[0])
+        scale = self.line.base.length_m / self.track.length_m
+        start = float(self.line.distance(np.array([self.track.start_line_m * scale]))[0])
         state = self.line.state(self.line.position(np.mod(distance + start, self.length_m)))
         points = self.line.points(state)
+        position, offset = self._on_track(state, points)
         return TrackMesh(
             step_m=step,
             distance_m=distance,
@@ -137,8 +182,8 @@ class Trajectory:
             y_m=points.y,
             heading_rad=np.unwrap(points.heading),
             curvature_1pm=state.curvature,
-            track_distance_m=np.mod(state.position - self.track.start_line_m, self.track.length_m),
-            lateral_offset_m=state.offset,
+            track_distance_m=np.mod(position - self.track.start_line_m, self.track.length_m),
+            lateral_offset_m=offset,
         )
 
     # Checks -----------------------------------------------------------------------------------
@@ -148,13 +193,14 @@ class Trajectory:
         """Check the line against the edges of the track and look for singular points."""
         track, line = self.track, self.line
         count = math.ceil(track.length_m / _CHECK_STEP_M)
-        position = track.length_m / count * np.arange(count, dtype=np.float64)
-        state = line.state(position)
+        nodes = line.base.length_m / count * np.arange(count, dtype=np.float64)
+        state = line.state(nodes)
         points = line.points(state)
+        position, offset = self._on_track(state, points)
         left, right = track.widths(position)
-        edge = float(np.minimum(left - state.offset, right + state.offset).min())
+        edge = float(np.minimum(left - offset, right + offset).min())
         after = np.roll(state.curvature, -1)
-        distance = np.diff(line.distance(np.append(position, track.length_m)))
+        distance = np.diff(line.distance(np.append(nodes, line.base.length_m)))
         turn = np.roll(points.heading, -1) - points.heading
         turn = (turn + math.pi) % (2.0 * math.pi) - math.pi
         # A jump of the curvature between two nodes leaves an uncertainty of half its effect.
@@ -209,9 +255,9 @@ def constant_offset(
     """Line parallel to the centerline. Without offset, it is the centerline itself."""
     check_number("offset_m", offset_m)
     count = parameter_count(track, DEFAULT_SPACING_M)
-    offset = LateralOffset(track.length_m, np.full(count, float(offset_m)))
     method = "centerline" if offset_m == 0 else "constant"
-    return Trajectory(track, offset, margin_m, method).check()
+    values = np.full(count, float(offset_m))
+    return Trajectory(track, values, margin_m, method, axis="exact").check()
 
 
 def parameter_count(track: Track, spacing_m: float) -> int:
@@ -222,6 +268,8 @@ def parameter_count(track: Track, spacing_m: float) -> int:
 
 def offset_bounds(track: Track, margin_m: float, count: int) -> tuple[FloatArray, FloatArray]:
     """Bounds of each coefficient that keep the car at ``margin_m`` from the edges.
+
+    The distance between the centerline and its smooth version is deducted from the width.
 
     Each spline spans four intervals. Its coefficient gets the tightest limits met there, so the
     offset itself respects the edges everywhere.
@@ -241,10 +289,11 @@ def offset_bounds(track: Track, margin_m: float, count: int) -> tuple[FloatArray
     )
     left, right = track.widths(np.concatenate([knots, corners]))
     interval = np.minimum(corners / spacing, count - 1).astype(np.intp)
+    margin_m += _axis_deviation(track.centerline)
     if min(left.min(), right.min()) <= margin_m:
         raise TrackGeometryError(
             f"circuit {track.id} trop étroit : {min(left.min(), right.min()):.2f} m entre l'axe et "
-            f"un bord pour une marge de {margin_m} m"
+            f"un bord pour une marge de {margin_m:.2f} m"
         )
 
     def tightest(side: FloatArray) -> FloatArray:
@@ -255,6 +304,17 @@ def offset_bounds(track: Track, margin_m: float, count: int) -> tuple[FloatArray
         )
 
     return -(tightest(right) - margin_m), tightest(left) - margin_m
+
+
+@lru_cache(maxsize=32)
+def _axis_deviation(centerline: Centerline) -> float:
+    """Largest distance (m) between a centerline and its smooth version."""
+    axis = smooth_axis(centerline)
+    share = np.linspace(0.0, 1.0, 8 * len(axis.breaks), endpoint=False)
+    exact, smooth = (
+        line.evaluate(np.asarray(share * line.length_m)) for line in (centerline, axis)
+    )
+    return float(np.hypot(exact.x - smooth.x, exact.y - smooth.y).max())
 
 
 def _crossings(x: FloatArray, y: FloatArray) -> int:

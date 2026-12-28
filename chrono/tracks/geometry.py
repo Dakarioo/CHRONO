@@ -16,11 +16,11 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import NamedTuple, Protocol
+from typing import Literal, NamedTuple, Protocol
 
 import numpy as np
 from numpy.typing import NDArray
-from scipy.interpolate import CubicSpline
+from scipy.interpolate import CubicSpline, make_interp_spline
 
 from chrono.core.checks import check_number
 from chrono.core.errors import TrackGeometryError
@@ -71,6 +71,10 @@ class Centerline(Protocol):
 
     def bend(self, distance: FloatArray) -> tuple[FloatArray, FloatArray]:
         """Curvature and its derivative only, which costs less than :meth:`evaluate`."""
+        ...
+
+    def __hash__(self) -> int:
+        """Curves never change after their creation: they can be used as keys."""
         ...
 
 
@@ -239,15 +243,22 @@ def check_points(points: FloatArray) -> FloatArray:
 
 
 class SplineCenterline:
-    """Periodic cubic spline through reference points, re-parameterised by arc length."""
+    """Periodic spline through reference points, re-parameterised by arc length.
 
-    def __init__(self, points: FloatArray) -> None:
+    The curvature of a cubic spline is continuous. That of a quintic one is also smooth.
+    """
+
+    def __init__(self, points: FloatArray, degree: Literal[3, 5] = 3) -> None:
         points = check_points(points)
         closed = np.vstack([points, points[:1]])
         # The chord length as a parameter keeps the parametric speed close to 1.
         chords = np.hypot(*np.diff(closed, axis=0).T)
         self._knots = np.concatenate([[0.0], np.cumsum(chords)])
-        self._spline = CubicSpline(self._knots, closed, bc_type="periodic")
+        self._spline = (
+            CubicSpline(self._knots, closed, bc_type="periodic")
+            if degree == 3
+            else make_interp_spline(self._knots, closed, k=degree, bc_type="periodic")
+        )
         self._velocity = self._spline.derivative(1)
         self._second = self._spline.derivative(2)
         self._third = self._spline.derivative(3)

@@ -29,6 +29,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import NDArray
 
 from chrono.core.errors import ConvergenceError, SolverError
 from chrono.core.roots import last_feasible
@@ -78,6 +79,9 @@ class SpeedProfile:
     acceleration_mps2: FloatArray
     #: Duration of the segment that follows each node.
     duration_s: FloatArray
+    #: What fixes the speed of each node: 0 for the cap, 1 for the previous node through the driving
+    #: limits, -1 for the next node through the braking limits.
+    origin: NDArray[np.int8]
     diagnostics: SolverDiagnostics
 
     @property
@@ -108,11 +112,12 @@ def solve_closed_profile(
 
     # ``segments[i]`` joins the nodes i and i + 1; going backwards, i is reached from i + 1.
     segments = _segment_curvatures(kappa, [*kappa[1:], kappa[0]])
+    origin = [0] * count
     sweeps = (
-        _sweep_until_periodic(dynamics, u, segments, steps, forward, 1, settings),
-        _sweep_until_periodic(dynamics, u, segments, steps, backward, -1, settings),
+        _sweep_until_periodic(dynamics, u, origin, segments, steps, forward, 1, settings),
+        _sweep_until_periodic(dynamics, u, origin, segments, steps, backward, -1, settings),
     )
-    return _finish(dynamics, u, [*u[1:], u[0]], kappa, segments, cap, steps, sweeps)
+    return _finish(dynamics, u, [*u[1:], u[0]], kappa, segments, cap, steps, origin, sweeps)
 
 
 def solve_open_profile(
@@ -139,16 +144,21 @@ def solve_open_profile(
     if initial_speed_mps is not None:
         u[0] = min(u[0], initial_speed_mps**2)
     segments = _segment_curvatures(kappa[:-1], kappa[1:])
+    origin = [0] * len(u)
     for i, (k, h) in enumerate(zip(segments, steps, strict=True)):
-        u[i + 1] = _advance(dynamics, 1, u[i], u[i + 1], k, h)
+        previous, u[i + 1] = u[i + 1], _advance(dynamics, 1, u[i], u[i + 1], k, h)
+        if u[i + 1] < previous:
+            origin[i + 1] = 1
     for i, (k, h) in reversed(list(enumerate(zip(segments, steps, strict=True)))):
-        u[i] = _advance(dynamics, -1, u[i + 1], u[i], k, h)
+        previous, u[i] = u[i], _advance(dynamics, -1, u[i + 1], u[i], k, h)
+        if u[i] < previous:
+            origin[i] = -1
     if initial_speed_mps is not None and math.sqrt(u[0]) < initial_speed_mps - 1e-6:
         raise SolverError(
             f"vitesse initiale de {initial_speed_mps:.2f} m/s trop élevée : "
             f"au plus {math.sqrt(u[0]):.2f} m/s pour respecter la suite du parcours"
         )
-    return _finish(dynamics, u[:-1], u[1:], kappa, segments, cap, steps, (1, 1))
+    return _finish(dynamics, u[:-1], u[1:], kappa, segments, cap, steps, origin, (1, 1))
 
 
 def _checked_steps(
@@ -176,6 +186,7 @@ def _segment_curvatures(start: Sequence[float], end: Sequence[float]) -> list[fl
 def _sweep_until_periodic(
     dynamics: VehicleDynamics,
     u: list[float],
+    origin: list[int],
     segments: Sequence[float],
     steps: Sequence[float],
     order: Sequence[int],
@@ -198,6 +209,8 @@ def _sweep_until_periodic(
                 dynamics, direction, u[node], previous, segments[segment], steps[segment]
             )
             change = previous - u[target]
+            if change > 0.0:
+                origin[target] = direction
             if sweep > 1 and change <= settings.closure_tolerance:
                 return sweep
         # The last target is the first node: if it did not move, the lap is periodic.
@@ -256,6 +269,7 @@ def _finish(
     segments: Sequence[float],
     cap: Sequence[float],
     steps: Sequence[float],
+    origin: Sequence[int],
     sweeps: tuple[int, int],
 ) -> SpeedProfile:
     """Check the solution against every constraint, then derive accelerations and durations."""
@@ -290,6 +304,7 @@ def _finish(
         speed_cap_mps=np.sqrt(np.array(cap)),
         acceleration_mps2=np.array(acceleration),
         duration_s=np.array(duration),
+        origin=np.array(origin, dtype=np.int8),
         diagnostics=SolverDiagnostics(
             forward_sweeps=sweeps[0],
             backward_sweeps=sweeps[1],

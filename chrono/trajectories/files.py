@@ -13,9 +13,9 @@ import numpy as np
 from chrono.core.checks import check_number
 from chrono.core.config import as_mapping, check_keys, read_config
 from chrono.core.errors import ConfigurationError, ExportError
-from chrono.tracks.loader import track_from_dict
+from chrono.tracks.loader import load_track, track_from_dict
+from chrono.tracks.model import Track
 from chrono.trajectories.model import Trajectory
-from chrono.trajectories.offset import LateralOffset
 
 FORMAT = "chrono-trajectory"
 #: Version of ``trajectory.json`` and ``trajectory.csv``.
@@ -62,7 +62,8 @@ def trajectory_to_dict(trajectory: Trajectory) -> dict[str, Any]:
         "method": trajectory.method,
         "margin_m": trajectory.margin_m,
         "metadata": dict(trajectory.metadata),
-        "offset_m": trajectory.offset.coefficients.tolist(),
+        "axis": trajectory.axis,
+        "offset_m": trajectory.coefficients.tolist(),
         "track": dict(trajectory.track.source),
     }
 
@@ -73,7 +74,7 @@ def trajectory_from_dict(data: dict[str, Any]) -> Trajectory:
         data,
         "trajectoire",
         required=("format", "version", "method", "margin_m", "offset_m", "track"),
-        optional=("metadata",),
+        optional=("metadata", "axis"),
     )
     if data["format"] != FORMAT or str(data["version"]).split(".")[0] != "1":
         raise ConfigurationError(
@@ -87,10 +88,11 @@ def trajectory_from_dict(data: dict[str, Any]) -> Trajectory:
     track = track_from_dict(as_mapping(data["track"], "track"))
     return Trajectory(
         track=track,
-        offset=LateralOffset(track.length_m, np.array(offsets, dtype=np.float64)),
+        coefficients=np.array(offsets, dtype=np.float64),
         margin_m=data["margin_m"],
         method=data["method"],
         metadata=dict(as_mapping(data.get("metadata", {}), "metadata")),
+        axis=data.get("axis", "smooth"),
     ).check()
 
 
@@ -104,6 +106,14 @@ def load_trajectory(path: str | Path) -> Trajectory:
         return trajectory_from_dict(data)
     except ConfigurationError as error:
         raise type(error)(f"{path.name} : {error}") from error
+
+
+def load_path(reference: str | Path) -> Track | Trajectory:
+    """Load what a car can follow: a track, or a trajectory from its file or export directory."""
+    path = Path(reference)
+    if path.is_dir() or (path.is_file() and read_config(path).get("format") == FORMAT):
+        return load_trajectory(path)
+    return load_track(reference)
 
 
 def trajectory_points(trajectory: Trajectory, step_m: float = _POINTS_STEP_M) -> np.ndarray:

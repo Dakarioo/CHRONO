@@ -2,6 +2,7 @@
 
 from chrono.trajectories.files import (
     TRAJECTORY_FORMAT_VERSION,
+    load_path,
     load_trajectory,
     trajectory_from_dict,
     trajectory_points,
@@ -27,6 +28,7 @@ __all__ = [
     "OffsetCenterline",
     "Trajectory",
     "constant_offset",
+    "load_path",
     "load_trajectory",
     "offset_bounds",
     "parameter_count",
