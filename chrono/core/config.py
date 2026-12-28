@@ -12,7 +12,7 @@ import yaml
 
 from chrono.core.errors import ConfigurationError, ResourceNotFoundError
 
-ResourceKind = Literal["vehicles", "tracks"]
+ResourceKind = Literal["vehicles", "tracks", "drivers"]
 _SUFFIXES = (".yaml", ".yml", ".json")
 
 
@@ -80,7 +80,7 @@ def _bundled_directory(kind: ResourceKind) -> Path:
 
 
 def list_bundled(kind: ResourceKind) -> list[str]:
-    """Identifiers of the vehicles or tracks delivered with the package."""
+    """Identifiers of the resources of one kind delivered with the package."""
     return sorted(path.stem for path in _bundled_directory(kind).glob("*.yaml"))
 
 

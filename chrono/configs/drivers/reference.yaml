@@ -1,0 +1,6 @@
+# Pilote parfait : il retrouve le temps du moteur, à l'erreur d'intégration près.
+id: reference
+name: Métronome
+description: >-
+  Référence. Utilise toute l'adhérence, sans retard, sans imprécision et sans erreur.
+grip_usage: 1.0

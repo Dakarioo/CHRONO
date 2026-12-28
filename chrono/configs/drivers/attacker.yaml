@@ -1,0 +1,15 @@
+# Pilote fictif. Valeurs choisies pour le contraste entre profils, sans calage sur un pilote réel.
+id: attacker
+name: Éclair
+description: >-
+  Attaquant. Vise presque toute l'adhérence avec des commandes rapides, au prix d'erreurs plus
+  fréquentes.
+grip_usage: 0.985
+grip_variation: 0.01
+braking_precision_s: 0.03
+reaction_time_s: 0.18
+command_time_s: 0.15
+lateral_precision_m: 0.18
+mistake_probability: 0.015
+mistake_delay_s: 0.12
+seed: 22

@@ -1,0 +1,14 @@
+# Pilote fictif. Valeurs choisies pour le contraste entre profils, sans calage sur un pilote réel.
+id: cautious
+name: Granit
+description: >-
+  Prudent. Garde une marge d'adhérence, freine avec régularité et se trompe rarement.
+grip_usage: 0.92
+grip_variation: 0.008
+braking_precision_s: 0.035
+reaction_time_s: 0.25
+command_time_s: 0.35
+lateral_precision_m: 0.12
+mistake_probability: 0.002
+mistake_delay_s: 0.08
+seed: 11

@@ -8,3 +8,7 @@ PHYSICS_MODEL_VERSION = "2.0.0"
 
 #: Version of the exported files (``telemetry.csv`` and ``summary.json``).
 EXPORT_SCHEMA_VERSION = "1.1.0"
+#: Version of the behaviour of the virtual drivers.
+DRIVER_MODEL_VERSION = "1.0.0"
+#: Version of the exports of the sessions.
+DRIVER_SCHEMA_VERSION = "1.0.0"

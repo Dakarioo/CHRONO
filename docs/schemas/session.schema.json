@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/session.schema.json",
+  "title": "CHRONO, session d'un pilote virtuel (session.json), version 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format", "version", "chrono_version", "physics_model_version", "driver_model_version",
+    "session_id", "reference_simulation_id", "driver", "seed", "vehicle", "track", "environment",
+    "settings", "statistics", "telemetry", "runtime"
+  ],
+  "$defs": {
+    "time": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+    "count": { "type": "integer", "minimum": 0 },
+    "hash": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
+  },
+  "properties": {
+    "format": { "const": "chrono-session" },
+    "version": { "const": "1.0.0" },
+    "chrono_version": { "type": "string" },
+    "physics_model_version": { "type": "string" },
+    "driver_model_version": { "type": "string" },
+    "session_id": { "$ref": "#/$defs/hash" },
+    "reference_simulation_id": { "$ref": "#/$defs/hash" },
+    "driver": {
+      "description": "Tous les paramètres du pilote, au format de docs/DRIVERS.md.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "name", "description", "grip_usage", "grip_variation", "braking_precision_s",
+        "reaction_time_s", "command_time_s", "lateral_precision_m", "mistake_probability",
+        "mistake_delay_s", "seed"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "grip_usage": { "type": "number", "minimum": 0.5, "maximum": 1 },
+        "grip_variation": { "type": "number", "minimum": 0, "maximum": 0.1 },
+        "braking_precision_s": { "type": "number", "minimum": 0, "maximum": 0.5 },
+        "reaction_time_s": { "type": "number", "minimum": 0, "maximum": 0.5 },
+        "command_time_s": { "type": "number", "minimum": 0, "maximum": 1 },
+        "lateral_precision_m": { "type": "number", "minimum": 0, "maximum": 1 },
+        "mistake_probability": { "type": "number", "minimum": 0, "maximum": 1 },
+        "mistake_delay_s": { "type": "number", "minimum": 0, "maximum": 1 },
+        "seed": { "$ref": "#/$defs/count" }
+      }
+    },
+    "seed": { "$ref": "#/$defs/count" },
+    "vehicle": { "type": "object" },
+    "track": { "type": "object", "required": ["id", "name", "length_m"] },
+    "trajectory": { "type": "object", "required": ["id", "method", "length_m"] },
+    "environment": { "type": "object" },
+    "settings": {
+      "type": "object",
+      "required": ["step_m", "physics_model", "time_step_s", "sampling_s"]
+    },
+    "statistics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "laps", "completed_laps", "valid_laps", "reference_lap_time_s", "best_lap", "best_s",
+        "mean_s", "median_s", "std_s", "quantiles_s", "mean_gap_s", "distribution", "events",
+        "laps_with_errors", "errors", "sectors"
+      ],
+      "properties": {
+        "laps": { "type": "integer", "minimum": 1 },
+        "completed_laps": { "$ref": "#/$defs/count" },
+        "valid_laps": { "$ref": "#/$defs/count" },
+        "reference_lap_time_s": { "$ref": "#/$defs/time" },
+        "best_lap": { "type": ["integer", "null"], "minimum": 1 },
+        "best_s": { "$ref": "#/$defs/time" },
+        "mean_s": { "$ref": "#/$defs/time" },
+        "median_s": { "$ref": "#/$defs/time" },
+        "std_s": { "type": ["number", "null"], "minimum": 0 },
+        "quantiles_s": { "type": "object", "additionalProperties": { "$ref": "#/$defs/time" } },
+        "mean_gap_s": { "type": ["number", "null"] },
+        "distribution": {
+          "type": "object",
+          "required": ["edges_s", "counts"],
+          "properties": {
+            "edges_s": { "type": "array", "items": { "type": "number" } },
+            "counts": { "type": "array", "items": { "$ref": "#/$defs/count" } }
+          }
+        },
+        "events": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "late_braking": { "$ref": "#/$defs/count" },
+            "slide": { "$ref": "#/$defs/count" },
+            "off_track": { "$ref": "#/$defs/count" },
+            "retired": { "$ref": "#/$defs/count" }
+          }
+        },
+        "laps_with_errors": { "$ref": "#/$defs/count" },
+        "errors": { "$ref": "#/$defs/count" },
+        "sectors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["end_m", "best_s", "mean_s", "std_s"]
+          }
+        },
+        "sum_of_best_sectors_s": { "$ref": "#/$defs/time" }
+      }
+    },
+    "telemetry": {
+      "description": "Colonnes des fichiers lap_NNN.csv.",
+      "type": "object",
+      "required": ["columns"],
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": { "type": "object", "required": ["name", "unit", "description"] }
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "required": ["exported_at", "compute_time_s", "python", "numpy"]
+    }
+  }
+}

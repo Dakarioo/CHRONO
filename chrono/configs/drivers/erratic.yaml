@@ -1,0 +1,15 @@
+# Pilote fictif. Valeurs choisies pour le contraste entre profils, sans calage sur un pilote réel.
+id: erratic
+name: Mistral
+description: >-
+  Irrégulier. Capable de bons tours, mais son rythme et ses freinages changent d'un virage à
+  l'autre.
+grip_usage: 0.955
+grip_variation: 0.025
+braking_precision_s: 0.05
+reaction_time_s: 0.25
+command_time_s: 0.25
+lateral_precision_m: 0.3
+mistake_probability: 0.03
+mistake_delay_s: 0.15
+seed: 33

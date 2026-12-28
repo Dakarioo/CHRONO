@@ -8,6 +8,7 @@ from chrono.optimization.setup import SetupResult, optimize_setup
 from chrono.optimization.trajectory import (
     OPTIMIZATION_FORMAT_VERSION,
     Candidate,
+    ObjectiveName,
     OptimizationResult,
     optimize_trajectory,
 )
@@ -17,6 +18,7 @@ __all__ = [
     "Candidate",
     "LapTime",
     "Objective",
+    "ObjectiveName",
     "OptimizationResult",
     "Search",
     "SetupResult",
