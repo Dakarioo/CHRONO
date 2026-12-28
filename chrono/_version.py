@@ -17,3 +17,5 @@ DRIVER_SCHEMA_VERSION = "1.1.0"
 TRACK_FORMAT_VERSION = "1.1.0"
 #: Version of the analyses, diagnostics and reports of the engineer.
 ANALYSIS_FORMAT_VERSION = "1.0.0"
+#: Version of the exports of the simulations of several cars.
+MULTICAR_FORMAT_VERSION = "1.0.0"

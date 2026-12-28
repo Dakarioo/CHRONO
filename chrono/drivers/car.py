@@ -331,6 +331,19 @@ class DrivenCar:
         #: Whether the tyres cannot give the lateral force that the driver wants.
         self.lacking = False
         self.acceleration = 0.0
+        #: Distance really driven (m) since the start, wandering around the line included.
+        self.driven_m = 0.0
+
+    @property
+    def path_position_m(self) -> float:
+        """Distance along the reference line since the start line of the first lap."""
+        # The distance is not brought back at the end of the last lap.
+        return (self.lap - 1) * self._length + self.distance
+
+    @property
+    def on_track(self) -> bool:
+        """Whether the lap in progress still counts: the car has not left the track in it."""
+        return all(kind is not EventKind.OFF_TRACK for kind, _ in self._log.worst)
 
     @property
     def completed_laps(self) -> int:
@@ -388,12 +401,14 @@ class DrivenCar:
             )
 
         share = progress / speed / (1.0 - kappa * planned)
-        travelled = (speed * dt + 0.5 * acceleration * dt * dt) * share
+        driven = speed * dt + 0.5 * acceleration * dt * dt
+        travelled = driven * share
         self.angle = angle + (lateral - needed) / speed * dt
         self.aside = aside + speed * math.sin(self.angle) * dt
         complete = self._log.cross(self.clock, dt, distance, travelled)
         self.distance = distance + travelled
         self.speed = speed + acceleration * dt
+        self.driven_m += driven
         self.clock += dt
         self.acceleration = acceleration
         if complete:
