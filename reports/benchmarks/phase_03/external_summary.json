@@ -1,0 +1,81 @@
+{
+  "calibration": {
+    "laps": 21,
+    "measured_mean_s": 102.88893428718845,
+    "measured_std_s": 1.488303706671797,
+    "engine_mean_s": 95.92415859693976,
+    "mean_lap_time_error_percent": -6.754577181158472,
+    "worst_lap_time_error_percent": 9.871507679747127,
+    "share_of_laps_not_slower_than_measured": 1.0,
+    "median_speed_rms_mps": 4.468538399227464,
+    "mean_speed_bias_mps": 3.297748858134564,
+    "median_speed_correlation": 0.9719297974156562,
+    "corner_minimum_speed_bias_mps": 1.3055693716824828,
+    "corner_minimum_speed_rms_mps": 3.5970997584301534,
+    "median_braking_point_error_m": 11.488480684106207,
+    "median_signed_braking_point_error_m": 8.246972280897353,
+    "braking_points_compared": 181,
+    "median_curvature_rms_1pm": 0.001754088072603867,
+    "relief_mean_lap_time_error_percent": -6.7355678334851135,
+    "relief_median_speed_rms_mps": 4.054358097383457,
+    "relief_corner_minimum_speed_bias_mps": 1.5290402186713894,
+    "relief_corner_minimum_speed_rms_mps": 3.1462011151647604,
+    "flat_check_difference_percent": 0.8959461056019968
+  },
+  "evaluation": {
+    "laps": 25,
+    "measured_mean_s": 103.09571895037458,
+    "measured_std_s": 1.3511935915036146,
+    "engine_mean_s": 95.96136585421097,
+    "mean_lap_time_error_percent": -6.904933475116089,
+    "worst_lap_time_error_percent": 9.383667844710331,
+    "share_of_laps_not_slower_than_measured": 1.0,
+    "median_speed_rms_mps": 4.468776413628021,
+    "mean_speed_bias_mps": 3.2267859077013377,
+    "median_speed_correlation": 0.9646145180698015,
+    "corner_minimum_speed_bias_mps": 1.1316013226111017,
+    "corner_minimum_speed_rms_mps": 3.3448160763099546,
+    "median_braking_point_error_m": 15.116870148592625,
+    "median_signed_braking_point_error_m": 13.656015922810639,
+    "braking_points_compared": 224,
+    "median_curvature_rms_1pm": 0.0018513468018931493,
+    "relief_mean_lap_time_error_percent": -6.581325090752607,
+    "relief_median_speed_rms_mps": 3.9112987225465847,
+    "relief_corner_minimum_speed_bias_mps": 1.5330406395173388,
+    "relief_corner_minimum_speed_rms_mps": 2.9812845629047424,
+    "flat_check_difference_percent": 1.1006697400183008
+  },
+  "other_driver_speed_rms_mps": 1.7563243142140272,
+  "verdict": {
+    "share_of_laps_not_slower_than_measured": {
+      "value": 1.0,
+      "limit": 0.95,
+      "passed": true
+    },
+    "mean_lap_time_error_percent": {
+      "value": -6.904933475116089,
+      "limit": 5.0,
+      "passed": false
+    },
+    "median_speed_rms_mps": {
+      "value": 4.468776413628021,
+      "limit": 3.0,
+      "passed": false
+    },
+    "corner_minimum_speed_bias_mps": {
+      "value": 1.1316013226111017,
+      "limit": 1.0,
+      "passed": false
+    },
+    "corner_minimum_speed_rms_mps": {
+      "value": 3.3448160763099546,
+      "limit": 2.0,
+      "passed": false
+    },
+    "median_braking_point_error_m": {
+      "value": 15.116870148592625,
+      "limit": 15.0,
+      "passed": false
+    }
+  }
+}

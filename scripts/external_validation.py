@@ -8,17 +8,22 @@ The car follows the line that the driver really took, given by the satellites. N
 on the laps of the second driver. The engine drives perfectly on a flat track: both differences with
 the reality are measured and none is corrected.
 
-``relief`` is a diagnostic, outside the engine: the same parameters with the slopes, the vertical
-curvature and the banking of the real track.
+The columns named ``relief`` are a diagnostic, outside the engine: the same parameters with the
+slopes, the vertical curvature and the banking of the real track.
+
+``explain`` measures, once the evaluation is done, what the prediction depends on (on laps of the
+calibration) and how regular the real drivers are, next to the virtual ones.
 
 The data comes from ``scripts/fetch_revs.py``. Usage::
 
     uv run python scripts/external_validation.py calibrate DATA [reports/benchmarks/phase_03]
     uv run python scripts/external_validation.py evaluate DATA [reports/benchmarks/phase_03]
+    uv run python scripts/external_validation.py explain DATA [reports/benchmarks/phase_03]
 """
 
 from __future__ import annotations
 
+import copy
 import csv
 import json
 import math
@@ -33,7 +38,14 @@ from typing import Any
 import numpy as np
 from scipy.signal import savgol_filter
 
-from chrono import SimulationSettings, simulate_lap
+from chrono import (
+    SimulationSettings,
+    load_driver,
+    load_track,
+    load_vehicle,
+    simulate_lap,
+    simulate_session,
+)
 from chrono.analysis.corners import CornerCriteria, corner_metrics, decompose
 from chrono.telemetry.trace import LapTrace, build_trace, lap_trace
 from chrono.tracks import Track
@@ -667,6 +679,121 @@ def evaluate(directory: Path, output: Path) -> None:
     print(json.dumps(summary, indent=1, ensure_ascii=False))
 
 
+#: Changes of one parameter at a time: a value, or a factor of the calibrated value.
+VALUES = {
+    "chassis.center_of_gravity_height_m": (0.35, 0.55),
+    "chassis.front_brake_fraction": (0.55, 0.75),
+    "chassis.tire_load_sensitivity": (0.0, 0.2),
+    "tires.rolling_resistance_coefficient": (0.01, 0.02),
+}
+FACTORS = {
+    "tires.friction_coefficient": (0.95, 0.9, 0.85),
+    "tires.longitudinal_friction_ratio": (0.9,),
+    "engine.max_power_kw": (0.95, 1.05),
+    "aerodynamics.drag_coefficient": (0.9, 1.1),
+    "brakes.max_force_n": (0.8, 1.2),
+}
+VIRTUAL = tuple(
+    ("touring_race", track, driver)
+    for track in ("technical", "fast")
+    for driver in ("cautious", "attacker", "erratic")
+)
+
+
+def _changed(vehicle: dict[str, Any], path: str, value: float, factor: bool) -> dict[str, Any]:
+    data = copy.deepcopy(vehicle)
+    section, name = path.split(".")
+    data[section][name] = data[section][name] * value if factor else value
+    return data
+
+
+def _lap_times(job: tuple[dict[str, Any], list[Track]]) -> list[float]:
+    vehicle, tracks = job
+    settings = SimulationSettings(step_m=STEP_M)
+    return [
+        simulate_lap(Vehicle.from_dict(vehicle), track, settings=settings).lap_time_s
+        for track in tracks
+    ]
+
+
+def explain(directory: Path, output: Path) -> None:
+    frozen = json.loads((output / "external_calibration.json").read_text(encoding="utf-8"))
+    base = frozen["vehicle"]
+    laps = representative(read_session(directory, CALIBRATION[-1]))[:4]
+    tracks = [lap_track(lap) for lap in laps]
+    changes = [(path, value, False) for path, values in VALUES.items() for value in values]
+    changes += [(path, value, True) for path, values in FACTORS.items() for value in values]
+    jobs = [(base, tracks), *((_changed(base, *change), tracks) for change in changes)]
+    with ProcessPoolExecutor(min(12, os.cpu_count() or 1)) as pool:
+        times = [float(np.mean(values)) for values in pool.map(_lap_times, jobs)]
+        virtual = list(pool.map(_virtual_regularity, VIRTUAL))
+    rows = [
+        {
+            "parameter": path,
+            "change": f"x {value:g}" if factor else f"= {value:g}",
+            "lap_time_s": time,
+            "effect_s": time - times[0],
+            "effect_percent": 100.0 * (time / times[0] - 1.0),
+        }
+        for (path, value, factor), time in zip(changes, times[1:], strict=True)
+    ]
+    write(output / "external_sensitivity.csv", rows)
+    real = []
+    for role, names in (("calibration", CALIBRATION), ("evaluation", EVALUATION)):
+        for name, group in read_all(directory, names).items():
+            kept = representative(group)
+            if len(kept) < 5:
+                continue
+            corners = [lap_track(lap, frozen["corners"]) for lap in kept]
+            traces = [measured_trace(lap, line) for lap, line in zip(kept, corners, strict=True)]
+            layouts = [track_layout(line) for line in corners]
+            real.append(regularity(f"{role} {name}", traces, layouts))
+    write(output / "external_regularity.csv", real + virtual)
+    for row in [*rows, *real, *virtual]:
+        print(row)
+
+
+def _virtual_regularity(case: tuple[str, str, str]) -> dict[str, Any]:
+    vehicle, track, driver = case
+    session = simulate_session(
+        load_vehicle(vehicle), load_track(track), load_driver(driver), laps=20, seed=5
+    )
+    traces = [session.trace(lap.number) for lap in session.laps if lap.valid]
+    layout = track_layout(load_track(track))
+    return regularity(f"virtual {track} {driver}", traces, [layout] * len(traces))
+
+
+def regularity(name: str, traces: list[LapTrace], layouts: list[TrackLayout]) -> dict[str, Any]:
+    """Spread of the laps of one session: time, lowest speeds and braking points.
+
+    The spreads are medians over the corners. A braking point counts if most laps have one.
+    """
+    times = np.array([trace.lap_time_s for trace in traces])
+    metrics = [corner_metrics(trace, layout) for trace, layout in zip(traces, layouts, strict=True)]
+    speeds = np.array([[corner.minimum_speed_mps for corner in lap] for lap in metrics])
+    spreads = []
+    for index in range(len(metrics[0])):
+        length = layouts[0].length_m
+        starts = [
+            lap[index].braking.start_m / layout.length_m
+            for lap, layout in zip(metrics, layouts, strict=True)
+            if lap[index].braking
+        ]
+        if len(starts) > len(metrics) / 2:
+            shares = np.array(starts)
+            shares = np.mod(shares - shares[0] + 0.5, 1.0) - 0.5
+            spreads.append(float(shares.std(ddof=1)) * length)
+    return {
+        "session": name,
+        "laps": len(traces),
+        "mean_lap_time_s": float(times.mean()),
+        "lap_time_std_s": float(times.std(ddof=1)),
+        "lap_time_std_percent": float(100 * times.std(ddof=1) / times.mean()),
+        "minimum_speed_std_mps": float(np.median(speeds.std(axis=0, ddof=1))),
+        "braking_point_std_m": float(np.median(spreads)),
+    }
+
+
 def summarize(
     rows: list[dict[str, Any]], corners: list[dict[str, Any]], role: str
 ) -> dict[str, Any]:
@@ -726,7 +853,7 @@ def write(path: Path, rows: list[dict[str, Any]]) -> None:
 
 
 def main() -> None:
-    steps = {"calibrate": calibrate, "evaluate": evaluate}
+    steps = {"calibrate": calibrate, "evaluate": evaluate, "explain": explain}
     if len(sys.argv) < 3 or sys.argv[1] not in steps:
         raise SystemExit(__doc__)
     output = Path(sys.argv[3] if len(sys.argv) > 3 else "reports/benchmarks/phase_03")
