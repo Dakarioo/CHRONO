@@ -27,7 +27,7 @@ from chrono.core.errors import ConfigurationError
 from chrono.drivers.car import CarStatus, DrivenCar
 from chrono.drivers.model import Driver, check_seed
 from chrono.drivers.plan import DrivingPlan, LapIntention
-from chrono.drivers.session import LapTiming, lap_generator, split_lap
+from chrono.drivers.session import LapTiming, decide_lap, split_lap
 from chrono.multicar.frame import TrackFrame
 from chrono.multicar.result import CarResult, MultiCarResult, Positions
 from chrono.physics.environment import Environment
@@ -110,11 +110,11 @@ class _Seat:
         self.samples: list[_Sample] = []
 
         def renew(lap: int, previous: LapIntention) -> LapIntention:
-            return plan.intend(lap_generator(self.seed, lap), previous)
+            return decide_lap(plan, self.seed, lap, previous)
 
         self.car = DrivenCar(
             plan,
-            plan.intend(lap_generator(self.seed, 1)),
+            decide_lap(plan, self.seed, 1),
             time_step_s=time_step_s,
             sectors=self.ends,
             splits=self.timing.distances,

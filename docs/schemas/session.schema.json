@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/session.schema.json",
-  "title": "CHRONO, session d'un pilote virtuel (session.json), version 1.1.0",
+  "title": "CHRONO, session d'un pilote virtuel (session.json), version 1.2.0",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -73,7 +73,7 @@
   },
   "properties": {
     "format": { "const": "chrono-session" },
-    "version": { "enum": ["1.0.0", "1.1.0"] },
+    "version": { "enum": ["1.0.0", "1.1.0", "1.2.0"] },
     "chrono_version": { "type": "string" },
     "layout": { "$ref": "#/$defs/layout" },
     "physics_model_version": { "type": "string" },
@@ -106,6 +106,30 @@
           "type": "number",
           "minimum": -0.5,
           "maximum": 0.5
+        },
+        "pace_variation": {
+          "description": "Depuis la version 1.2.0. Absent pour un pilote dont le rythme ne dérive pas.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.1
+        },
+        "pace_memory": {
+          "description": "Depuis la version 1.2.0.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.99
+        },
+        "race": {
+          "description": "Conduite parmi d'autres voitures, depuis la version 1.2.0 (docs/DRIVERS.md).",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "following_time_s": { "type": "number", "minimum": 0.2, "maximum": 5 },
+            "minimum_gap_m": { "type": "number", "minimum": 0.5, "maximum": 20 },
+            "overtaking_lead_m": { "type": "number", "minimum": -5, "maximum": 50 },
+            "start_reaction_s": { "type": "number", "minimum": 0.1, "maximum": 5 },
+            "start_variation_s": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
         },
         "seed": { "$ref": "#/$defs/count" }
       }

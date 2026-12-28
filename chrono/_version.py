@@ -6,13 +6,16 @@ __version__ = "0.3.0"
 #: Each result records the version it was really computed with, which can be an older one.
 PHYSICS_MODEL_VERSION = "2.0.0"
 
-#: Version of the exported files (``telemetry.csv`` and ``summary.json``).
-EXPORT_SCHEMA_VERSION = "1.2.0"
+#: Version of the exported files (``telemetry.csv`` and ``summary.json``). The version 1.3 adds the
+#: size of the vehicle.
+EXPORT_SCHEMA_VERSION = "1.3.0"
 #: Most recent behaviour of the virtual drivers. The version 1.1 adds the systematic shift of the
-#: braking points; the drivers that do not use it are still described by the version 1.0.0.
-DRIVER_MODEL_VERSION = "1.1.0"
-#: Version of the exports of the sessions.
-DRIVER_SCHEMA_VERSION = "1.1.0"
+#: braking points, the version 1.2 the slow drift of the pace. The drivers that do not use them are
+#: still described by the version 1.0.0.
+DRIVER_MODEL_VERSION = "1.2.0"
+#: Version of the exports of the sessions. The version 1.2 adds the slow drift of the pace, the
+#: behaviour among other cars and the size of the vehicle.
+DRIVER_SCHEMA_VERSION = "1.2.0"
 #: Version of the files that describe a track. The version 1.1 adds the sectors and the corners.
 TRACK_FORMAT_VERSION = "1.1.0"
 #: Version of the analyses, diagnostics and reports of the engineer.

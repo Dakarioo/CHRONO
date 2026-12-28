@@ -14,6 +14,7 @@ from numpy.typing import NDArray
 
 from chrono.core.errors import ConfigurationError
 from chrono.drivers.model import MAXIMUM_BELIEVED_GRIP, Driver
+from chrono.drivers.pace import LARGEST_DRIFT
 from chrono.physics.dynamics import VehicleDynamics
 from chrono.physics.environment import Environment
 from chrono.physics.selection import create_dynamics
@@ -80,7 +81,7 @@ class DrivingPlan:
         self.vehicle, self.path, self.driver = vehicle, path, driver
         self.dynamics = create_dynamics(vehicle, environment, settings.physics_model)
         self.mesh = path.mesh(settings.step_m)
-        spread = _LARGEST_DRAW * driver.grip_variation
+        spread = _LARGEST_DRAW * driver.grip_variation + LARGEST_DRIFT * driver.pace_variation
         highest = min(MAXIMUM_BELIEVED_GRIP, driver.grip_usage + spread)
         self.levels = (
             np.linspace(driver.grip_usage - spread, highest, _LEVELS)
@@ -102,6 +103,8 @@ class DrivingPlan:
             self.believed.append(dynamics)
             profiles.append(profile)
         self._u = np.array([profile.speed_mps**2 for profile in profiles])
+        #: Squared speeds that the lateral grip allows, for each level.
+        self._caps = np.array([profile.speed_cap_mps**2 for profile in profiles])
         usual = profiles[len(profiles) // 2]
         self._speed = usual.speed_mps
         self._acceleration = usual.acceleration_mps2
@@ -143,7 +146,10 @@ class DrivingPlan:
         return max(1, len(self.corners)), knots
 
     def intend(
-        self, generator: np.random.Generator, previous: LapIntention | None = None
+        self,
+        generator: np.random.Generator,
+        previous: LapIntention | None = None,
+        drift: tuple[float, float] = (0.0, 0.0),
     ) -> LapIntention:
         """Draw the decisions of one lap.
 
@@ -153,6 +159,9 @@ class DrivingPlan:
         ``previous`` holds the decisions of the lap before, for a car that goes on. What the driver
         decided for his last corner then stays valid until the first braking point, and he moves
         smoothly from his previous line to the new one.
+
+        ``drift`` is the slow drift of the pace at the start and at the end of the lap, in standard
+        deviations (see :func:`~chrono.drivers.pace.lap_drift`).
         """
         driver, mesh = self.driver, self.mesh
         count, knots = self.draws
@@ -165,9 +174,10 @@ class DrivingPlan:
         sideways = generator.standard_normal(knots)
 
         bounded = np.clip(level, -_LARGEST_DRAW, _LARGEST_DRAW)
-        grip = np.clip(
-            driver.grip_usage + driver.grip_variation * bounded, self.levels[0], self.levels[-1]
-        )
+        aimed = driver.grip_usage + driver.grip_variation * bounded
+        if driver.pace_variation:
+            aimed = aimed + driver.pace_variation * self._drift(drift)
+        grip = np.clip(aimed, self.levels[0], self.levels[-1])
         mistake = np.where(
             chance < driver.mistake_probability,
             driver.mistake_delay_s * np.minimum(size, _LARGEST_DRAW),
@@ -203,6 +213,11 @@ class DrivingPlan:
         bend = (second - slope * self._acceleration) / self._speed**2
         curvature = mesh.curvature_1pm + bend + mesh.curvature_1pm**2 * deviation
         return LapIntention(u, curvature, deviation, grip, shift, mistake, zone, zone_grip, lateral)
+
+    def _drift(self, drift: tuple[float, float]) -> FloatArray:
+        """Drift of the pace at each corner, from its values on the line."""
+        shares = np.array([corner.apex for corner in self.corners] or [0]) / len(self._speed)
+        return np.asarray(drift[0] + shares * (drift[1] - drift[0]))
 
     def _straight_nodes(self) -> int:
         """Nodes between the place where the decisions are renewed and the first braking point."""

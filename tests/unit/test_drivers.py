@@ -47,7 +47,10 @@ def attacker() -> SessionResult:
 
 
 def test_bundled_drivers_are_valid() -> None:
-    assert set(list_drivers()) == {"reference", "cautious", "attacker", "erratic"}
+    lone = {"reference", "cautious", "attacker", "erratic"}
+    racers = {"racer_steady", "racer_bold", "racer_patient", "racer_rookie"}
+    assert set(list_drivers()) == lone | racers
+    assert {name for name in list_drivers() if load_driver(name).pace_variation} == racers
     for name in list_drivers():
         driver = load_driver(name)
         assert driver.id == name

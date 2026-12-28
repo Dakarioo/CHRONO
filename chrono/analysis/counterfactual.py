@@ -77,6 +77,8 @@ DIMENSIONS = (
     Dimension("lateral", "précision latérale", (("lateral_precision_m", 0.0),)),
     Dimension("mistakes", "erreurs", (("mistake_probability", 0.0),)),
 )
+#: Only listed for the drivers who have it: it exists since the version 1.2 of the driver model.
+_DRIFT = Dimension("pace", "variation lente du rythme", (("pace_variation", 0.0),))
 ADDITIVITY_WARNING = (
     "les effets individuels interagissent : leur somme n'est pas l'écart total, et le résidu n'est "
     "attribué à aucune cause"
@@ -253,7 +255,8 @@ def explain_session(
         )
     check_number("workers", workers, ge=1)
     driver = result.driver
-    present = [item for item in DIMENSIONS if item.affects(driver)]
+    dimensions = (*DIMENSIONS, _DRIFT) if _DRIFT.affects(driver) else DIMENSIONS
+    present = [item for item in dimensions if item.affects(driver)]
     everything = _without(driver, present)
     needed: dict[str, Driver] = {"none": everything}
     for item in present:
@@ -268,7 +271,7 @@ def explain_session(
     perfect = runs["none"]
     effects = [
         _effect(item, item in present, base, runs, perfect, _windows(result.layout), level)
-        for item in DIMENSIONS
+        for item in dimensions
     ]
     changed = [item.name for item in effects if not item.same_draws]
     warnings = [ADDITIVITY_WARNING] if len(present) > 1 else []

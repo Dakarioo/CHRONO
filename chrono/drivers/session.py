@@ -24,7 +24,8 @@ from chrono.core.errors import ConfigurationError, ExportError
 from chrono.drivers.car import Drive, Event, EventKind
 from chrono.drivers.driving import drive_lap
 from chrono.drivers.model import Driver, check_seed
-from chrono.drivers.plan import DrivingPlan
+from chrono.drivers.pace import lap_drift
+from chrono.drivers.plan import DrivingPlan, LapIntention
 from chrono.drivers.telemetry import DRIVER_CHANNELS, SAMPLING_S, DriverTelemetry, build_telemetry
 from chrono.physics.environment import Environment
 from chrono.simulation.lap import simulate_lap
@@ -334,8 +335,9 @@ def simulate_session(
 ) -> SessionResult:
     """Drive several flying laps. ``track`` is a track or a trajectory, as for ``simulate_lap``.
 
-    Tyres, fuel and weather do not change. The laps are independent: the lap ``n`` only depends on
-    the inputs, on the seed (by default the one of the driver) and on ``n``. The sectors are those
+    Tyres, fuel and weather do not change. The lap ``n`` only depends on the inputs, on the seed (by
+    default the one of the driver) and on ``n``: the laps are drawn independently of one another,
+    except by a driver whose pace drifts (``pace_variation``). The sectors are those
     of the track. If it has none, or if ``sectors`` is given, they have equal lengths on the line.
     """
     started = time.perf_counter()
@@ -447,6 +449,13 @@ def lap_generator(seed: int, number: int) -> np.random.Generator:
     return np.random.default_rng(np.random.SeedSequence([seed, number]))
 
 
+def decide_lap(
+    plan: DrivingPlan, seed: int, number: int, previous: LapIntention | None = None
+) -> LapIntention:
+    """Decisions of the driver for one lap. They depend on the seed and on the lap only."""
+    return plan.intend(lap_generator(seed, number), previous, lap_drift(plan.driver, seed, number))
+
+
 def _drive(
     plan: DrivingPlan,
     seed: int,
@@ -458,7 +467,7 @@ def _drive(
 ) -> Drive:
     return drive_lap(
         plan,
-        plan.intend(lap_generator(seed, number)),
+        decide_lap(plan, seed, number),
         time_step_s=time_step_s,
         sectors=ends,
         splits=splits,

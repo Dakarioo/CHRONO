@@ -1,0 +1,22 @@
+# Pilote fictif, pour les courses. Valeurs choisies pour le contraste, sans calage sur un pilote réel.
+id: racer_rookie
+name: Argile
+description: >-
+  Débutant. Son rythme change beaucoup d'un tour à l'autre et ses freinages sont imprécis.
+grip_usage: 0.93
+grip_variation: 0.02
+braking_precision_s: 0.05
+reaction_time_s: 0.26
+command_time_s: 0.3
+lateral_precision_m: 0.25
+mistake_probability: 0.02
+mistake_delay_s: 0.15
+pace_variation: 0.03      # dérive lente, d'un tour à l'autre
+pace_memory: 0.6
+race:                      # conduite parmi d'autres voitures
+  following_time_s: 0.65
+  minimum_gap_m: 2.0
+  overtaking_lead_m: 2.0
+  start_reaction_s: 0.32
+  start_variation_s: 0.06
+seed: 44

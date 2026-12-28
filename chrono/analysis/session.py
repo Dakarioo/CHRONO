@@ -147,7 +147,7 @@ def session_data(session: SessionData | SessionResult | str | Path) -> SessionDa
             sector_ends_m=session.sector_ends_m,
             engine_lap_time_s=session.reference.lap_time_s,
             engine=lap_trace(session.reference, "moteur"),
-            independent=True,
+            independent=not session.driver.pace_variation,
             driver=session.driver.to_dict(),
             seed=session.seed,
             session=session,

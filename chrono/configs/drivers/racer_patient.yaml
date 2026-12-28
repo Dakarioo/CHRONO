@@ -1,0 +1,22 @@
+# Pilote fictif, pour les courses. Valeurs choisies pour le contraste, sans calage sur un pilote réel.
+id: racer_patient
+name: Basalte
+description: >-
+  Patient. Garde ses distances et attend une occasion nette.
+grip_usage: 0.94
+grip_variation: 0.008
+braking_precision_s: 0.035
+reaction_time_s: 0.24
+command_time_s: 0.3
+lateral_precision_m: 0.14
+mistake_probability: 0.003
+mistake_delay_s: 0.1
+pace_variation: 0.018      # dérive lente, d'un tour à l'autre
+pace_memory: 0.85
+race:                      # conduite parmi d'autres voitures
+  following_time_s: 0.75
+  minimum_gap_m: 2.5
+  overtaking_lead_m: 4.0
+  start_reaction_s: 0.26
+  start_variation_s: 0.02
+seed: 43

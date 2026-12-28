@@ -1,0 +1,22 @@
+# Pilote fictif, pour les courses. Valeurs choisies pour le contraste, sans calage sur un pilote réel.
+id: racer_steady
+name: Quartz
+description: >-
+  Régulier. Rapide, commet peu d'erreurs, et ne tente un dépassement que s'il est clair.
+grip_usage: 0.955
+grip_variation: 0.008
+braking_precision_s: 0.03
+reaction_time_s: 0.2
+command_time_s: 0.2
+lateral_precision_m: 0.12
+mistake_probability: 0.004
+mistake_delay_s: 0.1
+pace_variation: 0.015      # dérive lente, d'un tour à l'autre
+pace_memory: 0.8
+race:                      # conduite parmi d'autres voitures
+  following_time_s: 0.5
+  minimum_gap_m: 1.5
+  overtaking_lead_m: 1.5
+  start_reaction_s: 0.22
+  start_variation_s: 0.02
+seed: 41

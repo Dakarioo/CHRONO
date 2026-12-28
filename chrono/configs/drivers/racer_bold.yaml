@@ -1,0 +1,22 @@
+# Pilote fictif, pour les courses. Valeurs choisies pour le contraste, sans calage sur un pilote réel.
+id: racer_bold
+name: Silex
+description: >-
+  Offensif. Suit de près et tente des dépassements incertains.
+grip_usage: 0.97
+grip_variation: 0.012
+braking_precision_s: 0.035
+reaction_time_s: 0.18
+command_time_s: 0.15
+lateral_precision_m: 0.18
+mistake_probability: 0.012
+mistake_delay_s: 0.12
+pace_variation: 0.022      # dérive lente, d'un tour à l'autre
+pace_memory: 0.6
+race:                      # conduite parmi d'autres voitures
+  following_time_s: 0.35
+  minimum_gap_m: 1.2
+  overtaking_lead_m: -1.0
+  start_reaction_s: 0.2
+  start_variation_s: 0.03
+seed: 42
