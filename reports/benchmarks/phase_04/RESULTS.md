@@ -81,7 +81,7 @@ Classement de `full_race`, circuit technique, 10 tours.
 
 | Pos. | N° | Pilote | Véhicule | Départ | Tours | Temps ou écart | Meilleur tour (s) | Dépassements | Attardés doublés | Statut |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 | `racer_steady` | `prototype` | 1 | 10 | 10 min 26,048 s | 57,057 | 0 | 10 | terminé |
+| 1 | 1 | `racer_steady` | `prototype` | 1 | 10 | 10 min 26,048 s | 57,058 | 0 | 10 | terminé |
 | 2 | 9 | `racer_steady` | `prototype` | 9 | 10 | +2,294 s | 57,645 | 2 | 10 | terminé |
 | 3 | 5 | `racer_steady` | `prototype` | 5 | 10 | +7,851 s | 57,566 | 2 | 10 | terminé |
 | 4 | 13 | `racer_steady` | `prototype` | 13 | 10 | +16,651 s | 58,220 | 7 | 10 | terminé |
@@ -98,7 +98,7 @@ Classement de `full_race`, circuit technique, 10 tours.
 | 15 | 19 | `racer_patient` | `touring_race` | 19 | 9 | +1 tour | 64,121 | 3 | 5 | terminé |
 |  | 4 | `racer_rookie` | `club_sport` | 4 | 8 | +2 tours | 80,348 | 0 | 0 | non classé |
 |  | 8 | `racer_rookie` | `club_sport` | 8 | 8 | +2 tours | 79,974 | 0 | 0 | non classé |
-|  | 12 | `racer_rookie` | `club_sport` | 12 | 8 | +2 tours | 81,148 | 0 | 0 | non classé |
+|  | 12 | `racer_rookie` | `club_sport` | 12 | 8 | +2 tours | 81,149 | 0 | 0 | non classé |
 |  | 16 | `racer_rookie` | `club_sport` | 16 | 8 | +2 tours | 80,159 | 0 | 0 | non classé |
 |  | 20 | `racer_rookie` | `club_sport` | 20 | 8 | +2 tours | 79,743 | 0 | 0 | non classé |
 

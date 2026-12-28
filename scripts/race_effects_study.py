@@ -298,7 +298,11 @@ def full(workers: int) -> list[Row]:
     del workers
     result = load_race("full_race").run()
     print(result.digest, result.statistics)
-    return [line.to_dict() for line in result.classification]
+    # Rounded once, to the thousandth: the file only keeps six digits.
+    return [
+        {k: round(v, 3) if isinstance(v, float) else v for k, v in line.to_dict().items()}
+        for line in result.classification
+    ]
 
 
 def write(path: Path, rows: Iterable[Row]) -> None:

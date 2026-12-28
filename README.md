@@ -112,7 +112,7 @@ Extrait du classement de `full_race` : 153 tentatives de dépassement, dont 141 
 
 | Pos. | Départ | Pilote | Véhicule | Tours | Temps ou écart | Meilleur tour |
 | ---: | ---: | --- | --- | ---: | ---: | ---: |
-| 1 | 1 | `racer_steady` | `prototype` | 10 | 10 min 26,048 s | 57,057 s |
+| 1 | 1 | `racer_steady` | `prototype` | 10 | 10 min 26,048 s | 57,058 s |
 | 2 | 9 | `racer_steady` | `prototype` | 10 | +2,294 s | 57,645 s |
 | 5 | 2 | `racer_bold` | `touring_race` | 10 | +21,029 s | 63,040 s |
 | 7 | 17 | `racer_steady` | `prototype` | 10 | +38,296 s | 57,789 s |
