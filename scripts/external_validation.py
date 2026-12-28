@@ -635,7 +635,9 @@ def calibrate(directory: Path, output: Path) -> None:
     }
     output.mkdir(parents=True, exist_ok=True)
     path = output / "external_calibration.json"
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
     print(json.dumps({k: data[k] for k in ("estimated", "estimated_by_session")}, indent=1))
     print(f"{len(laps)} tours de calage, {len(data['corners'])} virages, {path}")
 
@@ -663,7 +665,9 @@ def evaluate(directory: Path, output: Path) -> None:
     )
     summary["verdict"] = verdict(summary["evaluation"], frozen["criteria"])
     path = output / "external_summary.json"
-    path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
     best = min(
         (i for i, row in enumerate(rows) if row["role"] == "evaluation"),
         key=lambda i: rows[i]["measured_s"],
