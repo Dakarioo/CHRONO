@@ -8,6 +8,8 @@ import pytest
 
 from chrono import (
     LapResult,
+    RaceResult,
+    RaceSimulation,
     SessionResult,
     SimulationSettings,
     load_driver,
@@ -67,3 +69,27 @@ def axle_lap(request: pytest.FixtureRequest) -> LapResult:
 def any_lap(request: pytest.FixtureRequest) -> LapResult:
     """Lap of either model, for what must hold whatever the physics."""
     return _lap(*request.param)
+
+
+# Races --------------------------------------------------------------------------------------------
+
+
+@cache
+def _race() -> RaceResult:
+    race = RaceSimulation("technical", 4, seed=21, telemetry=True, name="Course de test")
+    cars = ("club_sport", "touring_race", "prototype", "club_sport", "prototype", "touring_race")
+    pilots = ("racer_rookie", "racer_patient", "racer_bold", "racer_steady", "racer_steady")
+    for number, car in enumerate(cars, start=1):
+        gives_up = 1.6 if number == 6 else None
+        race.add_entry(car, pilots[number % 5], number, retires_after=gives_up)
+    race.add_entry("club_sport", "racer_rookie", 7, starts=False)
+    return race.run()
+
+
+@pytest.fixture(scope="session")
+def race() -> RaceResult:
+    """Short race with everything: passes, a lapped car, a retirement, a car that does not start.
+
+    The tests that use it belong to the group ``race``, which runs in one process.
+    """
+    return _race()
