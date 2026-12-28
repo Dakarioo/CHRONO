@@ -63,8 +63,15 @@ class LapIntention:
     #: the end of the previous lap when a car goes on: see :meth:`DrivingPlan.intend`.
     zone: NDArray[np.intp]
     zone_grip: FloatArray
-    #: Distance to the reference line and its first two derivatives with respect to the time.
-    lateral: FloatArray
+    #: Distance to the reference line and its first two derivatives with respect to the time, as
+    #: drawn for this lap: the next lap starts from this line, not from the one before.
+    drawn: FloatArray
+    #: For each corner, number of nodes by which the braking point was really moved.
+    moved: FloatArray
+    #: Node where these decisions start to apply, and the target, curvature and deviation that they
+    #: give there one lap later, when they stop to apply. The arrays hold those of the start.
+    origin: int
+    end: tuple[float, float, float]
 
 
 class DrivingPlan:
@@ -193,26 +200,56 @@ class DrivingPlan:
             zone = zone.copy()
             zone[before % len(zone)] = len(grip)
             zone_grip = np.append(grip, previous.grip[-1])
-        u = self._speeds(zone_grip, zone)
+        u, moved = self._speeds(zone_grip, zone), np.zeros(len(shift))
         if self.corners and shift.any():
             starts = [corner.braking for corner in self.corners]
-            u = self._move_braking(u, grip, shift * self._speed[starts] / mesh.step_m)
+            u, moved = self._move_braking(u, grip, shift * self._speed[starts] / mesh.step_m)
         if driver.command_time_s > 0:
             u = self._soften(u)
 
-        lateral = np.zeros((3, len(u)))
+        drawn = np.zeros((3, len(u)))
         if driver.lateral_precision_m > 0:
             scale = driver.lateral_precision_m / math.sqrt(_SPLINE_VARIANCE)
             spline = LateralOffset(float(self._time[-1]), scale * sideways)
-            lateral = np.array(spline.evaluate(self._time[:-1]))
+            drawn = np.array(spline.evaluate(self._time[:-1]))
+        lateral = drawn if previous is None else self._join(previous.drawn, drawn)
+        deviation, curvature = self._line(lateral)
+        origin = self._renewal_node() % len(u)
+        end = (float(u[origin]), float(curvature[origin]), float(deviation[origin]))
         if previous is not None:
-            lateral = self._join(previous.lateral, lateral)
+            usual = self._speeds(grip, self.corner_index)
+            line = self._line(drawn)
+            end = (
+                float(u[origin - 1] + usual[origin] - usual[origin - 1]),
+                float(line[1][origin]),
+                float(line[0][origin]),
+            )
+        return LapIntention(
+            target_u=u,
+            curvature_1pm=curvature,
+            deviation_m=deviation,
+            grip=grip,
+            braking_shift_s=shift,
+            mistake_s=mistake,
+            zone=zone,
+            zone_grip=zone_grip,
+            drawn=drawn,
+            moved=moved,
+            origin=origin,
+            end=end,
+        )
+
+    def _line(self, lateral: FloatArray) -> tuple[FloatArray, FloatArray]:
+        """Distance to the reference line, and curvature of the line that this distance gives."""
+        deviation, _, bend = self.along(lateral)
+        kappa = self.mesh.curvature_1pm
+        return deviation, kappa + bend + kappa**2 * deviation
+
+    def along(self, lateral: FloatArray) -> tuple[FloatArray, FloatArray, FloatArray]:
+        """Distance to the line and its derivatives along it, from those in time."""
         deviation, rate, second = lateral
-        # From derivatives in time to derivatives along the line.
         slope = rate / self._speed
-        bend = (second - slope * self._acceleration) / self._speed**2
-        curvature = mesh.curvature_1pm + bend + mesh.curvature_1pm**2 * deviation
-        return LapIntention(u, curvature, deviation, grip, shift, mistake, zone, zone_grip, lateral)
+        return deviation, slope, (second - slope * self._acceleration) / self._speed**2
 
     def _drift(self, drift: tuple[float, float]) -> FloatArray:
         """Drift of the pace at each corner, from its values on the line."""
@@ -250,32 +287,42 @@ class DrivingPlan:
         index = int(np.searchsorted(self.levels, grip - 1e-12))
         return self.believed[min(index, len(self.believed) - 1)]
 
-    def _speeds(self, grip: FloatArray, which: NDArray[np.intp] | int) -> FloatArray:
+    def cornering_speeds(self, intention: LapIntention) -> FloatArray:
+        """Squared speeds that the grip believed in each zone allows, whatever the engine does."""
+        return self._speeds(intention.zone_grip, intention.zone, self._caps)
+
+    def _speeds(
+        self, grip: FloatArray, which: NDArray[np.intp] | int, table: FloatArray | None = None
+    ) -> FloatArray:
         """Squared speeds at each node, ``which`` giving the grip believed there."""
+        values = self._u if table is None else table
         if len(self.levels) == 1:
-            return np.array(self._u[0])
+            return np.array(values[0])
         spacing = self.levels[1] - self.levels[0]
         wanted = (grip - self.levels[0]) / spacing
         low = np.minimum(wanted.astype(np.intp), len(self.levels) - 2)
         ratio = wanted - low
-        nodes = np.arange(self._u.shape[1])
-        below, above = self._u[low[which], nodes], self._u[low[which] + 1, nodes]
+        nodes = np.arange(values.shape[1])
+        below, above = values[low[which], nodes], values[low[which] + 1, nodes]
         return np.asarray(below + ratio[which] * (above - below))
 
-    def _move_braking(self, u: FloatArray, grip: FloatArray, shift: FloatArray) -> FloatArray:
-        """Shift the braking points, the apex speeds being unchanged.
+    def _move_braking(
+        self, u: FloatArray, grip: FloatArray, shift: FloatArray
+    ) -> tuple[FloatArray, FloatArray]:
+        """Shift the braking points, the apex speeds being unchanged. Return the shifts obtained.
 
         Between the shifted braking point and the apex, the planned speeds are compressed or
         stretched. Braking late thus demands a harder braking, which the car may not be able to do.
         """
         count = len(u)
-        result = u.copy()
+        result, obtained = u.copy(), np.zeros(len(shift))
         for k, corner in enumerate(self.corners):
             planned = self._speeds(grip, k)
             length = (corner.apex - corner.braking) % count
             previous = self.corners[k - 1].apex
             room = (corner.braking - previous) % count or count
             moved = float(np.clip(shift[k], -0.5 * room, 0.8 * length))
+            obtained[k] = moved
             first = math.ceil(min(moved, 0.0))
             offset = np.arange(first, length)
             nodes = (corner.braking + offset) % count
@@ -286,7 +333,7 @@ class DrivingPlan:
             # Until a late braking point, the car keeps accelerating as it did just before.
             still = start + offset * max(0.0, float(start - before))
             result[nodes] = np.where(offset < moved, still, values)
-        return result
+        return result, obtained
 
     def _soften(self, u: FloatArray) -> FloatArray:
         """Anticipate the progressive commands: average the speed over the time they take.

@@ -49,7 +49,8 @@ _RETURN_TIME_S = 0.7
 #: Distance (m) to the line beyond which the lap is given up. Neither the grip out of the track nor
 #: a position given relative to the line would make sense there.
 LOST_DISTANCE_M = 15.0
-_LOWEST_SPEED_MPS = 0.5
+#: Speed below which the car is considered as stopped.
+LOWEST_SPEED_MPS = 0.5
 #: Lowest ratio between the radius of the path and the one of the line, inside a corner.
 _LOWEST_STRETCH = 0.1
 
@@ -120,16 +121,35 @@ class CarStatus(StrEnum):
 
 
 class DecisionTable:
-    """Decisions of a driver for one lap, as plain lists: they are read at every time step."""
+    """Decisions of a driver for one lap, as plain lists: they are read at every time step.
 
-    __slots__ = ("believed", "count", "curvature", "deviation", "step", "target", "zone")
+    The lists begin at the node ``origin``, where the driver takes his decisions, and end at the
+    same place one lap later: their last value is not the first one.
+    """
+
+    __slots__ = (
+        "believed",
+        "count",
+        "curvature",
+        "deviation",
+        "origin",
+        "step",
+        "stretch",
+        "target",
+        "zone",
+    )
 
     def __init__(self, plan: DrivingPlan, intention: LapIntention) -> None:
         self.step = plan.mesh.step_m
         self.count = len(intention.target_u)
+        self.origin = start = intention.origin
         self.target, self.curvature, self.deviation = (
-            [*values.tolist(), float(values[0])]
-            for values in (intention.target_u, intention.curvature_1pm, intention.deviation_m)
+            [*values[start:].tolist(), *values[:start].tolist(), last]
+            for values, last in zip(
+                (intention.target_u, intention.curvature_1pm, intention.deviation_m),
+                intention.end,
+                strict=True,
+            )
         )
         self.zone = intention.zone.tolist()
         #: Limits of the car as the driver sees them in each zone, ``None`` where they are the real
@@ -138,11 +158,14 @@ class DecisionTable:
             None if (own := plan.believed_dynamics(grip)) is plan.dynamics else own
             for grip in intention.zone_grip.tolist()
         ]
+        #: Length of the intended line for each metre of the reference line, ``None`` to deduce it
+        #: from the deviation: enough for a driver who only wanders around the line.
+        self.stretch: list[float] | None = None
 
     def speed_at(self, distance: float) -> float:
         """Target speed at any distance from the start line."""
         index, ratio = divmod(distance / self.step, 1.0)
-        i = int(index) % self.count
+        i = (int(index) - self.origin) % self.count
         return math.sqrt(self.target[i] + ratio * (self.target[i + 1] - self.target[i]))
 
 
@@ -310,7 +333,7 @@ class DrivenCar:
             else list(zip(*(side.tolist() for side in plan.limits), strict=True))
         )
         self._reactions = Reactions(plan, time_step_s)
-        self._table = DecisionTable(plan, intention)
+        self._table = self._read(intention)
         self._log = LapLog(self._ends, record)
         #: Decisions of the lap in progress, for the errors drawn at random.
         self._lap_intention = intention
@@ -354,8 +377,19 @@ class DrivenCar:
         """Distance (m) to the reference line, wanted or not."""
         table = self._table
         index, ratio = divmod(self.distance / table.step, 1.0)
-        i = int(index) % table.count
-        return self._planned(i, ratio) + self.aside
+        return self._planned((int(index) - table.origin) % table.count, ratio) + self.aside
+
+    @property
+    def direction(self) -> float:
+        """Direction of the car (rad) relative to the reference line, positive to the left."""
+        table = self._table
+        i = (int(self.distance // table.step) - table.origin) % table.count
+        slope = (table.deviation[i + 1] - table.deviation[i]) / table.step
+        return math.atan(slope) + self.angle
+
+    def _read(self, intention: LapIntention) -> DecisionTable:
+        """Put the decisions of a lap in the form used at every step."""
+        return DecisionTable(self.plan, intention)
 
     def _planned(self, i: int, ratio: float) -> float:
         intended = self._table.deviation
@@ -365,19 +399,20 @@ class DrivenCar:
         """Move the car by one time step. Does nothing once the car has finished or retired."""
         if self.status is not CarStatus.RUNNING:
             return
-        if self.laps > 1:
-            self._renew_decisions()
         table, dt = self._table, self.time_step_s
         distance, speed, aside, angle = self.distance, self.speed, self.aside, self.angle
         index, ratio = divmod(distance / table.step, 1.0)
         i = int(index) % table.count
-        u = speed * speed
-        kappa = table.curvature[i] + ratio * (table.curvature[i + 1] - table.curvature[i])
-        planned = self._planned(i, ratio)
+        j = (i - table.origin) % table.count
+        # The formulas divide by the speed. A driven lap never goes as slow as this bound.
+        moving = max(speed, LOWEST_SPEED_MPS)
+        u = moving * moving
+        kappa = table.curvature[j] + ratio * (table.curvature[j + 1] - table.curvature[j])
+        planned = self._planned(j, ratio)
         # Motion relative to the intended line. Beside it, the radius of the corner is different.
         stretch = max(_LOWEST_STRETCH, 1.0 - kappa * aside)
-        progress = speed * math.cos(angle) / stretch
-        needed = kappa * speed * progress
+        progress = moving * math.cos(angle) / stretch
+        needed = kappa * moving * progress
         aimed = table.speed_at(distance)
         lateral, wanted = self._decide(i, u, aimed, needed, speed * math.sin(angle))
         acceleration = self._press(u, lateral / u, wanted)
@@ -400,14 +435,21 @@ class DrivenCar:
                 )
             )
 
-        share = progress / speed / (1.0 - kappa * planned)
+        if table.stretch is None:
+            share = progress / moving / (1.0 - kappa * planned)
+        else:
+            lengths = table.stretch
+            share = progress / moving / (lengths[j] + ratio * (lengths[j + 1] - lengths[j]))
         driven = speed * dt + 0.5 * acceleration * dt * dt
+        reached = speed + acceleration * dt
+        if reached < 0.0:  # The brakes stop the car, they do not push it backwards.
+            driven, reached = 0.5 * speed * speed / -acceleration, 0.0
         travelled = driven * share
-        self.angle = angle + (lateral - needed) / speed * dt
+        self.angle = angle + (lateral - needed) / moving * dt
         self.aside = aside + speed * math.sin(self.angle) * dt
         complete = self._log.cross(self.clock, dt, distance, travelled)
         self.distance = distance + travelled
-        self.speed = speed + acceleration * dt
+        self.speed = reached
         self.driven_m += driven
         self.clock += dt
         self.acceleration = acceleration
@@ -420,19 +462,20 @@ class DrivenCar:
             )
             self.status = CarStatus.RETIRED
             self._close_lap()
-        elif self.speed < _LOWEST_SPEED_MPS:
-            raise SolverError(f"le pilote {self.plan.driver.id} s'arrête à {self.distance:.0f} m")
+        elif reached < LOWEST_SPEED_MPS:
+            self._crawl()
+        if self.laps > 1 and self.status is CarStatus.RUNNING:
+            self._renew_decisions()
+
+    def _crawl(self) -> None:
+        """What to do of a car that hardly moves: nothing should stop the one that drives alone."""
+        raise SolverError(f"le pilote {self.plan.driver.id} s'arrête à {self.distance:.0f} m")
 
     def _decide(
         self, i: int, u: float, aimed: float, needed: float, drift: float
     ) -> tuple[float, float]:
         """Lateral and longitudinal accelerations that the driver asks for."""
-        table, dynamics, reactions, dt = (
-            self._table,
-            self._dynamics,
-            self._reactions,
-            self.time_step_s,
-        )
+        table, dynamics, reactions = self._table, self._dynamics, self._reactions
         available = u / dynamics.lateral_usage(u, 1.0)
         missing, seen_aside, seen_drift, noticed = reactions.look(
             aimed - self.speed, self.aside, drift, self.lacking
@@ -450,12 +493,16 @@ class DrivenCar:
         followed = lateral / u
         if recovering:
             return lateral, -dynamics.max_deceleration(u, followed)
-        ahead = table.speed_at(self.distance + self.speed * dt)
-        wanted = (ahead - aimed) / dt + reactions.gain * missing
+        wanted = self._wish(aimed, missing)
         own = table.believed[table.zone[i]]
         if own is not None and wanted > 0.0 and own.drive_excess(u, followed, wanted) > 0.0:
             wanted = own.max_acceleration(u, followed)
         return lateral, wanted
+
+    def _wish(self, aimed: float, missing: float) -> float:
+        """Acceleration that follows the target speed, ``aimed`` here, and corrects its error."""
+        ahead = self._table.speed_at(self.distance + self.speed * self.time_step_s)
+        return (ahead - aimed) / self.time_step_s + self._reactions.gain * missing
 
     def _press(self, u: float, followed: float, wanted: float) -> float:
         """Acceleration obtained, given the speed of the pedals and the limits of the car."""
@@ -473,14 +520,17 @@ class DrivenCar:
     # From lap to lap ----------------------------------------------------------------------------
 
     def _renew_decisions(self) -> None:
-        """Take new decisions on the straight that leads to the first corner of the next lap."""
+        """Take new decisions on the straight that leads to the first corner of the next lap.
+
+        The driver does it in his last lap too: it ends as it would in a longer run.
+        """
         coming = self._renewed + 1
         start = self.plan.renewal_m + (coming - self.lap) * self._length
-        if coming > self.laps or self.distance < start:
+        if coming > self.laps + 1 or self.distance < start:
             return
         assert self._renew is not None  # noqa: S101 - checked by the constructor
         self.intention = self._renew(coming, self.intention)
-        self._table = DecisionTable(self.plan, self.intention)
+        self._table = self._read(self.intention)
         self._renewed = coming
         if coming == self.lap:
             self._lap_intention = self.intention

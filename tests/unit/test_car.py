@@ -134,6 +134,18 @@ class TestLapsInARow:
         middle = (node + len(first.deviation_m) // 2) % len(first.deviation_m)
         assert second.deviation_m[middle] == alone.deviation_m[middle]
 
+    def test_the_line_stays_continuous_over_many_laps(self) -> None:
+        """Until the version 0.3, it jumped back to the first line from the third lap on."""
+        car = car_of(plan_of(load_driver("erratic"), "oval"), laps=6)
+        before, jumps = car.deviation, []
+        while car.status is CarStatus.RUNNING:
+            car.step()
+            # The unwanted deviations are continuous by construction: only the line could jump.
+            jumps.append(abs(car.deviation - before))
+            before = car.deviation
+        assert car.completed_laps == 6
+        assert max(jumps) < 0.05
+
     def test_the_telemetry_of_every_lap_starts_on_the_line(self) -> None:
         car = run(car_of(plan_of(load_driver("erratic"), "oval"), laps=3, record=True))
         for drive in car.drives:

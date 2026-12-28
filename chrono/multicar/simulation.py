@@ -356,7 +356,9 @@ class MultiCarSimulation:
         """Hash of the inputs of one car. The other cars are not part of it: they change nothing."""
         entry = seat.entry
         inputs = {
-            "mode": "successive laps",
+            # Until the version 0.3, the line of the driver jumped sideways between two laps. The
+            # results differ, so must their identifiers.
+            "mode": "successive laps" if self.laps < 2 else "successive laps, continuous line",
             "physics_model_version": seat.plan.dynamics.model_version,
             "driver_model_version": entry.driver.model_version,
             "vehicle": vehicle_key(entry.vehicle.to_dict()),
