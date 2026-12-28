@@ -1,0 +1,231 @@
+"""Vehicle parameters. These classes hold and check values; the physics lives elsewhere.
+
+Units are part of the field names. The configuration files use the same names.
+"""
+
+from __future__ import annotations
+
+import copy
+import dataclasses
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from itertools import pairwise
+from typing import Any
+
+from chrono.core.checks import check_identifier, check_number
+from chrono.core.config import as_mapping, check_keys
+from chrono.core.errors import ConfigurationError
+
+#: Parameters accepted in the ``reserved`` section. They are stored for later versions of the model
+#: and have no effect today.
+RESERVED_PARAMETERS = frozenset(
+    {
+        "wheelbase_m",
+        "center_of_gravity_height_m",
+        "front_weight_fraction",
+        "front_downforce_fraction",
+        "front_brake_fraction",
+        "tire_load_sensitivity",
+        "rotating_mass_factor",
+        "gear_shift_time_s",
+    }
+)
+
+
+@dataclass(frozen=True, slots=True)
+class Aerodynamics:
+    """Constant coefficients, both referred to the frontal area."""
+
+    drag_coefficient: float
+    frontal_area_m2: float
+    #: Positive towards the ground. Lift (a negative value) is outside the model.
+    downforce_coefficient: float
+
+    def __post_init__(self) -> None:
+        check_number("aerodynamics.drag_coefficient", self.drag_coefficient, ge=0, le=3)
+        check_number("aerodynamics.frontal_area_m2", self.frontal_area_m2, gt=0, le=10)
+        check_number("aerodynamics.downforce_coefficient", self.downforce_coefficient, ge=0, le=10)
+
+
+@dataclass(frozen=True, slots=True)
+class Tires:
+    """Grip of the four tyres seen as one contact, independent of load and temperature."""
+
+    #: Reference grip, which is the peak lateral coefficient.
+    friction_coefficient: float
+    #: Peak longitudinal coefficient divided by the peak lateral one.
+    longitudinal_friction_ratio: float
+    rolling_resistance_coefficient: float
+
+    def __post_init__(self) -> None:
+        check_number("tires.friction_coefficient", self.friction_coefficient, gt=0, le=3)
+        check_number(
+            "tires.longitudinal_friction_ratio", self.longitudinal_friction_ratio, gt=0, le=2
+        )
+        check_number(
+            "tires.rolling_resistance_coefficient",
+            self.rolling_resistance_coefficient,
+            ge=0,
+            le=0.2,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class Engine:
+    """Full-load engine: a maximum power and a normalised power curve."""
+
+    max_power_kw: float
+    #: Pairs (engine speed in rpm, fraction of the maximum power), linear in between. The first
+    #: speed is the lowest usable one and the last speed is the rev limiter.
+    power_curve: tuple[tuple[float, float], ...]
+
+    def __post_init__(self) -> None:
+        check_number("engine.max_power_kw", self.max_power_kw, gt=0, le=5000)
+        if len(self.power_curve) < 2:
+            raise ConfigurationError("engine.power_curve : au moins deux points sont nécessaires")
+        for rpm, fraction in self.power_curve:
+            check_number("engine.power_curve (régime)", rpm, gt=0, le=30000)
+            check_number("engine.power_curve (fraction)", fraction, gt=0, le=1)
+        if any(a[0] >= b[0] for a, b in pairwise(self.power_curve)):
+            raise ConfigurationError("engine.power_curve : régimes strictement croissants attendus")
+        if max(fraction for _, fraction in self.power_curve) != 1.0:
+            raise ConfigurationError("engine.power_curve : la fraction maximale doit valoir 1.0")
+
+
+@dataclass(frozen=True, slots=True)
+class Transmission:
+    """Gearbox with ideal, instantaneous shifts."""
+
+    efficiency: float
+    gear_ratios: tuple[float, ...]
+    final_drive_ratio: float
+    #: Share of the total vertical load carried by the driven wheels (1.0 for all-wheel drive).
+    driven_load_fraction: float
+
+    def __post_init__(self) -> None:
+        check_number("transmission.efficiency", self.efficiency, gt=0, le=1)
+        check_number("transmission.final_drive_ratio", self.final_drive_ratio, gt=0, le=20)
+        check_number("transmission.driven_load_fraction", self.driven_load_fraction, gt=0, le=1)
+        if not self.gear_ratios:
+            raise ConfigurationError(
+                "transmission.gear_ratios : au moins un rapport est nécessaire"
+            )
+        for ratio in self.gear_ratios:
+            check_number("transmission.gear_ratios", ratio, gt=0, le=20)
+        if any(a <= b for a, b in pairwise(self.gear_ratios)):
+            raise ConfigurationError(
+                "transmission.gear_ratios : rapports strictement décroissants attendus"
+            )
+
+
+@dataclass(frozen=True, slots=True)
+class Brakes:
+    """Total force that the braking system can apply, before any grip limit."""
+
+    max_force_n: float
+
+    def __post_init__(self) -> None:
+        check_number("brakes.max_force_n", self.max_force_n, gt=0, le=200_000)
+
+
+@dataclass(frozen=True, slots=True)
+class Vehicle:
+    """A complete vehicle. Instances are immutable: see :meth:`with_overrides` to vary them."""
+
+    id: str
+    name: str
+    #: Mass in running order, driver included.
+    mass_kg: float
+    wheel_radius_m: float
+    aerodynamics: Aerodynamics
+    tires: Tires
+    engine: Engine
+    transmission: Transmission
+    brakes: Brakes
+    description: str = ""
+    reserved: Mapping[str, float] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        check_identifier("id", self.id)
+        for name in ("name", "description"):
+            if not isinstance(getattr(self, name), str):
+                raise ConfigurationError(f"{name} : texte attendu")
+        check_number("mass_kg", self.mass_kg, gt=0, le=50_000)
+        check_number("wheel_radius_m", self.wheel_radius_m, gt=0, le=2)
+        check_keys(self.reserved, "reserved", required=(), optional=RESERVED_PARAMETERS)
+        for key, value in self.reserved.items():
+            check_number(f"reserved.{key}", value, ge=0)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Vehicle:
+        """Build a vehicle from a mapping, refusing missing and unknown fields."""
+        values = dict(_checked(cls, data, "véhicule"))
+        for name, part in _PARTS.items():
+            values[name] = part(**_checked(part, values[name], name))
+        values["reserved"] = dict(as_mapping(values.get("reserved", {}), "reserved"))
+        return cls(**values)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Plain values, accepted back by :meth:`from_dict`."""
+        data = dataclasses.asdict(self)
+        data["engine"]["power_curve"] = [list(point) for point in self.engine.power_curve]
+        data["transmission"]["gear_ratios"] = list(self.transmission.gear_ratios)
+        return data
+
+    def with_overrides(self, overrides: Mapping[str, Any]) -> Vehicle:
+        """Copy of the vehicle with some parameters replaced, all checks included.
+
+        Keys are dotted paths, for example ``{"tires.friction_coefficient": 1.3}``.
+        """
+        data = copy.deepcopy(self.to_dict())
+        for path, value in overrides.items():
+            *parents, leaf = path.split(".")
+            target = data
+            for parent in parents:
+                target = target.get(parent, {})
+                if not isinstance(target, dict):
+                    raise ConfigurationError(f"paramètre inconnu : {path}")
+            if leaf not in target and not (parents == ["reserved"] and leaf in RESERVED_PARAMETERS):
+                raise ConfigurationError(f"paramètre inconnu : {path}")
+            target[leaf] = value
+        return Vehicle.from_dict(data)
+
+
+_PARTS: dict[str, type[Any]] = {
+    "aerodynamics": Aerodynamics,
+    "tires": Tires,
+    "engine": Engine,
+    "transmission": Transmission,
+    "brakes": Brakes,
+}
+
+
+def _checked(cls: type[Any], data: object, where: str) -> dict[str, Any]:
+    """Check the keys of ``data`` against the fields of ``cls`` and turn lists into tuples."""
+    mapping = as_mapping(data, where)
+    fields = dataclasses.fields(cls)
+    optional = {
+        f.name
+        for f in fields
+        if f.default is not dataclasses.MISSING or f.default_factory is not dataclasses.MISSING
+    }
+    check_keys(mapping, where, required={f.name for f in fields} - optional, optional=optional)
+    values = dict(mapping)
+    if cls is Engine:
+        values["power_curve"] = _pairs(values["power_curve"], "engine.power_curve")
+    if cls is Transmission:
+        values["gear_ratios"] = _tuple(values["gear_ratios"], "transmission.gear_ratios")
+    return values
+
+
+def _tuple(value: object, where: str) -> tuple[Any, ...]:
+    if not isinstance(value, list | tuple):
+        raise ConfigurationError(f"{where} : liste attendue")
+    return tuple(value)
+
+
+def _pairs(value: object, where: str) -> tuple[tuple[Any, ...], ...]:
+    pairs = tuple(_tuple(item, where) for item in _tuple(value, where))
+    if any(len(pair) != 2 for pair in pairs):
+        raise ConfigurationError(f"{where} : liste de couples attendue")
+    return pairs

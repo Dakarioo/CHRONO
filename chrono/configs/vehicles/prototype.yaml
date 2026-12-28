@@ -1,0 +1,36 @@
+# Fictional vehicle C. Orders of magnitude of a closed endurance prototype with high downforce.
+# It does not reproduce any real vehicle.
+id: prototype
+name: Prototype
+description: Prototype puissant fictif, propulsion, appui aérodynamique élevé.
+mass_kg: 950.0            # driver included
+wheel_radius_m: 0.345
+aerodynamics:
+  drag_coefficient: 0.55
+  frontal_area_m2: 1.75
+  downforce_coefficient: 2.40
+tires:
+  friction_coefficient: 1.55
+  longitudinal_friction_ratio: 1.05
+  rolling_resistance_coefficient: 0.014
+engine:
+  max_power_kw: 520.0
+  power_curve:            # [rpm, fraction of max_power_kw]
+    - [3500, 0.36]
+    - [5000, 0.58]
+    - [6500, 0.80]
+    - [7500, 0.94]
+    - [8200, 1.00]
+    - [9000, 0.98]
+transmission:
+  efficiency: 0.94
+  gear_ratios: [2.60, 2.02, 1.64, 1.38, 1.19, 1.05, 0.95]
+  final_drive_ratio: 3.40
+  driven_load_fraction: 0.60
+brakes:
+  max_force_n: 36000.0
+reserved:                 # stored, not used by the physical model 1.x
+  wheelbase_m: 3.00
+  center_of_gravity_height_m: 0.32
+  front_weight_fraction: 0.46
+  gear_shift_time_s: 0.03

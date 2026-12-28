@@ -1,0 +1,22 @@
+"""Parametric description of the vehicles."""
+
+from chrono.vehicles.loader import list_vehicles, load_vehicle
+from chrono.vehicles.model import (
+    Aerodynamics,
+    Brakes,
+    Engine,
+    Tires,
+    Transmission,
+    Vehicle,
+)
+
+__all__ = [
+    "Aerodynamics",
+    "Brakes",
+    "Engine",
+    "Tires",
+    "Transmission",
+    "Vehicle",
+    "list_vehicles",
+    "load_vehicle",
+]

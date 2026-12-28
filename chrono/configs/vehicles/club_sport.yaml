@@ -1,0 +1,36 @@
+# Fictional vehicle A. Orders of magnitude of a small road-going sports car on sport tyres.
+# It does not reproduce any real vehicle.
+id: club_sport
+name: Club Sport
+description: Petite sportive légère fictive, propulsion, sans appui aérodynamique notable.
+mass_kg: 980.0            # driver included
+wheel_radius_m: 0.300
+aerodynamics:
+  drag_coefficient: 0.36
+  frontal_area_m2: 1.85
+  downforce_coefficient: 0.05
+tires:
+  friction_coefficient: 1.05
+  longitudinal_friction_ratio: 1.0
+  rolling_resistance_coefficient: 0.012
+engine:
+  max_power_kw: 120.0
+  power_curve:            # [rpm, fraction of max_power_kw]
+    - [1500, 0.17]
+    - [3000, 0.40]
+    - [4500, 0.66]
+    - [6000, 0.90]
+    - [7000, 1.00]
+    - [7600, 0.96]
+transmission:
+  efficiency: 0.92
+  gear_ratios: [3.10, 2.05, 1.52, 1.20, 0.98, 0.82]
+  final_drive_ratio: 4.10
+  driven_load_fraction: 0.58
+brakes:
+  max_force_n: 14000.0
+reserved:                 # stored, not used by the physical model 1.x
+  wheelbase_m: 2.35
+  center_of_gravity_height_m: 0.45
+  front_weight_fraction: 0.48
+  gear_shift_time_s: 0.25
