@@ -1,0 +1,12 @@
+{
+  "chrono": "0.2.0",
+  "physics_model": "2.0.0",
+  "driver_model": "1.0.0",
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "blas": "scipy-openblas 0.3.34.237.2",
+  "system": "Windows 11 AMD64",
+  "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+  "logical_cores": 22
+}

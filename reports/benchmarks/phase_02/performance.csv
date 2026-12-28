@@ -1,0 +1,10 @@
+operation,case,median_s,repeats,peak_memory_mb
+"tour, modèle 1.0.0","fast, pas 0,5 m",0.294711,7,7.95607
+"tour, modèle 2.0.0","fast, pas 0,5 m",0.459107,7,7.956
+profil de vitesse,"fast, pas 2 m",0.0656149,9,0.931512
+gradient exact,"fast, pas 2 m",0.0159789,9,0.883328
+évaluation de trajectoire,"fast, pas 2 m, gradient",0.127115,9,1.16037
+courbure minimale,fast,0.613237,3,14.2599
+"optimisation, 60 évaluations",technical,13.0031,1,34.8251
+session de 10 tours,fast,2.20715,3,11.1345
+session de 50 tours,fast,5.24335,1,

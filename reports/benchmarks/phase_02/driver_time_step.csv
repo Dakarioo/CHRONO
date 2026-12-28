@@ -1,0 +1,10 @@
+track,vehicle,time_step_s,reference_gap_s,cautious_mean_s,cautious_std_s
+fast,touring_race,0.02,0.00431129,83.8642,0.093602
+fast,touring_race,0.01,0.00157964,83.855,0.0934464
+fast,touring_race,0.005,0.000267521,83.851,0.0935836
+oval,touring_race,0.02,0.00183142,34.6612,0.0756481
+oval,touring_race,0.01,0.000690681,34.6575,0.0757168
+oval,touring_race,0.005,0.000118643,34.6557,0.0756345
+technical,touring_race,0.02,0.0176548,64.8253,0.126022
+technical,touring_race,0.01,0.00315776,64.7867,0.124721
+technical,touring_race,0.005,-0.00303855,64.7715,0.119133
