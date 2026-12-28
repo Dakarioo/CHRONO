@@ -63,8 +63,10 @@ class LapIntention:
     #: the end of the previous lap when a car goes on: see :meth:`DrivingPlan.intend`.
     zone: NDArray[np.intp]
     zone_grip: FloatArray
-    #: Distance to the reference line and its first two derivatives with respect to the time, as
-    #: drawn for this lap: the next lap starts from this line, not from the one before.
+    #: Distance to the reference line and its first two derivatives with respect to the time.
+    lateral: FloatArray
+    #: The same, as drawn for this lap, without the way from the line of the lap before. The next
+    #: lap starts from there.
     drawn: FloatArray
     #: For each corner, number of nodes by which the braking point was really moved.
     moved: FloatArray
@@ -233,6 +235,7 @@ class DrivingPlan:
             mistake_s=mistake,
             zone=zone,
             zone_grip=zone_grip,
+            lateral=lateral,
             drawn=drawn,
             moved=moved,
             origin=origin,

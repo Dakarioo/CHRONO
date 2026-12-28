@@ -20,5 +20,11 @@ DRIVER_SCHEMA_VERSION = "1.2.0"
 TRACK_FORMAT_VERSION = "1.1.0"
 #: Version of the analyses, diagnostics and reports of the engineer.
 ANALYSIS_FORMAT_VERSION = "1.0.0"
-#: Version of the exports of the simulations of several cars.
-MULTICAR_FORMAT_VERSION = "1.0.0"
+#: Version of the exports of the simulations of several cars. The version 1.1 adds the heading of
+#: the cars, and the races.
+MULTICAR_FORMAT_VERSION = "1.1.0"
+#: Behaviour of the cars in a race: traffic, wakes, manoeuvres, rules. It changes whenever the same
+#: race may end differently.
+RACE_MODEL_VERSION = "1.0.0"
+#: Version of the exports of the races.
+RACE_FORMAT_VERSION = "1.0.0"

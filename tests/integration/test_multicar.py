@@ -35,6 +35,7 @@ from chrono.multicar import (
     MultiCarResult,
     MultiCarSimulation,
     TrackFrame,
+    read_multicar,
     simulate_together,
 )
 from chrono.trajectories import constant_offset
@@ -345,7 +346,7 @@ def test_the_laps_in_a_row_can_be_analysed(race: MultiCarResult) -> None:
 def test_the_export(race: MultiCarResult, tmp_path: Path) -> None:
     race.export(tmp_path)
     data = json.loads((tmp_path / "multicar.json").read_text(encoding="utf-8"))
-    assert (data["format"], data["version"]) == ("chrono-multicar", "1.0.0")
+    assert (data["format"], data["version"]) == ("chrono-multicar", "1.1.0")
     assert data["interactions"] is False
     assert [car["id"] for car in data["cars"]] == [car.id for car in race.cars]
     with (tmp_path / "positions.csv").open(encoding="utf-8", newline="") as file:
@@ -359,9 +360,26 @@ def test_the_export(race: MultiCarResult, tmp_path: Path) -> None:
     assert len(laps) == 9
     assert float(laps[0]["lap_time_s"]) == pytest.approx(race.cars[0].laps[0].lap_time_s, abs=1e-6)
     assert (tmp_path / "events.csv").is_file()
+    read = read_multicar(tmp_path)
+    assert read.summary["progress_order"] == list(race.progress_order())
+    positions = read.positions()
+    assert list(positions) == [channel.name for channel in MULTICAR_CHANNELS]
+    own = positions["car"] == "attacker"
+    assert positions["heading_rad"][own] == pytest.approx(
+        race.car("attacker").positions.heading_rad
+    )
     (tmp_path / "file").write_text("", encoding="utf-8")
     with pytest.raises(ExportError):
         race.export(tmp_path / "file")
+
+
+def test_the_heading_follows_the_movement(race: MultiCarResult) -> None:
+    for car in race.cars:
+        place = car.positions
+        dx, dy = np.gradient(place.x_m), np.gradient(place.y_m)
+        moving = np.hypot(dx, dy) > 0.5
+        error = np.angle(np.exp(1j * (np.arctan2(dy, dx) - place.heading_rad)))
+        assert np.abs(error[moving][1:-1]).max() < 0.1
 
 
 # Refusals -----------------------------------------------------------------------------------------

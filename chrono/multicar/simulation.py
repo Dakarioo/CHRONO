@@ -1,13 +1,21 @@
 """Cars that share a clock.
 
 Every car keeps its own state, its own driver and its own random draws
-(:class:`~chrono.drivers.car.DrivenCar`). The simulation moves all of them by the same time step,
-in the order of the entries. Nothing passes from one car to another: a car drives exactly the laps
-that it would drive alone, bit for bit. The interactions of the phase 04 will take place between two
-steps, where the state of every car is known at the same instant.
+(:class:`~chrono.drivers.car.DrivenCar`). The simulation moves all of them by the same time step.
+By default nothing passes from one car to another: a car drives exactly the laps that it would drive
+alone, bit for bit.
+
+What the cars do to one another belongs to an object that follows :class:`Interactions`, such as the
+one of the races (:mod:`chrono.racing`). Each time step then has three phases:
+
+1. it observes all the cars at the same instant and decides for each of them;
+2. every car moves by one time step, from its own state and from these decisions only;
+3. it looks at the result: crossings of the line, order, end of the race.
+
+No car moves before everything is decided: the order of the cars in the file changes nothing.
 
 A car starts at the last corner before the line, at the speed of its driver, once its start delay
-has passed. It is not the start of a race: there is no grid yet.
+has passed. The interactions may place it elsewhere, on a grid for instance.
 """
 
 from __future__ import annotations
@@ -17,8 +25,9 @@ import hashlib
 import json
 import logging
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from typing import Protocol
 
 import numpy as np
 
@@ -41,7 +50,7 @@ logger = logging.getLogger(__name__)
 
 SAMPLING_S = 0.1
 _MOST_LAPS = 1000
-_Sample = tuple[int, int, float, float, float, float, float]
+_Sample = tuple[int, int, float, float, float, float, float, float]
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,12 +89,30 @@ class CarState:
     progress_m: float
     #: Distance really driven since the start of the car.
     driven_m: float
+    #: Direction of the motion, from -pi to pi, anticlockwise from the X axis.
+    heading_rad: float
     speed_mps: float
     acceleration_mps2: float
     #: Whether the tyres cannot give the lateral force that the driver wants.
     sliding: bool
     #: Whether the lap in progress still counts.
     valid: bool
+
+
+class Interactions(Protocol):
+    """What links the cars of a simulation. See the module for the phases of a time step."""
+
+    def identity(self) -> str:
+        """Text that changes with anything that these links may change in a lap."""
+
+    def enter(self, name: str, plan: DrivingPlan, create: Callable[..., DrivenCar]) -> DrivenCar:
+        """Build one car. ``create`` calls a class of cars with the arguments common to all."""
+
+    def decide(self, steps: int) -> None:
+        """Before the cars move. ``steps`` is the number of time steps already done."""
+
+    def settle(self, steps: int) -> None:
+        """After all the cars have moved. ``steps`` includes the one that has just been done."""
 
 
 class _Seat:
@@ -102,6 +129,7 @@ class _Seat:
         time_step_s: float,
         sectors: int | None,
         record: bool,
+        interactions: Interactions | None,
     ) -> None:
         self.name, self.entry, self.plan, self.frame, self.start = name, entry, plan, frame, start
         self.seed = entry.driver.seed if entry.seed is None else entry.seed
@@ -112,16 +140,20 @@ class _Seat:
         def renew(lap: int, previous: LapIntention) -> LapIntention:
             return decide_lap(plan, self.seed, lap, previous)
 
-        self.car = DrivenCar(
-            plan,
-            decide_lap(plan, self.seed, 1),
-            time_step_s=time_step_s,
-            sectors=self.ends,
-            splits=self.timing.distances,
-            record=record,
-            laps=laps,
-            renew=renew,
-        )
+        def create(kind: Callable[..., DrivenCar] = DrivenCar, **options: object) -> DrivenCar:
+            return kind(
+                plan,
+                decide_lap(plan, self.seed, 1),
+                time_step_s=time_step_s,
+                sectors=self.ends,
+                splits=self.timing.distances,
+                record=record,
+                laps=laps,
+                renew=renew,
+                **options,
+            )
+
+        self.car = create() if interactions is None else interactions.enter(name, plan, create)
         mesh = plan.mesh
         length = mesh.step_m * len(mesh.distance_m)
         turn = 2 * np.pi * round(float(mesh.heading_rad[-1] - mesh.heading_rad[0]) / (2 * np.pi))
@@ -143,19 +175,23 @@ class _Seat:
                 car.speed,
                 car.acceleration,
                 car.driven_m,
+                car.direction,
             )
         )
 
     def place(
         self, along: FloatArray, deviation: FloatArray
-    ) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
-        """X, Y, progress along the centerline and distance to it, from the state on the line."""
+    ) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray]:
+        """Place of the car from its state on the line.
+
+        X, Y, direction of the line, progress along the centerline and distance to it.
+        """
         laps, rest = np.divmod(along, self._length)
         x, y, heading = (np.interp(rest, self._along, values) for values in self._line)
         x, y = x - deviation * np.sin(heading), y + deviation * np.cos(heading)
         near = laps * self.frame.length_m + np.interp(rest, self._along, self._position)
         progress, lateral = self.frame.locate(x, y, near)
-        return x, y, progress, lateral
+        return x, y, heading, progress, lateral
 
 
 class MultiCarSimulation:
@@ -166,7 +202,7 @@ class MultiCarSimulation:
         entries: Sequence[CarEntry],
         *,
         laps: int = 1,
-        interactions: bool = False,
+        interactions: Interactions | bool | None = None,
         environment: Environment | None = None,
         settings: SimulationSettings | None = None,
         time_step_s: float = 0.01,
@@ -177,10 +213,12 @@ class MultiCarSimulation:
         """``sampling_s`` separates two recorded positions. With ``telemetry``, every time step of
         every lap is kept too, for the analyses.
         """
-        if interactions:
+        if interactions is True:
             raise ConfigurationError(
-                "interactions entre voitures : pas encore disponibles, chaque voiture roule seule"
+                "interactions : une course se simule avec chrono.racing.RaceSimulation"
             )
+        links = None if isinstance(interactions, bool) else interactions
+        self._interactions = links
         if not entries:
             raise ConfigurationError("simulation à plusieurs voitures : au moins une voiture")
         check_number("laps", laps, ge=1, le=_MOST_LAPS)
@@ -222,6 +260,7 @@ class MultiCarSimulation:
                     time_step_s,
                     sectors,
                     telemetry,
+                    links,
                 )
             )
         self._active = list(self._seats)
@@ -239,19 +278,24 @@ class MultiCarSimulation:
     def step(self) -> None:
         """Move every car by one time step."""
         now, sampled = self.steps, self.steps % self._every == 0
-        ended = False
+        if self._interactions is not None:
+            self._interactions.decide(now)
         for seat in self._active:
             if now < seat.start:
                 continue
             if sampled:
                 seat.sample(now)
             seat.car.step()
-            if seat.car.status is not CarStatus.RUNNING:
-                seat.sample(now + 1)
-                ended = True
         self.steps += 1
-        if ended:
-            self._active = [s for s in self._active if s.car.status is CarStatus.RUNNING]
+        if self._interactions is not None:
+            self._interactions.settle(self.steps)
+        still = []
+        for seat in self._active:
+            if seat.car.status is CarStatus.RUNNING:
+                still.append(seat)
+            else:
+                seat.sample(self.steps)
+        self._active = still
 
     def run(self, until_s: float | None = None) -> MultiCarResult:
         """Move the cars until they have finished, or until a time of the common clock.
@@ -278,7 +322,7 @@ class MultiCarSimulation:
         for seat in self._seats:
             car = seat.car
             along = np.array([car.path_position_m])
-            x, y, progress, lateral = seat.place(along, np.array([car.deviation]))
+            x, y, heading, progress, lateral = seat.place(along, np.array([car.deviation]))
             waiting = self.steps <= seat.start and car.clock == 0.0
             result.append(
                 CarState(
@@ -292,6 +336,7 @@ class MultiCarSimulation:
                     lateral_offset_m=float(lateral[0]),
                     progress_m=float(progress[0]),
                     driven_m=car.driven_m,
+                    heading_rad=float(_angle(heading + car.direction)[0]),
                     speed_mps=car.speed,
                     acceleration_mps2=car.acceleration,
                     sliding=car.lacking,
@@ -310,6 +355,7 @@ class MultiCarSimulation:
             sampling_s=self.sampling_s,
             environment=self.environment,
             settings=self.settings,
+            interactions=self._interactions is not None,
             cars=tuple(self._car(seat) for seat in self._seats),
             compute_time_s=self.compute_time_s,
         )
@@ -320,8 +366,8 @@ class MultiCarSimulation:
         if car.status is CarStatus.RUNNING and self.steps > seat.start:
             seat.sample(self.steps)
             samples.append(seat.samples.pop())
-        table = np.array(samples, dtype=np.float64).reshape(-1, 7)
-        x, y, progress, lateral = seat.place(table[:, 2], table[:, 3])
+        table = np.array(samples, dtype=np.float64).reshape(-1, 8)
+        x, y, heading, progress, lateral = seat.place(table[:, 2], table[:, 3])
         entry = seat.entry
         return CarResult(
             id=seat.name,
@@ -344,6 +390,7 @@ class MultiCarSimulation:
                 lateral_offset_m=lateral,
                 progress_m=progress,
                 driven_m=table[:, 6],
+                heading_rad=_angle(heading + table[:, 7]),
                 speed_mps=table[:, 4],
                 acceleration_mps2=table[:, 5],
             ),
@@ -353,7 +400,10 @@ class MultiCarSimulation:
         )
 
     def _run_id(self, seat: _Seat) -> str:
-        """Hash of the inputs of one car. The other cars are not part of it: they change nothing."""
+        """Hash of the inputs of one car.
+
+        The other cars are only part of it when they are linked: without that, they change nothing.
+        """
         entry = seat.entry
         inputs = {
             # Until the version 0.3, the line of the driver jumped sideways between two laps. The
@@ -371,6 +421,8 @@ class MultiCarSimulation:
             "settings": dataclasses.asdict(self.settings),
             "sectors": list(seat.ends),
         }
+        if self._interactions is not None:
+            inputs |= {"mode": "race", "car": seat.name, "race": self._interactions.identity()}
         text = json.dumps(inputs, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(text.encode()).hexdigest()[:16]
 
@@ -380,6 +432,11 @@ def simulate_together(
 ) -> MultiCarResult:
     """Drive several cars at the same time. ``options`` are those of :class:`MultiCarSimulation`."""
     return MultiCarSimulation(entries, laps=laps, **options).run(until_s)  # type: ignore[arg-type]
+
+
+def _angle(heading: FloatArray) -> FloatArray:
+    """Angles brought back between -pi and pi."""
+    return np.asarray(np.arctan2(np.sin(heading), np.cos(heading)))
 
 
 def _steps(name: str, duration_s: float, time_step_s: float) -> int:

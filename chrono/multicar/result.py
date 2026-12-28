@@ -47,6 +47,7 @@ MULTICAR_CHANNELS: tuple[Channel, ...] = (
     Channel("driven_m", "m", "Distance réellement parcourue par la voiture"),
     Channel("speed_mps", "m/s", "Vitesse"),
     Channel("acceleration_mps2", "m/s²", "Accélération longitudinale"),
+    Channel("heading_rad", "rad", "Cap de la voiture, sens trigonométrique depuis l'axe X"),
 )
 
 
@@ -62,6 +63,7 @@ class Positions:
     lateral_offset_m: FloatArray
     progress_m: FloatArray
     driven_m: FloatArray
+    heading_rad: FloatArray
     speed_mps: FloatArray
     acceleration_mps2: FloatArray
 
@@ -137,6 +139,8 @@ class MultiCarResult:
     settings: SimulationSettings
     cars: tuple[CarResult, ...]
     compute_time_s: float
+    #: Whether the cars had an effect on one another: only in a race.
+    interactions: bool = False
 
     def car(self, name: str) -> CarResult:
         for car in self.cars:
@@ -242,7 +246,7 @@ class MultiCarResult:
             "format": "chrono-multicar",
             "version": MULTICAR_FORMAT_VERSION,
             "chrono_version": __version__,
-            "interactions": False,
+            "interactions": self.interactions,
             **self.track.describe(),
             "environment": self.environment.to_dict(),
             "settings": dataclasses.asdict(self.settings)
@@ -274,8 +278,11 @@ class MultiCarResult:
             "layout": car.layout.to_dict() if car.layout else None,
         }
 
-    def export(self, directory: str | Path) -> Path:
-        """Write ``multicar.json``, ``positions.csv``, ``laps.csv`` and ``events.csv``."""
+    def export(self, directory: str | Path, *, positions: bool = True) -> Path:
+        """Write ``multicar.json``, ``positions.csv``, ``laps.csv`` and ``events.csv``.
+
+        A race writes its positions itself: it knows more about them.
+        """
         directory = Path(directory)
         runtime = {
             "exported_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -289,7 +296,8 @@ class MultiCarResult:
                 self.summary() | {"runtime": runtime}, ensure_ascii=False, indent=2, allow_nan=False
             )
             (directory / "multicar.json").write_text(text + "\n", encoding="utf-8", newline="\n")
-            self._write_positions(directory / "positions.csv")
+            if positions:
+                self._write_positions(directory / "positions.csv")
             self._write_laps(directory / "laps.csv")
             _write(
                 directory / "events.csv",

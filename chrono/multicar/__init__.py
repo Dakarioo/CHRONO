@@ -1,6 +1,7 @@
-"""Several cars on the same track and the same clock, without any interaction yet."""
+"""Several cars on the same track and the same clock. The races are in :mod:`chrono.racing`."""
 
 from chrono.multicar.frame import TrackFrame
+from chrono.multicar.reader import MultiCarExport, read_multicar
 from chrono.multicar.result import (
     MULTICAR_CHANNELS,
     CarResult,
@@ -14,9 +15,11 @@ __all__ = [
     "CarEntry",
     "CarResult",
     "CarState",
+    "MultiCarExport",
     "MultiCarResult",
     "MultiCarSimulation",
     "Positions",
     "TrackFrame",
+    "read_multicar",
     "simulate_together",
 ]

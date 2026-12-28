@@ -31,7 +31,7 @@ from chrono.diagnostics import (
 )
 from chrono.drivers import Driver, SessionResult, list_drivers, load_driver, simulate_session
 from chrono.engineer import engineer_report
-from chrono.multicar import CarEntry, MultiCarSimulation, simulate_together
+from chrono.multicar import CarEntry, MultiCarSimulation, read_multicar, simulate_together
 from chrono.optimization import (
     OptimizationResult,
     SetupResult,
@@ -92,6 +92,7 @@ __all__ = [
     "load_vehicle",
     "optimize_setup",
     "optimize_trajectory",
+    "read_multicar",
     "replay_lap",
     "restore_session",
     "simulate_lap",

@@ -1,4 +1,7 @@
-"""Files written by CHRONO 0.2.0 stay readable. ``tests/data/v0.2.0`` comes from that version."""
+"""Files written by older versions stay readable.
+
+``tests/data/v0.2.0`` and ``tests/data/v0.3.0`` were written by these versions.
+"""
 
 from __future__ import annotations
 
@@ -10,12 +13,15 @@ import numpy as np
 import pytest
 
 from chrono import (
+    CarEntry,
     SimulationSettings,
     load_driver,
     load_track,
     load_vehicle,
+    read_multicar,
     simulate_lap,
     simulate_session,
+    simulate_together,
     track_layout,
 )
 from chrono.core.errors import ConfigurationError
@@ -24,6 +30,7 @@ from chrono.telemetry.trace import read_context
 from chrono.trajectories import load_path
 
 OLD = Path(__file__).parents[1] / "data" / "v0.2.0"
+OLD_CARS = Path(__file__).parents[1] / "data" / "v0.3.0" / "multicar"
 SCHEMAS = Path(__file__).parents[2] / "docs" / "schemas"
 
 
@@ -79,6 +86,72 @@ def test_the_schemas_accept_the_old_files(name: str, file: str) -> None:
     schema = json.loads((SCHEMAS / f"{name}.schema.json").read_text(encoding="utf-8"))
     data = json.loads((OLD / file / f"{name}.json").read_text(encoding="utf-8"))
     jsonschema.validate(data, schema)
+
+
+def test_several_cars() -> None:
+    schema = json.loads((SCHEMAS / "multicar.schema.json").read_text(encoding="utf-8"))
+    read = read_multicar(OLD_CARS)
+    assert (read.summary["version"], read.summary["chrono_version"]) == ("1.0.0", "0.3.0")
+    jsonschema.validate(read.summary, schema)
+    old = read.positions()
+    assert "heading_rad" not in old
+    # The same cars driven today are at the same places, at the same times.
+    track = load_track("oval")
+    entries = [
+        CarEntry(
+            load_vehicle(car["vehicle"]["id"]),
+            track,
+            load_driver(car["driver"]["id"]),
+            seed=car["seed"],
+            start_delay_s=car["start_delay_s"],
+        )
+        for car in read.summary["cars"]
+    ]
+    result = simulate_together(
+        entries, laps=read.summary["laps"], sampling_s=read.summary["settings"]["sampling_s"]
+    )
+    for car, before in zip(result.cars, read.summary["cars"], strict=True):
+        # The line has been continuous between two laps since the version 0.4: a change that starts
+        # to show at the very end of the second lap, and that gives another identifier to laps
+        # driven in a row.
+        assert car.run_id != before["run_id"]
+        assert car.finish_s == pytest.approx(before["finish_s"], abs=0.02)
+        own = old["car"] == car.id
+        same = old["progress_m"][own] < 1.8 * track.length_m
+        for name in ("time_s", "x_m", "y_m", "speed_mps", "progress_m"):
+            now = getattr(car.positions, name)[: len(same)][same]
+            assert old[name][own][same] == pytest.approx(now, rel=1e-8, abs=1e-6)
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        ('{"format": "other"}', "ce n'est pas un export"),
+        ('{"format": "chrono-multicar", "version": "2.0.0"}', "version inconnue"),
+    ],
+)
+def test_other_files_of_several_cars_are_refused(
+    content: str, message: str, tmp_path: Path
+) -> None:
+    (tmp_path / "multicar.json").write_text(content, encoding="utf-8")
+    with pytest.raises(ConfigurationError, match=message):
+        read_multicar(tmp_path)
+
+
+def test_damaged_positions_are_refused(tmp_path: Path) -> None:
+    text = (OLD_CARS / "multicar.json").read_text(encoding="utf-8")
+    (tmp_path / "multicar.json").write_text(text, encoding="utf-8")
+    read = read_multicar(tmp_path)
+    with pytest.raises(ConfigurationError, match="aucun fichier de positions"):
+        read.positions()
+    for content, message in (
+        ("x_m,y_m\n1,2\n", "colonnes"),
+        ("time_s,car,x_m\n1,a,oops\n", "lecture impossible"),
+        ("time_s,car,x_m\n1,a\n1,a,2\n", "lecture impossible"),
+    ):
+        (tmp_path / "positions.csv").write_text(content, encoding="utf-8")
+        with pytest.raises(ConfigurationError, match=message):
+            read.positions()
 
 
 def test_an_unknown_major_version_is_refused(tmp_path: Path) -> None:
