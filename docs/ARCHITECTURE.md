@@ -17,10 +17,11 @@
 | `chrono.diagnostics` | Règles, seuils et diagnostics |
 | `chrono.engineer` | Rapport dont chaque phrase cite ses mesures |
 | `chrono.multicar` | Plusieurs voitures sur une horloge commune |
+| `chrono.racing` | Courses : grille, trafic, aspiration, dépassements, classement, événements, exports |
 | `chrono.validation` | Solutions exactes, benchmark, convergence, figures statiques |
-| `chrono.cli`, `chrono.commands`, `chrono.console` | Ligne de commande : lit les options, appelle le moteur, affiche |
+| `chrono.cli`, `chrono.commands`, `chrono.race_commands`, `chrono.console` | Ligne de commande : lit les options, appelle le moteur, affiche |
 
-Les fichiers des véhicules, circuits et pilotes fournis sont dans `chrono/configs/`. Ils se trouvent dans le
+Les fichiers des véhicules, circuits, pilotes et courses fournis sont dans `chrono/configs/`. Ils se trouvent dans le
 paquet, et non à la racine du dépôt, pour rester disponibles après une installation par `pip`.
 
 ## Parcours d'une simulation
@@ -37,7 +38,7 @@ paquet, et non à la racine du dépôt, pour rester disponibles après une insta
 ```text
 core  <  vehicles, tracks  <  physics  <  simulation, telemetry  <  trajectories
       <  optimization, drivers  <  analysis  <  diagnostics  <  engineer
-      <  multicar  <  validation, cli
+      <  multicar  <  racing  <  validation, cli
 ```
 
 Un module n'importe que ceux qui le précèdent. Le solveur ne sait donc rien des trajectoires ni des
@@ -74,6 +75,15 @@ le solveur du moteur avec l'adhérence à laquelle le pilote croit ; la conduite
 Les analyses ne lisent que des `LapTrace` et des `SessionData`. Elles ne savent pas si les tours viennent d'un
 calcul, d'un export ou d'une simulation à plusieurs voitures.
 
+## Modules de course
+
+`chrono.racing` ne contient ni physique, ni pilote, ni horloge : il relie ceux qui existent. Ses fichiers et ses trois
+phases sont décrits dans [RACING.md](RACING.md#architecture) et [TRAFFIC.md](TRAFFIC.md#boucle-en-trois-phases).
+
+Les diagnostics ne connaissent pas la course non plus. `chrono.analysis.influence` définit la seule question qu'ils
+posent : « une autre voiture a-t-elle changé ce virage ? ». La course y répond ; une session sans course n'a rien à
+fournir.
+
 ## Choix de conception
 
 **Une seule écriture de chaque formule.** Les forces sont des fonctions scalaires dans
@@ -97,7 +107,14 @@ trajectoire 0,1 s. Une recherche complète dure environ 15 s sur le circuit tech
 JAX n'ont pas été ajoutés : le gain ne justifie pas encore une dépendance de plus.
 
 **Une seule conduite.** Une session et une simulation à plusieurs voitures appellent la même fonction
-`DrivenCar.step`. Il n'y a pas deux moteurs à garder d'accord.
+`DrivenCar.step`. Il n'y a pas deux moteurs à garder d'accord. La voiture de course hérite de `DrivenCar` : elle change
+sa table de vitesses, sa limite d'accélération et sa traînée, pas ses équations.
+
+**Règles séparées de la physique.** Le classement ne reçoit que des distances, des tours et des instants. Il peut changer
+sans toucher à une force, et l'inverse.
+
+**Contrôleur sans pouvoir.** La recherche des contacts lit les positions et ne corrige rien. Un défaut du trafic ne peut
+donc pas être masqué par ce qui le mesure.
 
 **Phrases sans chiffre.** Le rapport refuse un modèle de phrase qui contient un chiffre. Une valeur ne peut donc
 pas être écrite sans la mesure dont elle vient.
@@ -125,9 +142,10 @@ facultatif, dans l'extra `plots`.
 | Comparer | `compare_laps`, `compare_many`, `compare_sessions` | `LapComparison`, et résultats des modules d'analyse |
 | Analyser | `analyze_session`, `explain_session`, `restore_session` | `SessionAnalysis`, `CounterfactualAnalysis`, `SessionResult` |
 | Diagnostiquer | `diagnose_performance`, `diagnose_session`, `diagnose_setup`, `engineer_report` | `Diagnosis`, `Finding`, `EngineerReport` |
-| Plusieurs voitures | `simulate_together`, `MultiCarSimulation`, `CarEntry` | `MultiCarResult` |
+| Plusieurs voitures | `simulate_together`, `MultiCarSimulation`, `CarEntry`, `read_multicar` | `MultiCarResult`, `MultiCarExport` |
+| Courir | `RaceSimulation`, `load_race`, `list_races`, `read_race` | `RaceResult`, `RaceExport` |
 
-S'y ajoutent `Environment`, `SimulationSettings`, `DiagnosticThresholds` et `ChronoError`. Le reste peut changer sans
+S'y ajoutent `Environment`, `SimulationSettings`, `RaceSettings`, `GridSettings`, `RaceRules`, `Slipstream`, `DiagnosticThresholds` et `ChronoError`. Le reste peut changer sans
 préavis avant la version 1.0.
 
 ## Erreurs
@@ -145,10 +163,10 @@ Toutes dérivent de `ChronoError`.
 
 ## Versions
 
-`chrono/_version.py` porte les numéros du paquet, du modèle physique, du comportement des pilotes et des
-formats d'export. Chaque fichier JSON contient ceux dont il dépend.
+`chrono/_version.py` porte les numéros du paquet, du modèle physique, du comportement des pilotes, du modèle de course et
+des formats d'export. Chaque fichier JSON contient ceux dont il dépend.
 
 `PHYSICS_MODEL_VERSION` change dès que les mêmes entrées peuvent donner un autre résultat. Neuf tours de
 référence par version du modèle signalent tout changement involontaire. Le modèle 1.0.0 reproduit les
 siens à moins de 10⁻⁹ s près. Des sessions de la version 0.2.0 jouent le même rôle pour les pilotes, et des fichiers
-exportés par cette version sont relus par les tests.
+exportés par les versions 0.2.0 et 0.3.0 sont relus par les tests.

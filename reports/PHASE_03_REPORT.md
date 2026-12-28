@@ -200,7 +200,7 @@ la progression, et l'ordre le long du circuit.
 
 `interactions=True` est refusé avec une erreur, et non ignoré. **Ce n'est pas une course** : ni grille, ni classement, ni
 aspiration, ni contact. Points d'entrée pour la phase 04 :
-[MULTICAR_ARCHITECTURE.md](../docs/MULTICAR_ARCHITECTURE.md#préparer-les-interactions).
+[MULTICAR_ARCHITECTURE.md](../docs/MULTICAR_ARCHITECTURE.md#brancher-des-interactions).
 
 ![Voitures sur une horloge commune](figures/phase_03/cars.png)
 

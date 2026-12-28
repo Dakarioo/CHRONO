@@ -1,7 +1,7 @@
 # Véhicules
 
 Un véhicule est un fichier YAML ou JSON. Tous les champs sont obligatoires, sauf `description`,
-`chassis`, `setup` et `reserved`. Un champ inconnu est refusé.
+`chassis`, `setup`, `body` et `reserved`. Un champ inconnu est refusé.
 
 ## Paramètres communs aux deux modèles
 
@@ -60,6 +60,16 @@ La section `setup` donne les plages explorées par `chrono setup`. Un tour simul
 | `setup.front_brake_fraction` | Plage de la répartition de freinage |
 
 `vehicle.with_setup(final_drive_ratio=3.8)` applique un réglage, contrôle les plages et ajuste la traînée.
+
+## Dimensions
+
+La section `body` donne la place prise sur la piste. Les [courses](RACING.md) l'exigent. Elle ne change aucun tour ni
+aucun identifiant de simulation.
+
+| Champ | Unité | Limites | `club_sport` | `touring_race` | `prototype` |
+| --- | --- | --- | ---: | ---: | ---: |
+| `body.length_m` | m | plus que l'empattement, 10 au plus | 3,90 | 4,65 | 4,80 |
+| `body.width_m` | m | au plus la longueur | 1,72 | 1,95 | 1,95 |
 
 ## Paramètres réservés
 

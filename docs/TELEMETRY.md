@@ -214,6 +214,8 @@ vitesse du tour `N`. La référence peut être `best` ou `median`.
 | `counterfactual.json` | Effet de chaque imperfection | [counterfactual](schemas/counterfactual.schema.json) | [DIAGNOSTICS.md](DIAGNOSTICS.md#analyse-contrefactuelle) |
 | `report.json` | Rapport de l'ingénieur, mesures et sources | [report](schemas/report.schema.json) | [ENGINEER.md](ENGINEER.md) |
 | `multicar.json` | Voitures, états, ordre de progression | [multicar](schemas/multicar.schema.json) | [MULTICAR_ARCHITECTURE.md](MULTICAR_ARCHITECTURE.md) |
+| `race_result.json` | Résultat d'une course et sa configuration | [race_result](schemas/race_result.schema.json) | [RACING.md](RACING.md#exports) |
+| `race_events.json` | Journal d'une course | [race_events](schemas/race_events.schema.json) | [CLASSIFICATION.md](CLASSIFICATION.md#événements) |
 
 `parts.csv`, `findings.csv` et `zones.csv` donnent les mêmes résultats en tableaux. Les positions sont des mètres le
 long de l'axe depuis la ligne de départ. Pour une zone qui franchit la ligne, `end_m` est plus petit que `start_m`.
@@ -232,3 +234,10 @@ long de l'axe depuis la ligne de départ. Pour une zone qui franchit la ligne, `
 | `driven_m` | m | Distance réellement parcourue |
 | `speed_mps` | m/s | Vitesse |
 | `acceleration_mps2` | m/s² | Accélération longitudinale |
+| `heading_rad` | rad | Cap de la voiture dans le repère du circuit, dérive comprise. Depuis la version 1.1.0 |
+| `position` | 1 | Courses seulement : position provisoire |
+| `state` | texte | Courses seulement : situation de la voiture |
+
+Une [course](RACING.md#exports) ajoute `race_result.json`, `race_events.json`, `classification.csv` et
+`classification_history.csv`. Ses positions peuvent être compressées (`positions.csv.gz`) ou binaires
+(`positions.npz`, à lire avec NumPy) : le contenu est le même.

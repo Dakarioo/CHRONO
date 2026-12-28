@@ -8,6 +8,8 @@ Plusieurs questions distinctes, avec des réponses de force inégale.
 | Le modèle réagit-il dans le bon sens ? | Variation d'un paramètre à la fois | Vérifié |
 | Les gains annoncés sont-ils réels dans le modèle ? | Maillage plus fin, relecture, autres départs | Vérifié |
 | Les virages, les écarts et les diagnostics sont-ils bien mesurés ? | Cas construits dont la réponse est connue | Vérifié |
+| Une course respecte-t-elle ses propres règles ? | Scénarios, contrôleur séparé, journal rejoué | Vérifié |
+| Une course ressemble-t-elle à une vraie ? | Aucune mesure utilisée | **Non vérifié** |
 | Les temps correspondent-ils à la réalité ? | Comparaison à des mesures | **Fait une fois : 1 critère sur 6 respecté** |
 
 ## Ce qui est vérifié
@@ -54,6 +56,12 @@ contiennent la vraie moyenne 94 à 96 fois sur 100 : voir [STATISTICS.md](STATIS
 
 **Plusieurs voitures.** Rouler ensemble ou séparément donne les mêmes tours, bit pour bit.
 
+**Courses** (`chrono race validate`). Sept scénarios, de 1 à 20 voitures : départ, file, dépassement, course courte,
+course complète, aspiration, et anciennes simulations inchangées. Le départ et l'aspiration sont comparés à des solutions
+exactes. Un contrôleur indépendant des décisions cherche les contacts à chaque pas : aucun sur les 127 courses de
+l'[étude](../reports/benchmarks/phase_04/RESULTS.md). Les changements de place du journal, rejoués depuis la grille,
+redonnent le classement.
+
 ## Précision numérique
 
 Au pas par défaut de 0,5 m, l'écart avec un maillage de 0,125 m est d'au plus 0,038 % sur les neuf
@@ -75,6 +83,7 @@ Les résultats de l'étude des trajectoires, des réglages et des pilotes sont d
 - La vitesse limite en virage est calculée à l'équilibre, en roue libre. Elle est prudente d'au plus 1,5 %.
 - Une trajectoire est un minimum local. Son temps dépend aussi de l'espacement des paramètres.
 - Les valeurs des pilotes créent des contrastes. Elles ne décrivent personne.
+- L'aspiration, les distances de suivi et les décisions des pilotes en course sont des hypothèses choisies à la main.
 - Les circuits définis par des points bruités donnent des résultats dégradés : voir
   [TRACKS.md](TRACKS.md#format-points).
 
@@ -173,6 +182,11 @@ Les pilotes virtuels sont **trop réguliers** : près de quatre fois moins dispe
 freinage. Seuls les tours à moins de 3 % du meilleur ont été gardés pour les pilotes réels. Leur dispersion comprend
 le trafic, que les pilotes virtuels n'ont pas.
 
+**Depuis la phase 04**, quatre pilotes de course ont une dérive lente du rythme. Seuls, sans trafic, leurs temps varient de
+0,65 à 1,14 % en moyenne ([DRIVERS.md](DRIVERS.md#dérive-du-rythme)). C'est du même ordre que ces deux pilotes réels. Ce
+n'est pas une validation : la forme de la dérive n'a été comparée à rien, et les quatre pilotes historiques n'ont pas
+changé.
+
 ### Ce que cette comparaison permet de dire
 
 - Le moteur donne une borne : aucun des 46 tours réels n'est plus rapide que lui.
@@ -187,6 +201,8 @@ Les tableaux complets sont dans [reports/benchmarks/phase_03](../reports/benchma
 
 | Source | Contenu | Conclusion |
 | --- | --- | --- |
+| [2014 Targa Sixty-Six](https://purl.stanford.edu/hd122pw0365), même base | Ferrari 250 LM de 1965, six séances à Palm Beach | **Seconde voiture exploitable.** Licence ODC-By 1.0. Repérée en phase 04, pas encore étudiée |
+| [2013 Targa Sixty-Six](https://purl.stanford.edu/yf219gg2055), même base | La même Corvette, trois séances à Palm Beach | Même voiture sur un autre circuit. Pas encore étudiée |
 | [RACECAR](https://github.com/linklab-uva/RACECAR_DATA) | Monoplaces autonomes | Licence CC BY-NC 4.0, usage non commercial |
 | [racetrack-database](https://github.com/TUMFTM/racetrack-database), TUM | Tracés et largeurs de circuits réels | Pas de télémétrie |
 | Chronométrage de la Formule 1 | Vitesse, commandes | Droits réservés par l'organisateur |
@@ -196,12 +212,16 @@ Les tableaux complets sont dans [reports/benchmarks/phase_03](../reports/benchma
 
 ```bash
 uv sync --all-extras
-uv run pytest -n auto --cov
+uv run pytest -n auto --dist loadgroup --cov
 uv run chrono validate
+uv run chrono race validate
 uv run python scripts/build_report_assets.py
 uv run python scripts/driving_study.py && uv run python scripts/driving_study_report.py
 uv run python scripts/race_study.py data && uv run python scripts/race_study.py figures
 uv run python scripts/reserves_study.py noise     # puis search, gradient
+uv run python scripts/race_effects_study.py races # puis full, steps, slipstream, wake, dispersion, intervals
+uv run python scripts/benchmark_phase_04.py cars  # puis parts, memory, files, environment
+uv run python scripts/phase_04_report.py
 ```
 
 Comparaison aux mesures, après un téléchargement de 6,1 Go :

@@ -6,7 +6,8 @@
 CHRONO est un moteur Python de simulation de tours de circuit. À partir d'un véhicule et d'un tracé, il
 calcule le profil de vitesse le plus rapide permis par les limites physiques du modèle, le temps au tour
 et une télémétrie complète. Il cherche aussi des trajectoires et des réglages plus rapides, fait rouler des pilotes
-virtuels imparfaits, et explique où et pourquoi ils perdent du temps.
+virtuels imparfaits, et explique où et pourquoi ils perdent du temps. Il simule enfin des courses de vingt voitures :
+départ arrêté, trafic, aspiration, dépassements et classement.
 
 **CHRONO est un moteur expérimental.** Ce n'est pas un simulateur professionnel certifié. Les véhicules, les
 circuits et les pilotes fournis sont fictifs. Face aux mesures d'une vraie voiture, le moteur est
@@ -97,8 +98,29 @@ Référence : le moteur (tour idéal), 1:02.698
 ![Vitesse et écart cumulé de trois pilotes](reports/figures/phase_03/gap_and_speed.png)
 
 Les diagnostics et le rapport viennent de mesures et de règles, sans modèle de langage. Chaque nombre du rapport
-renvoie à sa source. Avec trop peu de tours, la réponse est « preuves insuffisantes ». Les voitures d'une
-simulation commune partagent une horloge mais ne se voient pas : ce n'est pas encore une course.
+renvoie à sa source. Avec trop peu de tours, la réponse est « preuves insuffisantes ».
+
+## Simuler une course
+
+```bash
+uv run chrono race run sprint --events -o outputs/sprint   # 8 voitures, 5 tours
+uv run chrono race run full_race -o outputs/race           # 20 voitures, 10 tours, 77 s de calcul
+uv run chrono race replay outputs/race                     # refait la course, compare bit pour bit
+```
+
+Extrait du classement de `full_race` : 153 tentatives de dépassement, dont 141 réussies, et aucun contact.
+
+| Pos. | Départ | Pilote | Véhicule | Tours | Temps ou écart | Meilleur tour |
+| ---: | ---: | --- | --- | ---: | ---: | ---: |
+| 1 | 1 | `racer_steady` | `prototype` | 10 | 10 min 26,048 s | 57,057 s |
+| 2 | 9 | `racer_steady` | `prototype` | 10 | +2,294 s | 57,645 s |
+| 5 | 2 | `racer_bold` | `touring_race` | 10 | +21,029 s | 63,040 s |
+| 7 | 17 | `racer_steady` | `prototype` | 10 | +38,296 s | 57,789 s |
+| 15 | 19 | `racer_patient` | `touring_race` | 9 | +1 tour | 64,121 s |
+
+Les dépassements sont simulés, jamais tirés au sort. Chaque voiture est un rectangle, et un contrôleur séparé cherche les
+chevauchements à chaque pas : un contact serait signalé, jamais caché. L'aspiration est expérimentale. **Une course
+simulée ne prédit aucune course réelle.** Détail, format et limites : [docs/RACING.md](docs/RACING.md).
 
 ## Commandes
 
@@ -116,6 +138,9 @@ simulation commune partagent une horloge mais ne se voient pas : ce n'est pas en
 | `chrono diagnose SESSION` | Expliquer les pertes de temps |
 | `chrono engineer SESSION...` | Produire le rapport d'ingénieur d'un ou plusieurs pilotes |
 | `chrono multicar CIRCUIT --car VÉHICULE:PILOTE` | Faire rouler plusieurs voitures ensemble, sans interaction |
+| `chrono race list`, `grid`, `run`, `show`, `replay` | Préparer, simuler, relire et refaire une course |
+| `chrono race engineer COURSE NUMÉRO` | Analyser une voiture d'une course, trafic compris |
+| `chrono race validate` | Exécuter les scénarios de validation des courses |
 | `chrono validate` | Comparer le moteur à douze solutions exactes |
 | `chrono benchmark --convergence` | Comparer les véhicules et étudier le maillage |
 
@@ -135,7 +160,8 @@ pour revenir au modèle précédent. `chrono COMMANDE --help` donne le détail.
 ## Ce qu'il ignore
 
 La voiture a deux essieux mais ni roues gauche et droite, ni suspension, ni inertie en lacet. La piste est
-plate. Il n'y a ni température ou usure des pneus, ni carburant consommé, ni météo, ni interaction entre voitures.
+plate. Il n'y a ni température ou usure des pneus, ni carburant consommé, ni météo. En course, il n'y a ni défense, ni
+perte d'appui derrière une voiture, ni arrêt au stand.
 [Hypothèses et conséquences](docs/MODEL.md#hypothèses-et-conséquences).
 
 ## Documentation
@@ -148,23 +174,30 @@ plate. Il n'y a ni température ou usure des pneus, ni carburant consommé, ni m
 - [Secteurs, virages et comparaison de tours](docs/SECTORS.md)
 - [Statistiques des sessions](docs/STATISTICS.md), [diagnostics](docs/DIAGNOSTICS.md) et
   [ingénieur virtuel](docs/ENGINEER.md)
+- [Courses](docs/RACING.md) : [grille et départ](docs/GRID.md), [trafic](docs/TRAFFIC.md),
+  [aspiration](docs/SLIPSTREAM.md), [dépassements](docs/OVERTAKING.md),
+  [classement et événements](docs/CLASSIFICATION.md)
 - [Simulation à plusieurs voitures](docs/MULTICAR_ARCHITECTURE.md)
 - [Exports et télémétrie](docs/TELEMETRY.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - Résultats : [moteur](reports/benchmarks/RESULTS.md),
-  [trajectoires, réglages, pilotes](reports/benchmarks/phase_02/RESULTS.md) et
-  [validation externe, performances](reports/benchmarks/phase_03/RESULTS.md)
+  [trajectoires, réglages, pilotes](reports/benchmarks/phase_02/RESULTS.md),
+  [validation externe, performances](reports/benchmarks/phase_03/RESULTS.md) et
+  [courses](reports/benchmarks/phase_04/RESULTS.md)
 - Rapports : [phase 01](reports/PHASE_01_REPORT.md), [phase 02](reports/PHASE_02_REPORT.md),
   [phase 03](reports/PHASE_03_REPORT.md) et [feuille de route](docs/ROADMAP.md)
 
 ## Développement
 
 ```bash
-uv run pytest -n auto --cov
+uv run pytest -n auto --dist loadgroup --cov
 uv run ruff check . && uv run ruff format --check .
 uv run mypy
 uv run python scripts/build_report_assets.py   # tableaux et figures du moteur
 uv run python scripts/driving_study.py         # trajectoires, réglages et pilotes
 uv run python scripts/driving_study_report.py  # tableaux lisibles de cette étude
 uv run python scripts/race_study.py data       # données de la phase 03, puis « figures »
+uv run python scripts/race_effects_study.py races   # courses de la phase 04, voir l'en-tête du script
+uv run python scripts/benchmark_phase_04.py cars    # durées des courses, à lancer seul
+uv run python scripts/phase_04_report.py            # tableaux lisibles de la phase 04
 ```

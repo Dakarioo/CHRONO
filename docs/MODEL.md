@@ -201,6 +201,18 @@ physiques du moment. L'écart entre les deux temps est publié.
 Ce contrôle dit si une voiture **peut suivre** le profil. Il ne dit pas si le profil est le plus rapide :
 un profil trop prudent se suit très bien. L'étude de convergence complète donc ce contrôle.
 
+## En course
+
+Une [course](RACING.md) garde les mêmes équations. Le modèle reste en version 2.0.0. Trois entrées changent :
+
+- **La traînée** d'une voiture dans un sillage est multipliée par une part comprise entre 0,7 et 1 avec les réglages par
+  défaut, dans toutes les limites d'accélération et de freinage. Rien d'autre ne change : ni l'appui, ni la vitesse
+  directement. Voir [SLIPSTREAM.md](SLIPSTREAM.md).
+- **La courbure** est celle de la ligne occupée, changement de ligne compris. Elle consomme de l'adhérence.
+- **Le départ** se fait à l'arrêt, sans le raccord d'un tour lancé. Voir [GRID.md](GRID.md#accélération).
+
+Le trafic n'ajoute aucune force : il ne fait que baisser l'accélération que le pilote demande.
+
 ## Hypothèses et conséquences
 
 | Hypothèse | Conséquence probable |
@@ -214,6 +226,7 @@ un profil trop prudent se suit très bien. L'étude de convergence complète don
 | Un tour simulé sans pilote virtuel est conduit sans erreur | Temps optimistes |
 | Un tour simulé sur l'axe de la piste | Temps pessimistes de 6 à 10 % face aux lignes optimisées |
 | Coefficients aérodynamiques constants | Pas d'effet de l'assiette ni de la hauteur de caisse |
+| En course, traînée réduite derrière une voiture mais appui intact | Suivre de près en virage est trop facile |
 | Piste plate, sans dévers, pneus à l'équilibre | Non applicable tel quel à un circuit vallonné : à Laguna Seca, vitesse sous-estimée de 1 à 4 m/s dans les virages relevés |
 
 Ces effets ne se compensent pas de façon connue. Sur la seule voiture réelle comparée, le moteur est **6,9 % trop

@@ -20,6 +20,9 @@ sur des pilotes réels.
 | `lateral_precision_m` | m | 0 à 1 | Écart type de la distance à la ligne voulue |
 | `mistake_probability` | 1 | 0 à 1 | Probabilité d'une faute à chaque freinage |
 | `mistake_delay_s` | s | 0 à 1 | Retard moyen du freinage lors d'une faute |
+| `pace_variation` | 1 | 0 à 0,1 | Dérive lente : écart type de la part d'adhérence d'un tour à l'autre |
+| `pace_memory` | 1 | 0 à 0,99 | Mémoire de cette dérive. 0 : chaque tour est nouveau |
+| `race` | | | [Conduite en course](#conduite-en-course) |
 | `seed` | | entier ≥ 0 | Graine par défaut |
 
 Seuls `id` et `name` sont obligatoires : les autres valeurs par défaut décrivent un pilote parfait. Une
@@ -43,6 +46,62 @@ sens à 100 km/h qu'à 300 km/h, alors qu'une erreur de rythme garde le sien.
 | Retard d'une faute (s) | 0 | 0,08 | 0,12 | 0,15 |
 
 Le classement entre eux n'est pas imposé. Il dépend de la voiture, du circuit et des tirages.
+
+### Pilotes de course
+
+| | `racer_steady` | `racer_bold` | `racer_patient` | `racer_rookie` |
+| --- | ---: | ---: | ---: | ---: |
+| Nom | Quartz | Silex | Basalte | Argile |
+| Adhérence visée | 95,5 % | 97 % | 94 % | 93 % |
+| Variation dans un tour | 0,8 % | 1,2 % | 0,8 % | 2 % |
+| Dérive d'un tour à l'autre | 1,5 % | 2,2 % | 1,8 % | 3 % |
+| Mémoire de la dérive | 0,8 | 0,6 | 0,85 | 0,6 |
+| Point de freinage (s) | 0,03 | 0,035 | 0,035 | 0,05 |
+| Réaction (s) | 0,20 | 0,18 | 0,24 | 0,26 |
+| Fautes par freinage | 0,4 % | 1,2 % | 0,3 % | 2 % |
+| Temps de suivi (s) | 0,50 | 0,35 | 0,75 | 0,65 |
+| Écart minimal (m) | 1,5 | 1,2 | 2,5 | 2,0 |
+| Avance exigée pour attaquer (m) | 1,5 | −1,0 | 4,0 | 2,0 |
+| Réaction au signal (s) | 0,22 ± 0,02 | 0,20 ± 0,03 | 0,26 ± 0,02 | 0,32 ± 0,06 |
+
+## Dérive du rythme
+
+Un vrai pilote n'a pas la même forme à chaque tour. Une dérive lente s'ajoute à la part d'adhérence visée :
+
+```text
+x₁ = e₁        xₙ₊₁ = ρ xₙ + √(1 − ρ²) eₙ₊₁        |x| ≤ 2,5
+```
+
+`ρ` est `pace_memory`, `e` une normale centrée réduite. L'écart type de `x` reste 1 quelle que soit la mémoire : la dérive
+ne s'accumule pas. Elle vaut `xₙ` sur la ligne au départ du tour `n` et passe en ligne droite à `xₙ₊₁` : elle ne saute pas
+non plus. Aucun temps au tour n'est modifié directement.
+
+Les quatre pilotes historiques n'ont pas de dérive et gardent leurs tours bit pour bit.
+
+60 tours par cas, trois voitures et trois circuits, sans trafic :
+
+| Pilote | Écart type des tours | Étendue, 9 cas | Corrélation entre deux tours | Plus lent que le moteur |
+| --- | ---: | ---: | ---: | ---: |
+| `racer_steady` | 0,65 % | 0,49 à 0,98 % | 0,86 | 1,9 % |
+| `racer_bold` | 0,66 % | 0,45 à 1,10 % | 0,70 | 1,4 % |
+| `racer_patient` | 0,86 % | 0,64 à 1,24 % | 0,90 | 2,5 % |
+| `racer_rookie` | 1,14 % | 0,81 à 1,73 % | 0,70 | 3,1 % |
+
+Les deux pilotes réels étudiés en phase 03 sont entre 0,70 et 1,15 %. C'est un ordre de grandeur, pas une cible : aucun
+paramètre n'a été calé dessus, et deux pilotes sur un seul circuit ne disent rien des autres.
+
+## Conduite en course
+
+La section `race` d'un pilote n'est lue que par les [courses](RACING.md). Un pilote qui ne la donne pas a les valeurs par
+défaut.
+
+| Champ | Unité | Défaut | Rôle |
+| --- | --- | ---: | --- |
+| `following_time_s` | s | 0,5 | Temps gardé derrière une voiture |
+| `minimum_gap_m` | m | 1,5 | Écart gardé même à l'arrêt |
+| `overtaking_lead_m` | m | 1 | Avance qu'il veut prévoir avant d'[attaquer](OVERTAKING.md). Négative : il tente sa chance |
+| `start_reaction_s` | s | 0,25 | [Réaction](GRID.md#réaction) moyenne au signal |
+| `start_variation_s` | s | 0,04 | Son écart type |
 
 ## Fonctionnement
 
@@ -105,7 +164,7 @@ session.export("outputs/session_attacker")
 chrono session prototype technical attacker --laps 50 --seed 42 -o outputs/session_attacker
 ```
 
-Les tours sont des tours lancés indépendants. Pour des tours enchaînés, ou plusieurs voitures, voir
+Les tours sont des tours lancés, indépendants sauf pour la dérive du rythme. Pour des tours enchaînés, ou plusieurs voitures, voir
 [MULTICAR_ARCHITECTURE.md](MULTICAR_ARCHITECTURE.md). Le pilote prend la piste au dernier virage avant la ligne :
 sa vitesse au départ du chronomètre résulte donc de sa conduite. Un tour est **valide** s'il est terminé
 et si le centre de la voiture n'a jamais dépassé un bord. Un tour est **abandonné** au-delà de 15 m
@@ -114,12 +173,13 @@ dans [TELEMETRY.md](TELEMETRY.md#une-session).
 
 ## Limites
 
-- Pas d'usure, de carburant, de météo, de fatigue ni d'apprentissage : les tours d'une session ont tous la
+- Pas d'usure, de carburant, de météo, de fatigue ni d'apprentissage : sans dérive, les tours d'une session ont tous la
   même loi.
 - Pas de dynamique de lacet : ni tête-à-queue, ni blocage de roue, ni frottement supplémentaire d'un pneu
   qui glisse. Une faute coûte sans doute moins cher que dans la réalité.
 - L'adhérence hors piste est celle de la piste. Le temps d'un tour non valide n'a pas de portée.
 - Le pilote suit une ligne fixée d'avance. Il ne la modifie pas après une erreur.
-- **Ils sont trop réguliers.** Face à deux pilotes réels, leurs temps et leurs points de freinage sont près de
-  quatre fois moins dispersés : voir [VALIDATION.md](VALIDATION.md#régularité-des-pilotes).
+- **Les pilotes historiques sont trop réguliers.** Face à deux pilotes réels, leurs temps et leurs points de freinage
+  sont près de quatre fois moins dispersés : voir [VALIDATION.md](VALIDATION.md#régularité-des-pilotes).
+- La dérive des pilotes de course est une hypothèse sur la forme de cette irrégularité, pas une loi mesurée.
 - Aucun défaut des pilotes fournis n'a été calé sur un pilote réel.
