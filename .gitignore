@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Tool caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Generated simulations: they can always be computed again
+/outputs/
+
+# Secrets and local settings
+.env
+.env.*
+*.pem
+*.key
+
+# Temporary files, editors, OS
+*.tmp
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
