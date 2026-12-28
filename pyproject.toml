@@ -44,6 +44,7 @@ dev = [
     "mypy>=1.13",
     "types-PyYAML>=6.0.12",
     "jsonschema>=4.23",
+    "pytest-xdist>=3.6",
 ]
 
 [tool.hatch.version]
