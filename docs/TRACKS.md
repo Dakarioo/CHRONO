@@ -1,6 +1,7 @@
 # Circuits
 
-Un circuit est une boucle fermée, en mètres, dans un repère local. Le véhicule en suit l'axe.
+Un circuit est une boucle fermée, en mètres, dans un repère local. Sans trajectoire, le véhicule en suit
+l'axe.
 
 | Champ | Obligatoire | Rôle |
 | --- | --- | --- |
@@ -8,7 +9,13 @@ Un circuit est une boucle fermée, en mètres, dans un repère local. Le véhicu
 | `segments` **ou** `points` | oui | Géométrie, un seul des deux |
 | `description` | non | Affichage |
 | `start_line_m` | non | Position de la ligne de départ le long de l'axe |
-| `width_m` | non | Largeur, conservée pour le calcul futur des trajectoires, sans effet |
+| `width_m` | non | Largeur totale, partagée également de chaque côté de l'axe |
+| `width_left_m`, `width_right_m` | non | Distance de l'axe à chaque bord, à la place de `width_m` |
+| `points_noise_m` | non | Écart type du bruit des `points`, ou `auto` |
+
+La largeur est nécessaire pour chercher une trajectoire ou détecter une sortie de piste. Elle ne change pas
+un tour simulé sur l'axe. `width_left_m` et `width_right_m` vont ensemble. Chacune est un nombre, ou une
+liste `[[position, largeur], ...]` interpolée linéairement le long du circuit.
 
 ## Format `segments`
 
@@ -39,18 +46,37 @@ Une spline cubique périodique passe par tous les points. Elle a été choisie p
 continue et qu'aucun réglage n'est nécessaire. Son paramètre est ensuite converti en distance réelle.
 La boucle se ferme seule : ne pas répéter le premier point.
 
-**Limite importante.** La courbure vient des dérivées secondes, qui amplifient le bruit des points. Voici
-l'effet mesuré sur le circuit rapide, avec un point tous les 15 m et la médiane de cinq tirages :
+### Points mesurés
 
-| Bruit sur les points | Écart du temps au tour | Zones de freinage (5 ou 6 en réalité) |
-| ---: | ---: | ---: |
-| 0 cm | +0,07 à +0,23 % | 8 à 10 |
-| 0,5 cm | +0,15 à +0,32 % | 13 à 17 |
-| 2 cm | +1,2 à +1,6 % | 13 à 19 |
-| 5 cm | +4,2 à +5,0 % | 14 à 20 |
+La courbure vient des dérivées secondes, qui amplifient le bruit des points. Un relevé de position doit donc
+être lissé. `points_noise_m` donne l'écart type de l'erreur sur chaque coordonnée :
 
-Des relevés GPS bruts ne sont donc **pas utilisables directement**. Une reconstruction régularisée de la
-courbure est proposée pour la phase 02. Pour refaire la mesure :
+```yaml
+points_noise_m: 0.05
+points: [...]            # 20 points au moins
+```
+
+Le moteur calcule alors une spline quintique périodique qui pénalise les variations de la courbure. La
+force du lissage minimise l'erreur estimée sur les vrais points, sans réglage manuel. Avec `auto`, le bruit
+est estimé à partir des points, ce qui est moins précis. Sans ce champ, la spline passe par tous les
+points, comme auparavant.
+
+Écart du temps au tour avec le circuit exact, sur `fast` avec un point tous les 15 m. Médiane de dix
+tirages, dont les graines n'ont pas servi à la mise au point :
+
+| Bruit | Méthode | `club_sport` | `touring_race` | `prototype` |
+| ---: | --- | ---: | ---: | ---: |
+| 0 cm | interpolation | +0,13 % | +0,13 % | +0,26 % |
+| 2 cm | interpolation | +1,39 % | +1,40 % | +2,26 % |
+| 2 cm | **lissage** | +0,02 % | +0,06 % | +0,42 % |
+| 5 cm | interpolation | +4,69 % | +5,12 % | +5,58 % |
+| 5 cm | **lissage** | +0,01 % | +0,05 % | **+0,58 %** |
+| 5 cm | lissage `auto` | +0,30 % | +0,25 % | +0,79 % |
+
+L'objectif de moins de 0,3 % avec 5 cm de bruit est atteint pour deux voitures sur trois, **pas pour le
+prototype**. Sa forte adhérence à haute vitesse le rend sensible au moindre défaut de courbure, et un point
+tous les 15 m décrit mal les entrées de virage : même sans bruit, il lui reste 0,26 % d'écart. Deux autres
+méthodes ont été essayées, avec le même résultat pour cette voiture. Pour refaire la mesure :
 `uv run python scripts/point_noise_study.py`.
 
 ## Contrôles
@@ -67,6 +93,7 @@ Tous sont fictifs et définis par `segments`.
 | Longueur (m) | 1671,2 | 1987,9 | 4822,6 |
 | Virages | 2 | 9 | 8 |
 | Rayon minimal (m) | 110 | 17 | 90 |
+| Largeur (m) | 14 | 10 | 12 |
 | Usage | Validation : longueur connue exactement | Virages serrés, une épingle | Longues lignes droites, courbes rapides |
 
 ![Géométrie des circuits](../reports/figures/tracks.png)
