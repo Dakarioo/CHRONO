@@ -5,7 +5,7 @@ pilote 1.2.0, course 1.0.0.
 
 ## 1. Résumé exécutif
 
-Deux défauts du moteur sont corrigés, et un laboratoire permet de comparer quatre identités visuelles sur une vraie course
+Deux défauts du moteur sont corrigés, et un laboratoire permet de comparer quatre identités visuelles sur une même course,
 calculée par CHRONO.
 
 - **Laboratoire en service.** Quatre directions, trois écrans chacune : douze compositions animées, sur la même course et la
@@ -308,7 +308,7 @@ trois mots, est la première étape de la phase 06B.
 | Boucle de redimensionnement | La courbe remplit une boîte de taille fixée | Parcours WebKit |
 | Courbe cachée | Elle commence après ses graduations | Aucun : vérifié à l'œil |
 | Chiffres inégaux sous Linux | Largeur exacte demandée au navigateur | Largeur des dix chiffres, sous Linux |
-| Empreinte exacte dans un test | Comparaison des temps, au millionième de seconde | Le test lui-même, sur cinq systèmes |
+| Empreinte exacte dans un test | Comparaison des temps, au millionième de seconde | Le test lui-même, sur quatre systèmes de GitHub |
 | Issue annoncée trop tôt | « Connue à la fin », puis l'issue et sa raison | Une tentative réussie et une annulée, une seconde avant et après leur fin |
 
 ## 25. Dette technique
@@ -366,11 +366,42 @@ S'y ajoutent ceux de ce rapport. L'identité est celle qui était configurée da
 
 ## 28. État de la CI
 
-Résultat ajouté après le push de ce rapport.
+Tout est réussi : « CI » sur `60d5ebf`, « Replay » sur `60c7545`, dernier commit qui touche au site.
+
+| Workflow | Tâche | Durée |
+| --- | --- | ---: |
+| CI | Ruff et mypy | 0 min 18 s |
+| CI | Tests, Linux, Python 3.11 | 8 min 23 s |
+| CI | Tests, Linux, Python 3.13 | 7 min 05 s |
+| CI | Tests et couverture, Linux, Python 3.14 | 5 min 15 s |
+| CI | Tests, Windows, Python 3.12 | 5 min 43 s |
+| CI | Scénarios de course | 2 min 36 s |
+| Replay | Biome, types, tests unitaires, Node 22 | 0 min 23 s |
+| Replay | 72 parcours dans trois navigateurs, Node 24 | 3 min 23 s |
+| Replay | Publication | 0 min 11 s |
+
+Les 1 509 tests Python passent sur chaque système. Couverture Python : **97,48 %**. Seuil : 90 %.
+
+Deux passages avaient échoué avant, tous deux utilement :
+
+- « Replay » sur `5c0e4ee` : chiffres inégaux sous Linux. La publication a été bloquée, le site public n'a pas bougé.
+- « CI » sur `60c7545` : une empreinte exacte dans un nouveau test, et un lien vers ce rapport, pas encore poussé.
 
 ## 29. Résultat du push
 
-Résultat ajouté après le push de ce rapport.
+Poussé sur `origin/main`, sans forçage : `20bfa4e` → `5c0e4ee` → `60c7545` → `60d5ebf`, puis cette mise à jour du rapport.
+`origin/main` n'avait reçu aucun autre commit : ni conflit, ni fusion.
+
+**GitHub Pages est à jour**, publié le 29 décembre 2026 à 18 h 47 depuis `60c7545`. Vérifications faites sur l'adresse
+publique, sous Chromium, Firefox et WebKit :
+
+| Contrôle | Résultat |
+| --- | --- |
+| [CHRONO Replay](https://dakarioo.github.io/CHRONO/) | Ouvre et lit les deux courses, montre les résultats, même apparence |
+| Démonstrations | 48 fichiers identiques à ceux du dépôt, par SHA-256 |
+| [Identity Lab](https://dakarioo.github.io/CHRONO/identity-lab.html) | Douze compositions au même instant, course lue une seule fois |
+| Retour au lecteur | Ouvert à l'instant où le laboratoire s'était arrêté |
+| Erreurs dans la console, requêtes vers un autre site | Aucune |
 
 ## 30. Verdict final
 
