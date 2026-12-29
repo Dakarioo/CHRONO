@@ -31,3 +31,11 @@ htmlcov/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# CHRONO Replay
+node_modules/
+/replay/dist/
+/replay/coverage/
+/replay/test-results/
+/replay/playwright-report/
+*.tsbuildinfo
