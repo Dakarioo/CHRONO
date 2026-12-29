@@ -104,7 +104,12 @@ def test_a_race() -> None:
         jsonschema.validate(data, schema)
     race = load_race(OLD_RACE)
     result = race.run()
-    assert (result.race_id, result.digest) == (before.result["race_id"], before.result["digest"])
+    assert result.race_id == before.result["race_id"]
+    # Not the digest: another machine rounds a sine otherwise, and the digest counts every bit.
+    times = {line["car"]: line["total_time_s"] for line in before.result["classification"]}
+    again = {line.car: line.total_time_s for line in result.classification}
+    assert list(again) == list(times)
+    assert again == pytest.approx(times, abs=1e-6)
     corners = [(attempt.braking_zone, attempt.corner) for attempt in result.attempts]
     assert corners == [(2, 3), (3, 4), (4, 5)]
     old = before.result["attempts"]

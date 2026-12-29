@@ -174,7 +174,8 @@ freinage est ainsi le virage 3. Les exports donnent les deux :
 - **`laps_down` de l'historique** : une voiture arrivée ou arrêtée compte ses tours terminés, comme dans le classement
   final. En 1.0.0, il pouvait manquer un tour.
 - **Le reste ne change pas** : mêmes positions, mêmes temps, même empreinte. L'empreinte compte toujours un virage par
-  sa zone de freinage, donc une course 1.0.0 refaite avec `chrono race replay` redonne la sienne.
+  sa zone de freinage, donc une course 1.0.0 refaite avec `chrono race replay` sur la même machine
+  redonne la sienne.
 
 `read_race` lit les deux versions sans rien convertir. Une valeur d'un ancien export garde son ancien sens : regarder
 `version`, ou la présence de `braking_zone`.
