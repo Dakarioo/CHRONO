@@ -6,6 +6,7 @@ import type { Clock } from '../playback/clock';
 import { useTime } from '../playback/useClock';
 import { COLOURS } from '../rendering/theme';
 import { Chart, type Line } from './Chart';
+import { EventStrip } from './EventStrip';
 import { StateStrip } from './StateStrip';
 import { align } from './series';
 
@@ -88,10 +89,10 @@ export function TelemetryPanel({ race, clock, selected, compared }: Props) {
       ),
       states: b
         ? [
-            { line: lines[0], series: a },
-            { line: lines[1], series: b },
+            { line: lines[0], car: selected, series: a },
+            { line: lines[1], car: compared ?? selected, series: b },
           ]
-        : [{ line: lines[0], series: a }],
+        : [{ line: lines[0], car: selected, series: a }],
     };
   }, [race, first.series, second.series, selected, compared, lines]);
 
@@ -133,6 +134,7 @@ export function TelemetryPanel({ race, clock, selected, compared }: Props) {
             {...shared}
           />
           <StateStrip states={race.manifest.states} cars={data.states} range={range} />
+          <EventStrip race={race} clock={clock} cars={data.states} range={range} />
           <Chart
             title="Position dans la course"
             unit=""

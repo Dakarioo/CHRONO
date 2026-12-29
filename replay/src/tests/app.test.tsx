@@ -71,6 +71,7 @@ async function openRace(time = 0) {
   render(<App />);
   if (!time) await user.click(await screen.findByRole('button', { name: /Ouvrir Course à inc/ }));
   await screen.findByRole('heading', { name: 'Classement' });
+  await waitFor(() => expect(screen.queryByText('Chargement des positions…')).toBeNull());
   await images(2);
   return user;
 }
@@ -316,7 +317,7 @@ describe('the playback', () => {
     // The connection is back: moving again is enough.
     lost.clear();
     await go(131);
-    expect(screen.queryByText(/Lecture arrêtée/)).toBeNull();
+    await waitFor(() => expect(screen.queryByText(/Lecture arrêtée/)).toBeNull());
   });
 });
 
@@ -347,6 +348,32 @@ describe('the selected car', () => {
     expect(screen.getByTestId('car-now')).toHaveTextContent('Abandon');
   });
 
+  it('shows its main events at their time, and goes there', async () => {
+    const user = await openRace(130);
+    await user.click(screen.getByRole('button', { name: 'Sélectionner la voiture n° 27' }));
+    await user.click(await screen.findByRole('button', { name: 'Course' }));
+    const strip = await screen.findByTestId('main-events');
+    const main = ['overtake', 'overtake_failed', 'off_track', 'best_lap', 'finish'];
+    const expected = json(EXPORT, 'race_events').events.filter(
+      ({ type, cars }: { type: string; cars: string[] }) =>
+        main.includes(type) &&
+        (cars[0] === 'car27' || (type === 'overtake' && cars[1] === 'car27')),
+    );
+    expect(expected.length).toBeGreaterThan(2);
+    const marks = [...strip.querySelectorAll<SVGPathElement>('[data-event]')];
+    expect(marks.map((mark) => mark.dataset.event)).toEqual(
+      expected.map(({ id }: { id: number }) => String(id)),
+    );
+    const duration = json(EXPORT, 'race_result').race_time_s;
+    marks.forEach((mark, rank) => {
+      const place = Number.parseFloat(mark.parentElement?.getAttribute('x') ?? '');
+      expect(place).toBeCloseTo((100 * expected[rank].time_s) / duration, 6);
+    });
+    await user.click(marks[1]);
+    await images();
+    expect(screen.getByTestId('time')).toHaveTextContent(clockTime(expected[1].time_s));
+  });
+
   it('is compared with another one, lap by lap', async () => {
     const user = await openRace(130);
     const choose = async (list: string, car: RegExp) => {
@@ -367,7 +394,7 @@ describe('the selected car', () => {
       lapTime(other),
       `−${fixed(own - other, 3)}`,
     ]);
-    expect(screen.getAllByText('n° 27', { selector: '.readout span' }).length).toBeGreaterThan(0);
+    expect(await screen.findAllByText('n° 27', { selector: '.readout span' })).not.toHaveLength(0);
   });
 });
 

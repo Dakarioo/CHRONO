@@ -722,6 +722,16 @@ dl.reading dd {
   min-width: 0;
   height: 12px;
 }
+.strip-row .marks {
+  height: 16px;
+  overflow: visible;
+}
+.marks svg {
+  overflow: visible;
+}
+.marks path {
+  cursor: pointer;
+}
 .strip .legend {
   margin: 0.2rem 0 0 44px;
 }
