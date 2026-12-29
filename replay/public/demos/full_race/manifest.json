@@ -1,0 +1,1304 @@
+{
+ "format": "chrono-replay",
+ "version": "1.0.0",
+ "chrono_version": "0.5.0",
+ "race": {
+  "race_id": "bf217b4e17feaba6",
+  "digest": "3df3bf0a403bd7f3",
+  "name": "Course complète",
+  "seed": 15,
+  "laps": 10,
+  "race_time_s": 690.37,
+  "format_version": "1.0.0",
+  "chrono_version": "0.5.0",
+  "race_model_version": "1.0.0",
+  "physics_model_version": "2.0.0",
+  "sampling_s": 0.1,
+  "history_s": 1.0,
+  "time_step_s": 0.01
+ },
+ "track": {
+  "id": "technical",
+  "name": "Technique",
+  "length_m": 1987.9054505166903
+ },
+ "cars": [
+  {
+   "id": "car01",
+   "number": 1,
+   "driver": {
+    "id": "racer_steady",
+    "name": "Quartz",
+    "description": "Régulier. Rapide, commet peu d'erreurs, et ne tente un dépassement que s'il est clair."
+   },
+   "vehicle": {
+    "id": "prototype",
+    "name": "Prototype",
+    "description": "Prototype puissant fictif, propulsion, appui aérodynamique élevé.",
+    "length_m": 4.8,
+    "width_m": 1.95
+   },
+   "grid": 1,
+   "starts": true,
+   "reaction_s": 0.18527659947997027,
+   "retires_after": null,
+   "last_s": 626.05
+  },
+  {
+   "id": "car02",
+   "number": 2,
+   "driver": {
+    "id": "racer_bold",
+    "name": "Silex",
+    "description": "Offensif. Suit de près et tente des dépassements incertains."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 2,
+   "starts": true,
+   "reaction_s": 0.20496943657282649,
+   "retires_after": null,
+   "last_s": 647.08
+  },
+  {
+   "id": "car03",
+   "number": 3,
+   "driver": {
+    "id": "racer_patient",
+    "name": "Basalte",
+    "description": "Patient. Garde ses distances et attend une occasion nette."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 3,
+   "starts": true,
+   "reaction_s": 0.25585114542920223,
+   "retires_after": null,
+   "last_s": 661.95
+  },
+  {
+   "id": "car04",
+   "number": 4,
+   "driver": {
+    "id": "racer_rookie",
+    "name": "Argile",
+    "description": "Débutant. Son rythme change beaucoup d'un tour à l'autre et ses freinages sont imprécis."
+   },
+   "vehicle": {
+    "id": "club_sport",
+    "name": "Club Sport",
+    "description": "Petite sportive légère fictive, propulsion, sans appui aérodynamique notable.",
+    "length_m": 3.9,
+    "width_m": 1.72
+   },
+   "grid": 4,
+   "starts": true,
+   "reaction_s": 0.26374600458178316,
+   "retires_after": null,
+   "last_s": 652.39
+  },
+  {
+   "id": "car05",
+   "number": 5,
+   "driver": {
+    "id": "racer_steady",
+    "name": "Quartz",
+    "description": "Régulier. Rapide, commet peu d'erreurs, et ne tente un dépassement que s'il est clair."
+   },
+   "vehicle": {
+    "id": "prototype",
+    "name": "Prototype",
+    "description": "Prototype puissant fictif, propulsion, appui aérodynamique élevé.",
+    "length_m": 4.8,
+    "width_m": 1.95
+   },
+   "grid": 5,
+   "starts": true,
+   "reaction_s": 0.21517783712160582,
+   "retires_after": null,
+   "last_s": 633.9
+  },
+  {
+   "id": "car06",
+   "number": 6,
+   "driver": {
+    "id": "racer_bold",
+    "name": "Silex",
+    "description": "Offensif. Suit de près et tente des dépassements incertains."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 6,
+   "starts": true,
+   "reaction_s": 0.18615810894616694,
+   "retires_after": null,
+   "last_s": 671.07
+  },
+  {
+   "id": "car07",
+   "number": 7,
+   "driver": {
+    "id": "racer_patient",
+    "name": "Basalte",
+    "description": "Patient. Garde ses distances et attend une occasion nette."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 7,
+   "starts": true,
+   "reaction_s": 0.29323538203763794,
+   "retires_after": null,
+   "last_s": 668.31
+  },
+  {
+   "id": "car08",
+   "number": 8,
+   "driver": {
+    "id": "racer_rookie",
+    "name": "Argile",
+    "description": "Débutant. Son rythme change beaucoup d'un tour à l'autre et ses freinages sont imprécis."
+   },
+   "vehicle": {
+    "id": "club_sport",
+    "name": "Club Sport",
+    "description": "Petite sportive légère fictive, propulsion, sans appui aérodynamique notable.",
+    "length_m": 3.9,
+    "width_m": 1.72
+   },
+   "grid": 8,
+   "starts": true,
+   "reaction_s": 0.3462359705849174,
+   "retires_after": null,
+   "last_s": 658.41
+  },
+  {
+   "id": "car09",
+   "number": 9,
+   "driver": {
+    "id": "racer_steady",
+    "name": "Quartz",
+    "description": "Régulier. Rapide, commet peu d'erreurs, et ne tente un dépassement que s'il est clair."
+   },
+   "vehicle": {
+    "id": "prototype",
+    "name": "Prototype",
+    "description": "Prototype puissant fictif, propulsion, appui aérodynamique élevé.",
+    "length_m": 4.8,
+    "width_m": 1.95
+   },
+   "grid": 9,
+   "starts": true,
+   "reaction_s": 0.2399858213164958,
+   "retires_after": null,
+   "last_s": 628.35
+  },
+  {
+   "id": "car10",
+   "number": 10,
+   "driver": {
+    "id": "racer_bold",
+    "name": "Silex",
+    "description": "Offensif. Suit de près et tente des dépassements incertains."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 10,
+   "starts": true,
+   "reaction_s": 0.22433603088161358,
+   "retires_after": null,
+   "last_s": 670.21
+  },
+  {
+   "id": "car11",
+   "number": 11,
+   "driver": {
+    "id": "racer_patient",
+    "name": "Basalte",
+    "description": "Patient. Garde ses distances et attend une occasion nette."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 11,
+   "starts": true,
+   "reaction_s": 0.23400408971789596,
+   "retires_after": null,
+   "last_s": 690.37
+  },
+  {
+   "id": "car12",
+   "number": 12,
+   "driver": {
+    "id": "racer_rookie",
+    "name": "Argile",
+    "description": "Débutant. Son rythme change beaucoup d'un tour à l'autre et ses freinages sont imprécis."
+   },
+   "vehicle": {
+    "id": "club_sport",
+    "name": "Club Sport",
+    "description": "Petite sportive légère fictive, propulsion, sans appui aérodynamique notable.",
+    "length_m": 3.9,
+    "width_m": 1.72
+   },
+   "grid": 12,
+   "starts": true,
+   "reaction_s": 0.20091754737216844,
+   "retires_after": null,
+   "last_s": 664.32
+  },
+  {
+   "id": "car13",
+   "number": 13,
+   "driver": {
+    "id": "racer_steady",
+    "name": "Quartz",
+    "description": "Régulier. Rapide, commet peu d'erreurs, et ne tente un dépassement que s'il est clair."
+   },
+   "vehicle": {
+    "id": "prototype",
+    "name": "Prototype",
+    "description": "Prototype puissant fictif, propulsion, appui aérodynamique élevé.",
+    "length_m": 4.8,
+    "width_m": 1.95
+   },
+   "grid": 13,
+   "starts": true,
+   "reaction_s": 0.22326820422901514,
+   "retires_after": null,
+   "last_s": 642.7
+  },
+  {
+   "id": "car14",
+   "number": 14,
+   "driver": {
+    "id": "racer_bold",
+    "name": "Silex",
+    "description": "Offensif. Suit de près et tente des dépassements incertains."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 14,
+   "starts": true,
+   "reaction_s": 0.21994219166913562,
+   "retires_after": null,
+   "last_s": 682.38
+  },
+  {
+   "id": "car15",
+   "number": 15,
+   "driver": {
+    "id": "racer_patient",
+    "name": "Basalte",
+    "description": "Patient. Garde ses distances et attend une occasion nette."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 15,
+   "starts": true,
+   "reaction_s": 0.2480787012997521,
+   "retires_after": null,
+   "last_s": 633.78
+  },
+  {
+   "id": "car16",
+   "number": 16,
+   "driver": {
+    "id": "racer_rookie",
+    "name": "Argile",
+    "description": "Débutant. Son rythme change beaucoup d'un tour à l'autre et ses freinages sont imprécis."
+   },
+   "vehicle": {
+    "id": "club_sport",
+    "name": "Club Sport",
+    "description": "Petite sportive légère fictive, propulsion, sans appui aérodynamique notable.",
+    "length_m": 3.9,
+    "width_m": 1.72
+   },
+   "grid": 16,
+   "starts": true,
+   "reaction_s": 0.3247249862010141,
+   "retires_after": null,
+   "last_s": 667.86
+  },
+  {
+   "id": "car17",
+   "number": 17,
+   "driver": {
+    "id": "racer_steady",
+    "name": "Quartz",
+    "description": "Régulier. Rapide, commet peu d'erreurs, et ne tente un dépassement que s'il est clair."
+   },
+   "vehicle": {
+    "id": "prototype",
+    "name": "Prototype",
+    "description": "Prototype puissant fictif, propulsion, appui aérodynamique élevé.",
+    "length_m": 4.8,
+    "width_m": 1.95
+   },
+   "grid": 17,
+   "starts": true,
+   "reaction_s": 0.19772422884686386,
+   "retires_after": null,
+   "last_s": 664.35
+  },
+  {
+   "id": "car18",
+   "number": 18,
+   "driver": {
+    "id": "racer_bold",
+    "name": "Silex",
+    "description": "Offensif. Suit de près et tente des dépassements incertains."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 18,
+   "starts": true,
+   "reaction_s": 0.18732732442828307,
+   "retires_after": null,
+   "last_s": 628.18
+  },
+  {
+   "id": "car19",
+   "number": 19,
+   "driver": {
+    "id": "racer_patient",
+    "name": "Basalte",
+    "description": "Patient. Garde ses distances et attend une occasion nette."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 19,
+   "starts": true,
+   "reaction_s": 0.23289727101832788,
+   "retires_after": null,
+   "last_s": 642.24
+  },
+  {
+   "id": "car20",
+   "number": 20,
+   "driver": {
+    "id": "racer_rookie",
+    "name": "Argile",
+    "description": "Débutant. Son rythme change beaucoup d'un tour à l'autre et ses freinages sont imprécis."
+   },
+   "vehicle": {
+    "id": "club_sport",
+    "name": "Club Sport",
+    "description": "Petite sportive légère fictive, propulsion, sans appui aérodynamique notable.",
+    "length_m": 3.9,
+    "width_m": 1.72
+   },
+   "grid": 20,
+   "starts": true,
+   "reaction_s": 0.3350639649126995,
+   "retires_after": null,
+   "last_s": 670.67
+  }
+ ],
+ "states": [
+  "grid",
+  "launch",
+  "return",
+  "attack",
+  "free",
+  "behind",
+  "held",
+  "finished",
+  "retired"
+ ],
+ "statuses": [
+  "running",
+  "finished",
+  "classified",
+  "retired",
+  "not_started",
+  "not_classified"
+ ],
+ "files": {
+  "track": {
+   "path": "track.json",
+   "bytes": 121262,
+   "sha256": "58d66704ad7723b4760251adf32dccf41e2dab2d497cfb7850b5f7fdba7db4e3"
+  },
+  "race": {
+   "path": "race.json",
+   "bytes": 35045,
+   "sha256": "b8d2292cefa63923843e36ccc0017a20b949ed92ab2a10ba2b1081703efcf681"
+  },
+  "result": {
+   "path": "result.json",
+   "bytes": 6221,
+   "sha256": "0fd7ebdddfc82245cb8ee3a17a92232f3f1c9d839c9c483938edbd4d7379e07e"
+  },
+  "events": {
+   "path": "events.json",
+   "bytes": 212191,
+   "sha256": "db4dffbc255dd184157cfcdf3992b4a36e630f93883c9055f2fc29ec12eef667"
+  },
+  "laps": {
+   "path": "laps.json",
+   "bytes": 53896,
+   "sha256": "5305acc4574aa90e4cd355d11cee0d29a24825e4dc6ea59fa04ab6242d9a2d05"
+  }
+ },
+ "history": {
+  "path": "history.bin",
+  "bytes": 108453,
+  "sha256": "013d16c56b9c84d53193b4cdf079bd113eb3294780b66b622a5a5d5db130a395",
+  "rows_per_car": 692,
+  "columns": [
+   {
+    "name": "time_s",
+    "unit": "s",
+    "scale": 10000,
+    "description": "Temps depuis le signal"
+   },
+   {
+    "name": "position",
+    "unit": "1",
+    "scale": 1,
+    "description": "Position provisoire"
+   },
+   {
+    "name": "laps",
+    "unit": "1",
+    "scale": 1,
+    "description": "Tours terminés"
+   },
+   {
+    "name": "progress_m",
+    "unit": "m",
+    "scale": 1000,
+    "description": "Distance le long de l'axe depuis la ligne, tours compris"
+   },
+   {
+    "name": "status",
+    "unit": "",
+    "scale": 1,
+    "description": "Statut, rang dans statuses"
+   },
+   {
+    "name": "gap_leader_s",
+    "unit": "s",
+    "scale": 10000,
+    "description": "Écart au premier"
+   },
+   {
+    "name": "gap_ahead_s",
+    "unit": "s",
+    "scale": 10000,
+    "description": "Écart à la voiture de devant"
+   },
+   {
+    "name": "gap_behind_s",
+    "unit": "s",
+    "scale": 10000,
+    "description": "Écart à la voiture de derrière"
+   },
+   {
+    "name": "laps_down",
+    "unit": "1",
+    "scale": 1,
+    "description": "Tours de retard sur le premier"
+   },
+   {
+    "name": "behind_leader_m",
+    "unit": "m",
+    "scale": 1000,
+    "description": "Distance au premier le long de l'axe"
+   }
+  ]
+ },
+ "positions": {
+  "chunk_s": 30.0,
+  "columns": [
+   {
+    "name": "time_s",
+    "unit": "s",
+    "scale": 10000,
+    "description": "Temps depuis le signal"
+   },
+   {
+    "name": "x_m",
+    "unit": "m",
+    "scale": 1000,
+    "description": "Position X"
+   },
+   {
+    "name": "y_m",
+    "unit": "m",
+    "scale": 1000,
+    "description": "Position Y"
+   },
+   {
+    "name": "heading_rad",
+    "unit": "rad",
+    "scale": 100000,
+    "description": "Cap, sens trigonométrique depuis l'axe X"
+   },
+   {
+    "name": "progress_m",
+    "unit": "m",
+    "scale": 1000,
+    "description": "Position le long de l'axe, tours compris"
+   },
+   {
+    "name": "lateral_offset_m",
+    "unit": "m",
+    "scale": 10000,
+    "description": "Écart à l'axe, positif à gauche"
+   },
+   {
+    "name": "speed_mps",
+    "unit": "m/s",
+    "scale": 1000,
+    "description": "Vitesse"
+   },
+   {
+    "name": "acceleration_mps2",
+    "unit": "m/s²",
+    "scale": 1000,
+    "description": "Accélération longitudinale"
+   },
+   {
+    "name": "lap",
+    "unit": "1",
+    "scale": 1,
+    "description": "Tour en cours, à partir de 1"
+   },
+   {
+    "name": "position",
+    "unit": "1",
+    "scale": 1,
+    "description": "Position provisoire dans la course"
+   },
+   {
+    "name": "state",
+    "unit": "",
+    "scale": 1,
+    "description": "Situation, rang dans states"
+   }
+  ],
+  "chunks": [
+   {
+    "path": "positions/0000.bin",
+    "bytes": 40531,
+    "sha256": "97e64ccdd461d902be35b6c1b1e577d3dad53cd422a7e8eb2b167206d23d6c85",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0001.bin",
+    "bytes": 47190,
+    "sha256": "ef798b98e616ca32f33494fa9ee7a8767b107e7969329cb83ad9043b1cd041a1",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0002.bin",
+    "bytes": 47416,
+    "sha256": "8f3223407d70d1ce338f70d4fa645fd47e7767ed5c582628b24b0fd0d06286d9",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0003.bin",
+    "bytes": 49919,
+    "sha256": "8e93b30e86441679e248b339550c679aa10a5435cde2d2cef7fe2d582b3c1ae5",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0004.bin",
+    "bytes": 49411,
+    "sha256": "a9c75a4a3fd1ffc92c771e04242b12b2b88f3b041ef57736b44503c43ce72cf5",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0005.bin",
+    "bytes": 48386,
+    "sha256": "e5a50dc181de14c117e318023e230c31e66bb943fb8b1a1dfb763aa2898a0037",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0006.bin",
+    "bytes": 49960,
+    "sha256": "85cc3e276327b8d39017869e30fd269199c772cd5e845482a109ce89f973b92b",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0007.bin",
+    "bytes": 50055,
+    "sha256": "995cd8675c981099baa2b9742678a093f6e6acc3f9ab77da84937e067fa280c0",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0008.bin",
+    "bytes": 48658,
+    "sha256": "18f768dd5dc130ee986b4493ffd1f66de42be87b50538e727478e6068f8c4cd0",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0009.bin",
+    "bytes": 48522,
+    "sha256": "d479e7c9d00dc2790b5f1acc4acd643a6a4097933bfafdead0bf9858995af551",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0010.bin",
+    "bytes": 50051,
+    "sha256": "6c38775f0e58c3a2fb95ede8829b8623c4f1a5911c5996cced954975bf6a0baa",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0011.bin",
+    "bytes": 46738,
+    "sha256": "42d42d0ce952b013537c37c455affdc3db670273a8c7c514da8c04bec66241b4",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0012.bin",
+    "bytes": 47954,
+    "sha256": "af224053d328905eb073d4263433456d699235554b32bf4d966805b10dfc14a3",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0013.bin",
+    "bytes": 46558,
+    "sha256": "5dc407f000b99043e0417f5e0d87c554b76d48b1d2b84bc21d4af7f17daac256",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0014.bin",
+    "bytes": 46209,
+    "sha256": "5e2cc5631860ca3cde9734d761fba2bc6159f5865bd1b013f0a1854b216968e0",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0015.bin",
+    "bytes": 48722,
+    "sha256": "f612479362a657fc6512a2e425c17eb10309e2f955e29f5be02a16a001ba51b7",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0016.bin",
+    "bytes": 48000,
+    "sha256": "fed0c11dcfc6f061d982fda3ca2db514315de2d1f44a637ba9bf3cfcf43b0341",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0017.bin",
+    "bytes": 48747,
+    "sha256": "b607aab24e661f749f368aa6fe5de18f9a5bdc8e57d44173fee17b0dd84e7b21",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0018.bin",
+    "bytes": 49683,
+    "sha256": "f809ac5623341408776dd3c12b7f48c071e2bfa107581c605ce1a99b4f7064d9",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0019.bin",
+    "bytes": 49630,
+    "sha256": "f81183be32157c0f74bb363d5b44cce9313a1c6905064fb1a1314e725b4ec8ff",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0020.bin",
+    "bytes": 49692,
+    "sha256": "ddaee68c7e47250f8ea428abfb1d8791b8f1b5ab7f0105b3db0f17f603f0cc4b",
+    "rows": [
+     262,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     285,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     301,
+     283,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0021.bin",
+    "bytes": 33897,
+    "sha256": "b0a9fdd6528cb23d23e2424398dcb728981fc928acca8d95ce500c22f4166b4e",
+    "rows": [
+     0,
+     172,
+     301,
+     225,
+     40,
+     301,
+     301,
+     286,
+     0,
+     301,
+     301,
+     301,
+     128,
+     301,
+     39,
+     301,
+     301,
+     0,
+     124,
+     301
+    ]
+   },
+   {
+    "path": "positions/0022.bin",
+    "bytes": 9473,
+    "sha256": "17a30d05f07d0e2c5383540307d9e117605127222276bcd240e9f800c9abaa2c",
+    "rows": [
+     0,
+     0,
+     21,
+     0,
+     0,
+     112,
+     85,
+     0,
+     0,
+     104,
+     301,
+     45,
+     0,
+     225,
+     0,
+     80,
+     45,
+     0,
+     0,
+     108
+    ]
+   },
+   {
+    "path": "positions/0023.bin",
+    "bytes": 122,
+    "sha256": "78204c0a14ccc2850bf819933de7c3f807a2588aeb8f687cb927ec008443e759",
+    "rows": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     5,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  ]
+ },
+ "source": [
+  {
+   "path": "race_events.json",
+   "bytes": 233752,
+   "sha256": "580ce9a41a9f65c5c3978373157884b91b635978634727f180dbfdb503eff16d"
+  },
+  {
+   "path": "classification_history.csv",
+   "bytes": 1056234,
+   "sha256": "85ad71ec2c7b29f8cff027769f98bc6e833f05eb29fed79262250727b4edaf87"
+  },
+  {
+   "path": "laps.csv",
+   "bytes": 12190,
+   "sha256": "c47309bf30e065639f1f5ddaf60c2ce1dcc8575d344b1084a4f6ca006d204d1d"
+  },
+  {
+   "path": "positions.csv",
+   "bytes": 12736622,
+   "sha256": "3a1118cd2152cfc3bc5b470d2b8741a8730d9c7461edb8dd0625d82184f0379c"
+  }
+ ]
+}

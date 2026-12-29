@@ -1,0 +1,26 @@
+{
+  "demos": [
+    {
+      "id": "sprint",
+      "name": "Course courte",
+      "description": "Huit voitures de trois modèles sur cinq tours : départ arrêté, neuf dépassements.",
+      "track": "Technique",
+      "cars": 8,
+      "laps": 5,
+      "race_time_s": 333.72,
+      "bytes": 415552,
+      "digest": "65d0247b77c95685"
+    },
+    {
+      "id": "full_race",
+      "name": "Course complète",
+      "description": "Vingt voitures sur dix tours : dépassements réussis et manqués, attardés, sorties de piste.",
+      "track": "Technique",
+      "cars": 20,
+      "laps": 10,
+      "race_time_s": 690.37,
+      "bytes": 1616996,
+      "digest": "3df3bf0a403bd7f3"
+    }
+  ]
+}
