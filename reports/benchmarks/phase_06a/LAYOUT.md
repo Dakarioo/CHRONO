@@ -11,7 +11,7 @@ compréhension.
 | Plus petit texte, 1440 × 900 (px) | 12 | 11 | 11 | 11 |
 | Plus petit texte, téléphone (px) | 12 | 11 | 11 | 11 |
 | Plus grand texte, 1440 × 900 (px) | 52 | 208 | 44 | 433,44 |
-| Hauteur d’une ligne du classement (px) | 37,7 | 43,5 | 27,4 | 37,8 |
+| Hauteur d’une ligne du classement (px) | 37,7 | 43,5 | 27,2 | 37,8 |
 | Voitures du classement visibles sans défiler, 1440 × 900 | 20 sur 20 | 20 sur 20 | 20 sur 20 | 20 sur 20 |
 | Même mesure, 1280 × 720 | 16 sur 20 | 10 sur 20 | 20 sur 20 | 16 sur 20 |
 | Même mesure, résultats, 1440 × 900 | 20 sur 20 | 20 sur 20 | 20 sur 20 | 20 sur 20 |
