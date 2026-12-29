@@ -1,0 +1,1207 @@
+{
+  "format": "chrono-multicar",
+  "version": "1.1.0",
+  "chrono_version": "0.5.0",
+  "interactions": true,
+  "track": {
+    "id": "fast",
+    "name": "Rapide",
+    "length_m": 4822.612131230305
+  },
+  "environment": {
+    "gravity_mps2": 9.80665,
+    "air_density_kgpm3": 1.225,
+    "grip_multiplier": 1.0
+  },
+  "settings": {
+    "step_m": 0.5,
+    "closure_tolerance": 1e-09,
+    "max_sweeps": 200,
+    "physics_model": "auto",
+    "time_step_s": 0.01,
+    "sampling_s": 0.5
+  },
+  "laps": 1,
+  "clock_s": 113.89,
+  "progress_order": [
+    "car03",
+    "car02",
+    "car04",
+    "car01"
+  ],
+  "cars": [
+    {
+      "id": "car01",
+      "run_id": "f4df5eac196c9622",
+      "status": "finished",
+      "vehicle": {
+        "id": "club_sport",
+        "name": "Club Sport",
+        "mass_kg": 980.0,
+        "wheel_radius_m": 0.3,
+        "aerodynamics": {
+          "drag_coefficient": 0.36,
+          "frontal_area_m2": 1.85,
+          "downforce_coefficient": 0.05
+        },
+        "tires": {
+          "friction_coefficient": 1.05,
+          "longitudinal_friction_ratio": 1.0,
+          "rolling_resistance_coefficient": 0.012
+        },
+        "engine": {
+          "max_power_kw": 120.0,
+          "power_curve": [
+            [
+              1500,
+              0.17
+            ],
+            [
+              3000,
+              0.4
+            ],
+            [
+              4500,
+              0.66
+            ],
+            [
+              6000,
+              0.9
+            ],
+            [
+              7000,
+              1.0
+            ],
+            [
+              7600,
+              0.96
+            ]
+          ]
+        },
+        "transmission": {
+          "efficiency": 0.92,
+          "gear_ratios": [
+            3.1,
+            2.05,
+            1.52,
+            1.2,
+            0.98,
+            0.82
+          ],
+          "final_drive_ratio": 4.1,
+          "driven_load_fraction": 0.58
+        },
+        "brakes": {
+          "max_force_n": 14000.0
+        },
+        "description": "Petite sportive légère fictive, propulsion, sans appui aérodynamique notable.",
+        "chassis": {
+          "wheelbase_m": 2.35,
+          "center_of_gravity_height_m": 0.45,
+          "front_weight_fraction": 0.48,
+          "front_downforce_fraction": 0.46,
+          "front_drive_fraction": 0.0,
+          "front_brake_fraction": 0.67,
+          "tire_load_sensitivity": 0.1,
+          "tire_reference_load_n": 2400.0
+        },
+        "setup": {
+          "downforce_coefficient": [
+            0.0,
+            0.4
+          ],
+          "induced_drag_factor": 0.25,
+          "final_drive_ratio": [
+            3.28,
+            5.12
+          ],
+          "front_brake_fraction": [
+            0.55,
+            0.8
+          ]
+        },
+        "body": {
+          "length_m": 3.9,
+          "width_m": 1.72
+        },
+        "reserved": {
+          "gear_shift_time_s": 0.25
+        }
+      },
+      "driver": {
+        "id": "racer_steady",
+        "name": "Quartz",
+        "description": "Régulier. Rapide, commet peu d'erreurs, et ne tente un dépassement que s'il est clair.",
+        "grip_usage": 0.955,
+        "grip_variation": 0.008,
+        "braking_precision_s": 0.03,
+        "reaction_time_s": 0.2,
+        "command_time_s": 0.2,
+        "lateral_precision_m": 0.12,
+        "mistake_probability": 0.004,
+        "mistake_delay_s": 0.1,
+        "seed": 41,
+        "braking_bias_s": 0.0,
+        "pace_variation": 0.015,
+        "pace_memory": 0.8,
+        "race": {
+          "following_time_s": 0.5,
+          "minimum_gap_m": 1.5,
+          "overtaking_lead_m": 1.5,
+          "start_reaction_s": 0.22,
+          "start_variation_s": 0.02
+        }
+      },
+      "physics_model_version": "2.0.0",
+      "driver_model_version": "1.2.0",
+      "seed": 3905451008,
+      "start_delay_s": 0.0,
+      "trajectory": null,
+      "completed_laps": 1,
+      "finish_s": 113.88382215141746,
+      "total_time_s": 112.55320669250165,
+      "layout": {
+        "track_id": "fast",
+        "length_m": 4822.612131230305,
+        "sectors": [
+          {
+            "number": 1,
+            "start_m": 0.0,
+            "end_m": 1640.0
+          },
+          {
+            "number": 2,
+            "start_m": 1640.0,
+            "end_m": 3275.0
+          },
+          {
+            "number": 3,
+            "start_m": 3275.0,
+            "end_m": 4822.612131230305
+          }
+        ],
+        "corners": [
+          {
+            "number": 1,
+            "id": "t1",
+            "name": "Virage 1",
+            "direction": "right",
+            "start_m": 267.97844726720336,
+            "apex_m": 366.4598858151988,
+            "end_m": 464.9626044001849,
+            "length_m": 196.98415713298152,
+            "apex_start_m": 338.6509423906281,
+            "apex_end_m": 394.26882923976973,
+            "angle_deg": 79.66675454729948,
+            "curvature_1pm": 0.008333333333333401,
+            "radius_m": 119.99999999999903
+          },
+          {
+            "number": 2,
+            "id": "t2",
+            "name": "Virage 2",
+            "direction": "left",
+            "start_m": 738.4406093538421,
+            "apex_m": 841.884542638225,
+            "end_m": 945.4239622803759,
+            "length_m": 206.98335292653383,
+            "apex_start_m": 812.2551576460066,
+            "apex_end_m": 871.5139276304433,
+            "angle_deg": 33.952774192447265,
+            "curvature_1pm": 0.003333333333333438,
+            "radius_m": 299.99999999999056
+          },
+          {
+            "number": 3,
+            "id": "t3",
+            "name": "Virage 3",
+            "direction": "right",
+            "start_m": 1172.9056665836922,
+            "apex_m": 1290.6049130832946,
+            "end_m": 1408.3867275218504,
+            "length_m": 235.48106093815818,
+            "apex_start_m": 1256.8631100747057,
+            "apex_end_m": 1324.3467160918835,
+            "angle_deg": 64.44209685179875,
+            "curvature_1pm": 0.005555555555555591,
+            "radius_m": 179.99999999999883
+          },
+          {
+            "number": 4,
+            "id": "t4",
+            "name": "Virage 4",
+            "direction": "right",
+            "start_m": 1870.8495329736472,
+            "apex_m": 1955.8793228660732,
+            "end_m": 2040.8358614640374,
+            "length_m": 169.98632849039018,
+            "apex_start_m": 1932.3659244828052,
+            "apex_end_m": 1979.3927212493406,
+            "angle_deg": 89.81456595806621,
+            "curvature_1pm": 0.01111111111111146,
+            "radius_m": 89.99999999999717
+          },
+          {
+            "number": 5,
+            "id": "t5",
+            "name": "Virage 5",
+            "direction": "left",
+            "start_m": 2897.766940971475,
+            "apex_m": 2947.4717809888034,
+            "end_m": 2997.258939117321,
+            "length_m": 99.49199814584608,
+            "apex_start_m": 2934.7467763757986,
+            "apex_end_m": 2960.1967856018086,
+            "angle_deg": 39.76849410598274,
+            "curvature_1pm": 0.00909090909090915,
+            "radius_m": 109.99999999999929
+          },
+          {
+            "number": 6,
+            "id": "t6",
+            "name": "Virage 6",
+            "direction": "right",
+            "start_m": 3034.255963553465,
+            "apex_m": 3113.0517245347223,
+            "end_m": 3191.7432973019145,
+            "length_m": 157.4873337484496,
+            "apex_start_m": 3090.719534589305,
+            "apex_end_m": 3135.383914480139,
+            "angle_deg": 69.79310351764919,
+            "curvature_1pm": 0.00909090909090915,
+            "radius_m": 109.99999999999929
+          },
+          {
+            "number": 7,
+            "id": "t7",
+            "name": "Virage 7",
+            "direction": "right",
+            "start_m": 3360.729706212949,
+            "apex_m": 3527.9690213558656,
+            "end_m": 3695.202805507276,
+            "length_m": 334.47309929432686,
+            "apex_start_m": 3477.729204229712,
+            "apex_end_m": 3578.2088384820195,
+            "angle_deg": 69.08470763610441,
+            "curvature_1pm": 0.004000000000000115,
+            "radius_m": 249.99999999999284
+          },
+          {
+            "number": 8,
+            "id": "t8",
+            "name": "Virage 8",
+            "direction": "right",
+            "start_m": 4377.647918417225,
+            "apex_m": 4471.582971147141,
+            "end_m": 4565.632799336009,
+            "length_m": 187.98488091878426,
+            "apex_start_m": 4445.586995836792,
+            "apex_end_m": 4497.578946457489,
+            "angle_deg": 59.578386784369755,
+            "curvature_1pm": 0.006666666666666821,
+            "radius_m": 149.99999999999653
+          }
+        ],
+        "sectors_origin": "track",
+        "corners_origin": "detected"
+      }
+    },
+    {
+      "id": "car02",
+      "run_id": "8af24806e21b60f7",
+      "status": "finished",
+      "vehicle": {
+        "id": "touring_race",
+        "name": "Touring Race",
+        "mass_kg": 1280.0,
+        "wheel_radius_m": 0.34,
+        "aerodynamics": {
+          "drag_coefficient": 0.48,
+          "frontal_area_m2": 2.05,
+          "downforce_coefficient": 1.2
+        },
+        "tires": {
+          "friction_coefficient": 1.42,
+          "longitudinal_friction_ratio": 1.05,
+          "rolling_resistance_coefficient": 0.013
+        },
+        "engine": {
+          "max_power_kw": 380.0,
+          "power_curve": [
+            [
+              2500,
+              0.28
+            ],
+            [
+              4000,
+              0.52
+            ],
+            [
+              5500,
+              0.77
+            ],
+            [
+              6500,
+              0.92
+            ],
+            [
+              7500,
+              1.0
+            ],
+            [
+              8500,
+              0.97
+            ]
+          ]
+        },
+        "transmission": {
+          "efficiency": 0.93,
+          "gear_ratios": [
+            2.75,
+            2.05,
+            1.6,
+            1.3,
+            1.1,
+            0.95
+          ],
+          "final_drive_ratio": 3.6,
+          "driven_load_fraction": 0.6
+        },
+        "brakes": {
+          "max_force_n": 26000.0
+        },
+        "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+        "chassis": {
+          "wheelbase_m": 2.65,
+          "center_of_gravity_height_m": 0.42,
+          "front_weight_fraction": 0.46,
+          "front_downforce_fraction": 0.44,
+          "front_drive_fraction": 0.0,
+          "front_brake_fraction": 0.67,
+          "tire_load_sensitivity": 0.12,
+          "tire_reference_load_n": 3140.0
+        },
+        "setup": {
+          "downforce_coefficient": [
+            0.7,
+            1.6
+          ],
+          "induced_drag_factor": 0.07,
+          "final_drive_ratio": [
+            2.88,
+            4.5
+          ],
+          "front_brake_fraction": [
+            0.55,
+            0.8
+          ]
+        },
+        "body": {
+          "length_m": 4.65,
+          "width_m": 1.95
+        },
+        "reserved": {
+          "gear_shift_time_s": 0.05
+        }
+      },
+      "driver": {
+        "id": "racer_bold",
+        "name": "Silex",
+        "description": "Offensif. Suit de près et tente des dépassements incertains.",
+        "grip_usage": 0.97,
+        "grip_variation": 0.012,
+        "braking_precision_s": 0.035,
+        "reaction_time_s": 0.18,
+        "command_time_s": 0.15,
+        "lateral_precision_m": 0.18,
+        "mistake_probability": 0.012,
+        "mistake_delay_s": 0.12,
+        "seed": 42,
+        "braking_bias_s": 0.0,
+        "pace_variation": 0.022,
+        "pace_memory": 0.6,
+        "race": {
+          "following_time_s": 0.35,
+          "minimum_gap_m": 1.2,
+          "overtaking_lead_m": -1.0,
+          "start_reaction_s": 0.2,
+          "start_variation_s": 0.03
+        }
+      },
+      "physics_model_version": "2.0.0",
+      "driver_model_version": "1.2.0",
+      "seed": 3454740883,
+      "start_delay_s": 0.0,
+      "trajectory": null,
+      "completed_laps": 1,
+      "finish_s": 87.83936549404163,
+      "total_time_s": 85.99165382175286,
+      "layout": {
+        "track_id": "fast",
+        "length_m": 4822.612131230305,
+        "sectors": [
+          {
+            "number": 1,
+            "start_m": 0.0,
+            "end_m": 1640.0
+          },
+          {
+            "number": 2,
+            "start_m": 1640.0,
+            "end_m": 3275.0
+          },
+          {
+            "number": 3,
+            "start_m": 3275.0,
+            "end_m": 4822.612131230305
+          }
+        ],
+        "corners": [
+          {
+            "number": 1,
+            "id": "t1",
+            "name": "Virage 1",
+            "direction": "right",
+            "start_m": 267.97844726720336,
+            "apex_m": 366.4598858151988,
+            "end_m": 464.9626044001849,
+            "length_m": 196.98415713298152,
+            "apex_start_m": 338.6509423906281,
+            "apex_end_m": 394.26882923976973,
+            "angle_deg": 79.66675454729948,
+            "curvature_1pm": 0.008333333333333401,
+            "radius_m": 119.99999999999903
+          },
+          {
+            "number": 2,
+            "id": "t2",
+            "name": "Virage 2",
+            "direction": "left",
+            "start_m": 738.4406093538421,
+            "apex_m": 841.884542638225,
+            "end_m": 945.4239622803759,
+            "length_m": 206.98335292653383,
+            "apex_start_m": 812.2551576460066,
+            "apex_end_m": 871.5139276304433,
+            "angle_deg": 33.952774192447265,
+            "curvature_1pm": 0.003333333333333438,
+            "radius_m": 299.99999999999056
+          },
+          {
+            "number": 3,
+            "id": "t3",
+            "name": "Virage 3",
+            "direction": "right",
+            "start_m": 1172.9056665836922,
+            "apex_m": 1290.6049130832946,
+            "end_m": 1408.3867275218504,
+            "length_m": 235.48106093815818,
+            "apex_start_m": 1256.8631100747057,
+            "apex_end_m": 1324.3467160918835,
+            "angle_deg": 64.44209685179875,
+            "curvature_1pm": 0.005555555555555591,
+            "radius_m": 179.99999999999883
+          },
+          {
+            "number": 4,
+            "id": "t4",
+            "name": "Virage 4",
+            "direction": "right",
+            "start_m": 1870.8495329736472,
+            "apex_m": 1955.8793228660732,
+            "end_m": 2040.8358614640374,
+            "length_m": 169.98632849039018,
+            "apex_start_m": 1932.3659244828052,
+            "apex_end_m": 1979.3927212493406,
+            "angle_deg": 89.81456595806621,
+            "curvature_1pm": 0.01111111111111146,
+            "radius_m": 89.99999999999717
+          },
+          {
+            "number": 5,
+            "id": "t5",
+            "name": "Virage 5",
+            "direction": "left",
+            "start_m": 2897.766940971475,
+            "apex_m": 2947.4717809888034,
+            "end_m": 2997.258939117321,
+            "length_m": 99.49199814584608,
+            "apex_start_m": 2934.7467763757986,
+            "apex_end_m": 2960.1967856018086,
+            "angle_deg": 39.76849410598274,
+            "curvature_1pm": 0.00909090909090915,
+            "radius_m": 109.99999999999929
+          },
+          {
+            "number": 6,
+            "id": "t6",
+            "name": "Virage 6",
+            "direction": "right",
+            "start_m": 3034.255963553465,
+            "apex_m": 3113.0517245347223,
+            "end_m": 3191.7432973019145,
+            "length_m": 157.4873337484496,
+            "apex_start_m": 3090.719534589305,
+            "apex_end_m": 3135.383914480139,
+            "angle_deg": 69.79310351764919,
+            "curvature_1pm": 0.00909090909090915,
+            "radius_m": 109.99999999999929
+          },
+          {
+            "number": 7,
+            "id": "t7",
+            "name": "Virage 7",
+            "direction": "right",
+            "start_m": 3360.729706212949,
+            "apex_m": 3527.9690213558656,
+            "end_m": 3695.202805507276,
+            "length_m": 334.47309929432686,
+            "apex_start_m": 3477.729204229712,
+            "apex_end_m": 3578.2088384820195,
+            "angle_deg": 69.08470763610441,
+            "curvature_1pm": 0.004000000000000115,
+            "radius_m": 249.99999999999284
+          },
+          {
+            "number": 8,
+            "id": "t8",
+            "name": "Virage 8",
+            "direction": "right",
+            "start_m": 4377.647918417225,
+            "apex_m": 4471.582971147141,
+            "end_m": 4565.632799336009,
+            "length_m": 187.98488091878426,
+            "apex_start_m": 4445.586995836792,
+            "apex_end_m": 4497.578946457489,
+            "angle_deg": 59.578386784369755,
+            "curvature_1pm": 0.006666666666666821,
+            "radius_m": 149.99999999999653
+          }
+        ],
+        "sectors_origin": "track",
+        "corners_origin": "detected"
+      }
+    },
+    {
+      "id": "car03",
+      "run_id": "792887728c384b6d",
+      "status": "finished",
+      "vehicle": {
+        "id": "prototype",
+        "name": "Prototype",
+        "mass_kg": 950.0,
+        "wheel_radius_m": 0.345,
+        "aerodynamics": {
+          "drag_coefficient": 0.55,
+          "frontal_area_m2": 1.75,
+          "downforce_coefficient": 2.4
+        },
+        "tires": {
+          "friction_coefficient": 1.55,
+          "longitudinal_friction_ratio": 1.05,
+          "rolling_resistance_coefficient": 0.014
+        },
+        "engine": {
+          "max_power_kw": 520.0,
+          "power_curve": [
+            [
+              3500,
+              0.36
+            ],
+            [
+              5000,
+              0.58
+            ],
+            [
+              6500,
+              0.8
+            ],
+            [
+              7500,
+              0.94
+            ],
+            [
+              8200,
+              1.0
+            ],
+            [
+              9000,
+              0.98
+            ]
+          ]
+        },
+        "transmission": {
+          "efficiency": 0.94,
+          "gear_ratios": [
+            2.6,
+            2.02,
+            1.64,
+            1.38,
+            1.19,
+            1.05,
+            0.95
+          ],
+          "final_drive_ratio": 3.4,
+          "driven_load_fraction": 0.6
+        },
+        "brakes": {
+          "max_force_n": 36000.0
+        },
+        "description": "Prototype puissant fictif, propulsion, appui aérodynamique élevé.",
+        "chassis": {
+          "wheelbase_m": 3.0,
+          "center_of_gravity_height_m": 0.32,
+          "front_weight_fraction": 0.46,
+          "front_downforce_fraction": 0.44,
+          "front_drive_fraction": 0.0,
+          "front_brake_fraction": 0.6,
+          "tire_load_sensitivity": 0.12,
+          "tire_reference_load_n": 2330.0
+        },
+        "setup": {
+          "downforce_coefficient": [
+            1.6,
+            2.8
+          ],
+          "induced_drag_factor": 0.035,
+          "final_drive_ratio": [
+            2.72,
+            4.25
+          ],
+          "front_brake_fraction": [
+            0.5,
+            0.72
+          ]
+        },
+        "body": {
+          "length_m": 4.8,
+          "width_m": 1.95
+        },
+        "reserved": {
+          "gear_shift_time_s": 0.03
+        }
+      },
+      "driver": {
+        "id": "racer_patient",
+        "name": "Basalte",
+        "description": "Patient. Garde ses distances et attend une occasion nette.",
+        "grip_usage": 0.94,
+        "grip_variation": 0.008,
+        "braking_precision_s": 0.035,
+        "reaction_time_s": 0.24,
+        "command_time_s": 0.3,
+        "lateral_precision_m": 0.14,
+        "mistake_probability": 0.003,
+        "mistake_delay_s": 0.1,
+        "seed": 43,
+        "braking_bias_s": 0.0,
+        "pace_variation": 0.018,
+        "pace_memory": 0.85,
+        "race": {
+          "following_time_s": 0.75,
+          "minimum_gap_m": 2.5,
+          "overtaking_lead_m": 4.0,
+          "start_reaction_s": 0.26,
+          "start_variation_s": 0.02
+        }
+      },
+      "physics_model_version": "2.0.0",
+      "driver_model_version": "1.2.0",
+      "seed": 1089526448,
+      "start_delay_s": 0.0,
+      "trajectory": null,
+      "completed_laps": 1,
+      "finish_s": 81.24946206976905,
+      "total_time_s": 78.07871085088064,
+      "layout": {
+        "track_id": "fast",
+        "length_m": 4822.612131230305,
+        "sectors": [
+          {
+            "number": 1,
+            "start_m": 0.0,
+            "end_m": 1640.0
+          },
+          {
+            "number": 2,
+            "start_m": 1640.0,
+            "end_m": 3275.0
+          },
+          {
+            "number": 3,
+            "start_m": 3275.0,
+            "end_m": 4822.612131230305
+          }
+        ],
+        "corners": [
+          {
+            "number": 1,
+            "id": "t1",
+            "name": "Virage 1",
+            "direction": "right",
+            "start_m": 267.97844726720336,
+            "apex_m": 366.4598858151988,
+            "end_m": 464.9626044001849,
+            "length_m": 196.98415713298152,
+            "apex_start_m": 338.6509423906281,
+            "apex_end_m": 394.26882923976973,
+            "angle_deg": 79.66675454729948,
+            "curvature_1pm": 0.008333333333333401,
+            "radius_m": 119.99999999999903
+          },
+          {
+            "number": 2,
+            "id": "t2",
+            "name": "Virage 2",
+            "direction": "left",
+            "start_m": 738.4406093538421,
+            "apex_m": 841.884542638225,
+            "end_m": 945.4239622803759,
+            "length_m": 206.98335292653383,
+            "apex_start_m": 812.2551576460066,
+            "apex_end_m": 871.5139276304433,
+            "angle_deg": 33.952774192447265,
+            "curvature_1pm": 0.003333333333333438,
+            "radius_m": 299.99999999999056
+          },
+          {
+            "number": 3,
+            "id": "t3",
+            "name": "Virage 3",
+            "direction": "right",
+            "start_m": 1172.9056665836922,
+            "apex_m": 1290.6049130832946,
+            "end_m": 1408.3867275218504,
+            "length_m": 235.48106093815818,
+            "apex_start_m": 1256.8631100747057,
+            "apex_end_m": 1324.3467160918835,
+            "angle_deg": 64.44209685179875,
+            "curvature_1pm": 0.005555555555555591,
+            "radius_m": 179.99999999999883
+          },
+          {
+            "number": 4,
+            "id": "t4",
+            "name": "Virage 4",
+            "direction": "right",
+            "start_m": 1870.8495329736472,
+            "apex_m": 1955.8793228660732,
+            "end_m": 2040.8358614640374,
+            "length_m": 169.98632849039018,
+            "apex_start_m": 1932.3659244828052,
+            "apex_end_m": 1979.3927212493406,
+            "angle_deg": 89.81456595806621,
+            "curvature_1pm": 0.01111111111111146,
+            "radius_m": 89.99999999999717
+          },
+          {
+            "number": 5,
+            "id": "t5",
+            "name": "Virage 5",
+            "direction": "left",
+            "start_m": 2897.766940971475,
+            "apex_m": 2947.4717809888034,
+            "end_m": 2997.258939117321,
+            "length_m": 99.49199814584608,
+            "apex_start_m": 2934.7467763757986,
+            "apex_end_m": 2960.1967856018086,
+            "angle_deg": 39.76849410598274,
+            "curvature_1pm": 0.00909090909090915,
+            "radius_m": 109.99999999999929
+          },
+          {
+            "number": 6,
+            "id": "t6",
+            "name": "Virage 6",
+            "direction": "right",
+            "start_m": 3034.255963553465,
+            "apex_m": 3113.0517245347223,
+            "end_m": 3191.7432973019145,
+            "length_m": 157.4873337484496,
+            "apex_start_m": 3090.719534589305,
+            "apex_end_m": 3135.383914480139,
+            "angle_deg": 69.79310351764919,
+            "curvature_1pm": 0.00909090909090915,
+            "radius_m": 109.99999999999929
+          },
+          {
+            "number": 7,
+            "id": "t7",
+            "name": "Virage 7",
+            "direction": "right",
+            "start_m": 3360.729706212949,
+            "apex_m": 3527.9690213558656,
+            "end_m": 3695.202805507276,
+            "length_m": 334.47309929432686,
+            "apex_start_m": 3477.729204229712,
+            "apex_end_m": 3578.2088384820195,
+            "angle_deg": 69.08470763610441,
+            "curvature_1pm": 0.004000000000000115,
+            "radius_m": 249.99999999999284
+          },
+          {
+            "number": 8,
+            "id": "t8",
+            "name": "Virage 8",
+            "direction": "right",
+            "start_m": 4377.647918417225,
+            "apex_m": 4471.582971147141,
+            "end_m": 4565.632799336009,
+            "length_m": 187.98488091878426,
+            "apex_start_m": 4445.586995836792,
+            "apex_end_m": 4497.578946457489,
+            "angle_deg": 59.578386784369755,
+            "curvature_1pm": 0.006666666666666821,
+            "radius_m": 149.99999999999653
+          }
+        ],
+        "sectors_origin": "track",
+        "corners_origin": "detected"
+      }
+    },
+    {
+      "id": "car04",
+      "run_id": "607db58a59fa7f4e",
+      "status": "finished",
+      "vehicle": {
+        "id": "touring_race",
+        "name": "Touring Race",
+        "mass_kg": 1280.0,
+        "wheel_radius_m": 0.34,
+        "aerodynamics": {
+          "drag_coefficient": 0.48,
+          "frontal_area_m2": 2.05,
+          "downforce_coefficient": 1.2
+        },
+        "tires": {
+          "friction_coefficient": 1.42,
+          "longitudinal_friction_ratio": 1.05,
+          "rolling_resistance_coefficient": 0.013
+        },
+        "engine": {
+          "max_power_kw": 380.0,
+          "power_curve": [
+            [
+              2500,
+              0.28
+            ],
+            [
+              4000,
+              0.52
+            ],
+            [
+              5500,
+              0.77
+            ],
+            [
+              6500,
+              0.92
+            ],
+            [
+              7500,
+              1.0
+            ],
+            [
+              8500,
+              0.97
+            ]
+          ]
+        },
+        "transmission": {
+          "efficiency": 0.93,
+          "gear_ratios": [
+            2.75,
+            2.05,
+            1.6,
+            1.3,
+            1.1,
+            0.95
+          ],
+          "final_drive_ratio": 3.6,
+          "driven_load_fraction": 0.6
+        },
+        "brakes": {
+          "max_force_n": 26000.0
+        },
+        "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+        "chassis": {
+          "wheelbase_m": 2.65,
+          "center_of_gravity_height_m": 0.42,
+          "front_weight_fraction": 0.46,
+          "front_downforce_fraction": 0.44,
+          "front_drive_fraction": 0.0,
+          "front_brake_fraction": 0.67,
+          "tire_load_sensitivity": 0.12,
+          "tire_reference_load_n": 3140.0
+        },
+        "setup": {
+          "downforce_coefficient": [
+            0.7,
+            1.6
+          ],
+          "induced_drag_factor": 0.07,
+          "final_drive_ratio": [
+            2.88,
+            4.5
+          ],
+          "front_brake_fraction": [
+            0.55,
+            0.8
+          ]
+        },
+        "body": {
+          "length_m": 4.65,
+          "width_m": 1.95
+        },
+        "reserved": {
+          "gear_shift_time_s": 0.05
+        }
+      },
+      "driver": {
+        "id": "racer_rookie",
+        "name": "Argile",
+        "description": "Débutant. Son rythme change beaucoup d'un tour à l'autre et ses freinages sont imprécis.",
+        "grip_usage": 0.93,
+        "grip_variation": 0.02,
+        "braking_precision_s": 0.05,
+        "reaction_time_s": 0.26,
+        "command_time_s": 0.3,
+        "lateral_precision_m": 0.25,
+        "mistake_probability": 0.02,
+        "mistake_delay_s": 0.15,
+        "seed": 44,
+        "braking_bias_s": 0.0,
+        "pace_variation": 0.03,
+        "pace_memory": 0.6,
+        "race": {
+          "following_time_s": 0.65,
+          "minimum_gap_m": 2.0,
+          "overtaking_lead_m": 2.0,
+          "start_reaction_s": 0.32,
+          "start_variation_s": 0.06
+        }
+      },
+      "physics_model_version": "2.0.0",
+      "driver_model_version": "1.2.0",
+      "seed": 1878454629,
+      "start_delay_s": 0.0,
+      "trajectory": null,
+      "completed_laps": 1,
+      "finish_s": 90.34498151471183,
+      "total_time_s": 87.26198116196194,
+      "layout": {
+        "track_id": "fast",
+        "length_m": 4822.612131230305,
+        "sectors": [
+          {
+            "number": 1,
+            "start_m": 0.0,
+            "end_m": 1640.0
+          },
+          {
+            "number": 2,
+            "start_m": 1640.0,
+            "end_m": 3275.0
+          },
+          {
+            "number": 3,
+            "start_m": 3275.0,
+            "end_m": 4822.612131230305
+          }
+        ],
+        "corners": [
+          {
+            "number": 1,
+            "id": "t1",
+            "name": "Virage 1",
+            "direction": "right",
+            "start_m": 267.97844726720336,
+            "apex_m": 366.4598858151988,
+            "end_m": 464.9626044001849,
+            "length_m": 196.98415713298152,
+            "apex_start_m": 338.6509423906281,
+            "apex_end_m": 394.26882923976973,
+            "angle_deg": 79.66675454729948,
+            "curvature_1pm": 0.008333333333333401,
+            "radius_m": 119.99999999999903
+          },
+          {
+            "number": 2,
+            "id": "t2",
+            "name": "Virage 2",
+            "direction": "left",
+            "start_m": 738.4406093538421,
+            "apex_m": 841.884542638225,
+            "end_m": 945.4239622803759,
+            "length_m": 206.98335292653383,
+            "apex_start_m": 812.2551576460066,
+            "apex_end_m": 871.5139276304433,
+            "angle_deg": 33.952774192447265,
+            "curvature_1pm": 0.003333333333333438,
+            "radius_m": 299.99999999999056
+          },
+          {
+            "number": 3,
+            "id": "t3",
+            "name": "Virage 3",
+            "direction": "right",
+            "start_m": 1172.9056665836922,
+            "apex_m": 1290.6049130832946,
+            "end_m": 1408.3867275218504,
+            "length_m": 235.48106093815818,
+            "apex_start_m": 1256.8631100747057,
+            "apex_end_m": 1324.3467160918835,
+            "angle_deg": 64.44209685179875,
+            "curvature_1pm": 0.005555555555555591,
+            "radius_m": 179.99999999999883
+          },
+          {
+            "number": 4,
+            "id": "t4",
+            "name": "Virage 4",
+            "direction": "right",
+            "start_m": 1870.8495329736472,
+            "apex_m": 1955.8793228660732,
+            "end_m": 2040.8358614640374,
+            "length_m": 169.98632849039018,
+            "apex_start_m": 1932.3659244828052,
+            "apex_end_m": 1979.3927212493406,
+            "angle_deg": 89.81456595806621,
+            "curvature_1pm": 0.01111111111111146,
+            "radius_m": 89.99999999999717
+          },
+          {
+            "number": 5,
+            "id": "t5",
+            "name": "Virage 5",
+            "direction": "left",
+            "start_m": 2897.766940971475,
+            "apex_m": 2947.4717809888034,
+            "end_m": 2997.258939117321,
+            "length_m": 99.49199814584608,
+            "apex_start_m": 2934.7467763757986,
+            "apex_end_m": 2960.1967856018086,
+            "angle_deg": 39.76849410598274,
+            "curvature_1pm": 0.00909090909090915,
+            "radius_m": 109.99999999999929
+          },
+          {
+            "number": 6,
+            "id": "t6",
+            "name": "Virage 6",
+            "direction": "right",
+            "start_m": 3034.255963553465,
+            "apex_m": 3113.0517245347223,
+            "end_m": 3191.7432973019145,
+            "length_m": 157.4873337484496,
+            "apex_start_m": 3090.719534589305,
+            "apex_end_m": 3135.383914480139,
+            "angle_deg": 69.79310351764919,
+            "curvature_1pm": 0.00909090909090915,
+            "radius_m": 109.99999999999929
+          },
+          {
+            "number": 7,
+            "id": "t7",
+            "name": "Virage 7",
+            "direction": "right",
+            "start_m": 3360.729706212949,
+            "apex_m": 3527.9690213558656,
+            "end_m": 3695.202805507276,
+            "length_m": 334.47309929432686,
+            "apex_start_m": 3477.729204229712,
+            "apex_end_m": 3578.2088384820195,
+            "angle_deg": 69.08470763610441,
+            "curvature_1pm": 0.004000000000000115,
+            "radius_m": 249.99999999999284
+          },
+          {
+            "number": 8,
+            "id": "t8",
+            "name": "Virage 8",
+            "direction": "right",
+            "start_m": 4377.647918417225,
+            "apex_m": 4471.582971147141,
+            "end_m": 4565.632799336009,
+            "length_m": 187.98488091878426,
+            "apex_start_m": 4445.586995836792,
+            "apex_end_m": 4497.578946457489,
+            "angle_deg": 59.578386784369755,
+            "curvature_1pm": 0.006666666666666821,
+            "radius_m": 149.99999999999653
+          }
+        ],
+        "sectors_origin": "track",
+        "corners_origin": "detected"
+      }
+    }
+  ],
+  "columns": [
+    {
+      "name": "time_s",
+      "unit": "s",
+      "description": "Horloge commune, nulle au départ des premières voitures"
+    },
+    {
+      "name": "car",
+      "unit": "",
+      "description": "Identifiant de la voiture"
+    },
+    {
+      "name": "lap",
+      "unit": "1",
+      "description": "Tour en cours, à partir de 1 ; l'élan appartient au premier"
+    },
+    {
+      "name": "x_m",
+      "unit": "m",
+      "description": "Position X de la voiture"
+    },
+    {
+      "name": "y_m",
+      "unit": "m",
+      "description": "Position Y de la voiture"
+    },
+    {
+      "name": "track_distance_m",
+      "unit": "m",
+      "description": "Position le long de l'axe du circuit, commune aux voitures"
+    },
+    {
+      "name": "lateral_offset_m",
+      "unit": "m",
+      "description": "Écart à l'axe du circuit, positif à gauche"
+    },
+    {
+      "name": "progress_m",
+      "unit": "m",
+      "description": "Position le long de l'axe depuis le départ, tours compris"
+    },
+    {
+      "name": "driven_m",
+      "unit": "m",
+      "description": "Distance réellement parcourue par la voiture"
+    },
+    {
+      "name": "speed_mps",
+      "unit": "m/s",
+      "description": "Vitesse"
+    },
+    {
+      "name": "acceleration_mps2",
+      "unit": "m/s²",
+      "description": "Accélération longitudinale"
+    },
+    {
+      "name": "heading_rad",
+      "unit": "rad",
+      "description": "Cap de la voiture, sens trigonométrique depuis l'axe X"
+    }
+  ],
+  "runtime": {
+    "exported_at": "2026-12-29T15:28:20+00:00",
+    "compute_time_s": 1.9631773999999496,
+    "python": "3.12.16",
+    "numpy": "2.5.5"
+  }
+}

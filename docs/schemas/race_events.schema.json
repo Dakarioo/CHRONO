@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/race_events.schema.json",
-  "title": "CHRONO, événements d'une course (race_events.json), version 1.0.0",
+  "title": "CHRONO, événements d'une course (race_events.json), version 1.1.0",
   "type": "object",
   "additionalProperties": false,
   "required": ["format", "version", "race_id", "events"],

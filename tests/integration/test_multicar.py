@@ -347,7 +347,7 @@ def test_the_laps_in_a_row_can_be_analysed(race: MultiCarResult) -> None:
 def test_the_export(race: MultiCarResult, tmp_path: Path) -> None:
     race.export(tmp_path)
     data = json.loads((tmp_path / "multicar.json").read_text(encoding="utf-8"))
-    assert (data["format"], data["version"]) == ("chrono-multicar", "1.1.0")
+    assert (data["format"], data["version"]) == ("chrono-multicar", "1.2.0")
     assert data["interactions"] is False
     assert [car["id"] for car in data["cars"]] == [car.id for car in race.cars]
     with (tmp_path / "positions.csv").open(encoding="utf-8", newline="") as file:

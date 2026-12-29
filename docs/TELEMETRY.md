@@ -13,7 +13,7 @@ export précédent dans le même dossier est remplacé.
 | `analyze` | `analysis.json`, `parts.csv` | `chrono-analysis` 1.0.0 |
 | `diagnose` | `diagnosis.json`, `findings.csv` ; avec `--causes`, `counterfactual.json` et `counterfactual_zones.csv` ; avec `--setup`, `setup_findings.json` | `chrono-diagnosis`, `chrono-counterfactual` 1.0.0 |
 | `engineer` | `report.json`, `report.md` | `chrono-report` 1.0.0 |
-| `multicar` | `multicar.json`, `positions.csv`, `laps.csv`, `events.csv` | `chrono-multicar` 1.0.0 |
+| `multicar` | `multicar.json`, `positions.csv`, `laps.csv`, `events.csv` | `chrono-multicar` 1.2.0 |
 
 Chaque fichier JSON porte aussi la version de CHRONO et celle du modèle physique utilisé. Le fichier
 `vehicle.json` d'un réglage et le fichier `trajectory.json` d'une ligne servent d'entrée aux autres
@@ -148,7 +148,8 @@ sur tous les tours.
 - `laps.csv` : temps, secteurs, validité, nombre d'erreurs, vitesse maximale et écart quadratique moyen à
   la ligne, un tour par ligne. Un tour abandonné n'a pas de temps.
 - `zones.csv` : temps de chaque virage et de chaque ligne droite, un tour par ligne.
-- `events.csv` : une erreur par ligne, avec le virage, la distance et l'ampleur.
+- `events.csv` : une erreur par ligne, avec la zone de freinage, la distance, l'ampleur et le numéro du virage sur la
+  carte (`track_corner`).
 - `engine/` : export du tour du moteur sur la même ligne, référence des diagnostics.
 - `lap_007.csv` : télémétrie du tour 7. Par défaut, seul le meilleur tour est écrit ;
   `--telemetry all` les écrit tous.
@@ -185,7 +186,7 @@ Une ligne toutes les 0,05 s, plus une dernière sur la ligne d'arrivée.
 | `grip_margin` | 1 | Part de l'adhérence restée libre : 1 - grip_usage |
 | `gear` | 1 | Rapport qui donne la plus grande force à cette vitesse |
 | `engine_speed_rpm` | tr/min | Régime moteur sur ce rapport |
-| `corner` | 1 | Rang du virage en cours, compté depuis le début du tour |
+| `corner` | 1 | Rang de la zone de freinage en cours, compté depuis le début du tour |
 | `event` | texte | slide : adhérence dépassée ; off_track : hors piste ; vide sinon |
 
 **Grandeurs absentes.** L'angle du volant, les angles de dérive, la pression des freins, la position des

@@ -29,7 +29,6 @@ Rien de ce qui suit n'est implémenté. Le détail de la phase 06 est dans
 | Sujet | Intérêt |
 | --- | --- |
 | Identité visuelle du lecteur | Apparence actuelle provisoire |
-| Tours de retard provisoires en fin de course, numéro de virage des tentatives | [Deux défauts trouvés en phase 05](../reports/PHASE_05_REPORT.md#26-problèmes-rencontrés) |
 | Usure des pneus, carburant, arrêts, stratégie | Des courses qui évoluent |
 | Défense, dépassement par l'extérieur, perte d'appui derrière une voiture | Interactions plus fidèles |
 | Course sur une trajectoire optimisée | Les courses suivent l'axe du circuit |

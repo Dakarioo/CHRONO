@@ -1,6 +1,6 @@
 """Files written by older versions stay readable.
 
-``tests/data/v0.2.0`` and ``tests/data/v0.3.0`` were written by these versions.
+``tests/data/v0.2.0``, ``v0.3.0`` and ``v0.5.0`` were written by these versions.
 """
 
 from __future__ import annotations
@@ -16,6 +16,7 @@ from chrono import (
     CarEntry,
     SimulationSettings,
     load_driver,
+    load_race,
     load_track,
     load_vehicle,
     read_multicar,
@@ -25,12 +26,17 @@ from chrono import (
     track_layout,
 )
 from chrono.core.errors import ConfigurationError
+from chrono.racing.export import read_race
+from chrono.replay import check_replay, prepare_replay, read_replay
 from chrono.telemetry import compare_laps, lap_trace
 from chrono.telemetry.trace import read_context
 from chrono.trajectories import load_path
 
 OLD = Path(__file__).parents[1] / "data" / "v0.2.0"
 OLD_CARS = Path(__file__).parents[1] / "data" / "v0.3.0" / "multicar"
+OLD_RACE = Path(__file__).parents[1] / "data" / "v0.5.0" / "race"
+#: Package prepared from this race by the same version.
+OLD_PACKAGE = Path(__file__).parents[2] / "replay" / "tests" / "fixtures" / "format_1_0"
 SCHEMAS = Path(__file__).parents[2] / "docs" / "schemas"
 
 
@@ -86,6 +92,39 @@ def test_the_schemas_accept_the_old_files(name: str, file: str) -> None:
     schema = json.loads((SCHEMAS / f"{name}.schema.json").read_text(encoding="utf-8"))
     data = json.loads((OLD / file / f"{name}.json").read_text(encoding="utf-8"))
     jsonschema.validate(data, schema)
+
+
+def test_a_race() -> None:
+    """Read as it was written. Run again, it is the same race, with the corners of the map."""
+    before = read_race(OLD_RACE)
+    assert (before.result["version"], before.result["chrono_version"]) == ("1.0.0", "0.5.0")
+    events = json.loads((OLD_RACE / "race_events.json").read_text(encoding="utf-8"))
+    for name, data in (("race_result", before.result), ("race_events", events)):
+        schema = json.loads((SCHEMAS / f"{name}.schema.json").read_text(encoding="utf-8"))
+        jsonschema.validate(data, schema)
+    race = load_race(OLD_RACE)
+    result = race.run()
+    assert (result.race_id, result.digest) == (before.result["race_id"], before.result["digest"])
+    corners = [(attempt.braking_zone, attempt.corner) for attempt in result.attempts]
+    assert corners == [(2, 3), (3, 4), (4, 5)]
+    old = before.result["attempts"]
+    assert [attempt["corner"] for attempt in old] == [zone for zone, _ in corners]
+    assert not any("braking_zone" in attempt for attempt in old)
+
+
+def test_the_package_of_an_old_race(tmp_path: Path) -> None:
+    """An old race can be prepared today, and a package prepared by then can still be read."""
+    prepare_replay(OLD_RACE, tmp_path / "package")
+    manifest = read_replay(tmp_path / "package").manifest
+    assert (manifest["version"], manifest["race"]["format_version"]) == ("1.1.0", "1.0.0")
+    assert read_replay(OLD_PACKAGE).manifest["version"] == "1.0.0"
+    for package in (tmp_path / "package", OLD_PACKAGE):
+        checks = check_replay(package, OLD_RACE)
+        assert [check.name for check in checks if not check.passed] == []
+        for name in ("laps", "manifest", "track"):
+            path = SCHEMAS / f"replay_{name}.schema.json"
+            data = json.loads((package / f"{name}.json").read_text(encoding="utf-8"))
+            jsonschema.validate(data, json.loads(path.read_text(encoding="utf-8")))
 
 
 def test_several_cars() -> None:

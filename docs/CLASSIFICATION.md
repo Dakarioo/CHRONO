@@ -21,21 +21,25 @@ voitures est celui de leurs passages sur la dernière ligne franchie par celle d
 | Champ de l'historique | Sens |
 | --- | --- |
 | `gap_leader_s`, `gap_ahead_s`, `gap_behind_s` | Écarts en secondes au meneur, à la voiture précédente et à la suivante |
-| `laps_down` | Tours entiers de retard |
+| `laps_down` | Tours de retard sur le meneur |
 | `behind_leader_m` | Retard en mètres, tours compris |
 | `progress_m` | Distance depuis la ligne, négative sur la grille |
 
 L'historique est enregistré toutes les secondes (`history_s`).
 
-**Deux précautions de lecture.**
+**Précaution de lecture.** L'écart au leader d'une voiture date de son passage sur sa dernière ligne de chronométrage.
+Deux voitures côte à côte n'ont pas forcément franchi la même : leurs écarts peuvent donc différer de quelques dixièmes
+de l'ordre du classement.
 
-- L'écart au leader d'une voiture date de son passage sur sa dernière ligne de chronométrage. Deux voitures côte à côte
-  n'ont pas forcément franchi la même : leurs écarts peuvent donc différer de quelques dixièmes de l'ordre du classement.
-- `laps_down` divise un retard en mètres par la longueur du tour. Après l'arrivée, une voiture qui a fini avec un tour de
-  moins est à 1 987,5 m du leader sur un circuit de 1 987,9 m : l'historique lui donne 0 tour de retard au lieu de 1.
-  **Seul le classement final fait foi** pour les voitures arrivées. Ce défaut a été trouvé en phase 05 et n'est pas
-  corrigé :
-  [rapport](../reports/PHASE_05_REPORT.md#26-problèmes-rencontrés).
+**Tours de retard.** Ils se comptent de deux façons :
+
+- **en course**, le nombre de tours entiers entre la voiture et le meneur, à la distance. Une voiture juste derrière n'a
+  donc pas un tour de retard au moment où le meneur passe la ligne ;
+- **arrivée ou arrêtée**, la différence des tours terminés, comme dans le classement final. Le dernier relevé et le
+  résultat donnent toujours la même valeur.
+
+Dans les exports au format 1.0.0, la première règle servait partout : une voiture arrivée avec un tour de moins pouvait
+y avoir 0 tour de retard.
 
 ## Arrivée
 

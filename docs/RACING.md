@@ -155,9 +155,29 @@ même si les fichiers d'origine ont changé. `read_race` relit un dossier et ref
 Pour voir la course, `chrono replay prepare` transforme ce dossier en [paquet](REPLAY_FORMAT.md) pour
 [CHRONO Replay](REPLAY.md). Il faut les positions, dans n'importe lequel des trois formats.
 
-`corner`, dans les tentatives et dans `events.csv`, est le rang du virage **parmi ceux où le pilote freine**. Sur un
-circuit qui a un virage pris à fond, comme `fast`, ce n'est pas le numéro de `chrono corners`. Pour situer une
-tentative, utiliser sa distance.
+### Numéro d'un virage et zone de freinage
+
+Un virage pris à fond a un numéro sur la carte, mais aucune zone de freinage. Sur le circuit `fast`, la deuxième zone de
+freinage est ainsi le virage 3. Les exports donnent les deux :
+
+| Où | Numéro de la carte (`chrono corners`) | Rang de la zone de freinage |
+| --- | --- | --- |
+| Tentatives et leurs événements | `corner` | `braking_zone` |
+| `events.csv`, erreurs des pilotes | `track_corner`, vide en ligne droite | `corner` |
+
+`events.csv` garde les noms des [sessions](TELEMETRY.md), où `corner` était déjà le rang.
+
+### Version 1.1.0 du format
+
+- **`corner` d'une tentative** : en 1.0.0, c'était le rang de la zone de freinage. Ce rang s'appelle maintenant
+  `braking_zone`.
+- **`laps_down` de l'historique** : une voiture arrivée ou arrêtée compte ses tours terminés, comme dans le classement
+  final. En 1.0.0, il pouvait manquer un tour.
+- **Le reste ne change pas** : mêmes positions, mêmes temps, même empreinte. L'empreinte compte toujours un virage par
+  sa zone de freinage, donc une course 1.0.0 refaite avec `chrono race replay` redonne la sienne.
+
+`read_race` lit les deux versions sans rien convertir. Une valeur d'un ancien export garde son ancien sens : regarder
+`version`, ou la présence de `braking_zone`.
 
 ## Effet du trafic sur un tour
 

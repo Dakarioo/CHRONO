@@ -77,9 +77,8 @@ export const carLabel = (race: Race, id: string): string => `n° ${carNamed(race
 /**
  * Place on the track, from a distance along the lap.
  *
- * The exports also give a `corner` for the attempts and the mistakes, but it is the rank among the
- * corners where that driver brakes. On a track with a bend taken flat out, it is not the number of
- * the corner on the map. The distance has no such ambiguity.
+ * It reads the same for all the versions of the format. In the version 1.0, the `corner` of an
+ * attempt was the rank of the braking zone: see `aimedCorner`.
  */
 export function whereabouts(race: Race, place: number): string {
   const { corners, length_m } = race.track;
@@ -92,6 +91,17 @@ export function whereabouts(race: Race, place: number): string {
   const last = corners.reduce((a, b) => (after(a.end_m) <= after(b.end_m) ? a : b));
   const next = corners[(corners.indexOf(last) + 1) % corners.length];
   return `entre les virages ${last.number} et ${next.number}`;
+}
+
+/**
+ * Corner at which an attempt aims, or `null` if the package does not say it.
+ *
+ * The packages of the version 1.0 only have the rank of the braking zone. On a track with a bend
+ * taken flat out, it is not the number of the corner on the map: better say nothing.
+ */
+export function aimedCorner(race: Race, attempt: Attempt) {
+  if (attempt.braking_zone === null) return null;
+  return race.track.corners.find((corner) => corner.number === attempt.corner) ?? null;
 }
 
 /** `3`, or `3 (Parabolique)` when the track names its corners. */

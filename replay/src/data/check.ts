@@ -40,6 +40,11 @@ export function nullable<T>(read: Reader<T>): Reader<T | null> {
   return (value, path) => (value === null ? null : read(value, path));
 }
 
+/** A field that the older versions of the format do not have. */
+export function optional<T>(read: Reader<T>): Reader<T | null> {
+  return (value, path) => (value === undefined || value === null ? null : read(value, path));
+}
+
 export function list<T>(read: Reader<T>): Reader<T[]> {
   return (value, path) =>
     Array.isArray(value)

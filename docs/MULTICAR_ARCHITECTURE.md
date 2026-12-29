@@ -129,6 +129,9 @@ n'est gardée que si la simulation est créée avec `telemetry=True`.
 `"interactions"` vaut `true` dans le dossier d'une course et `false` ailleurs. Rien n'est retiré : `read_multicar` relit
 les exports 1.0.0, où le cap est absent, et accepte aussi les positions compressées ou binaires d'une course.
 
+**Version 1.2.0.** Elle ajoute à `events.csv` la colonne `track_corner`, le numéro du virage sur la carte, vide en ligne
+droite. `corner` reste le rang de la zone de freinage.
+
 ## Coût
 
 | Voitures | Préparation | 2 tours, 137 à 170 s simulées | Mémoire |

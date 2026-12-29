@@ -30,7 +30,7 @@ Ouvrir ensuite l'adresse affichée, `http://localhost:5173/`. Deux courses sont 
 | Course | Voitures | Tours | Durée | Taille | Contenu |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Course courte (`sprint`) | 8 | 5 | 5 min 34 s | 0,42 Mo | Départ, neuf dépassements réussis, dont six sur des attardés |
-| Course complète (`full_race`) | 20 | 10 | 11 min 30 s | 1,62 Mo | 141 dépassements, dont 106 sur des attardés, 12 tentatives sans succès, 4 sorties de piste |
+| Course complète (`full_race`) | 20 | 10 | 11 min 30 s | 1,63 Mo | 141 dépassements, dont 106 sur des attardés, 12 tentatives sans succès, 4 sorties de piste |
 
 Aucune ne contient d'abandon ni de contact : le moteur n'en a pas produit dans ces deux courses. Pour voir des
 abandons, simuler [incidents.yaml](../examples/races/incidents.yaml).
@@ -109,14 +109,13 @@ L'interpolation a été comparée à des courses enregistrées tous les centièm
 de [1,1 cm](REPLAY_DEVELOPMENT.md#interpolation). C'est une aide visuelle, pas une simulation. Rien n'est affiché avant
 le premier relevé d'une voiture ni après le dernier.
 
-### Deux particularités du moteur
+### Deux particularités
 
 - **Une voiture arrivée disparaît.** Le moteur la retire à son dernier passage sur la ligne. Elle reste dans le
   classement.
-- **Classement provisoire en fin de course.** Une voiture qui finit avec un tour de moins peut afficher un temps au lieu
-  de « +1 tour » une fois arrivée : le moteur enregistre alors 0 tour de retard. Le lecteur montre la valeur enregistrée
-  et renvoie aux résultats, qui sont justes. Voir
-  [CLASSIFICATION.md](CLASSIFICATION.md#écarts).
+- **Paquets d'avant la version 1.1.** Une voiture arrivée avec un tour de moins peut y afficher un temps au lieu de
+  « +1 tour » : le lecteur montre la valeur enregistrée. Il suffit de refaire la course pour l'avoir juste. Voir
+  [RACING.md](RACING.md#version-110-du-format).
 
 ## Limites
 

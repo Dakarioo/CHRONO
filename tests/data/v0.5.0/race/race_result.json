@@ -1,0 +1,1180 @@
+{
+  "format": "chrono-race",
+  "version": "1.0.0",
+  "chrono_version": "0.5.0",
+  "race_model_version": "1.0.0",
+  "race_id": "d30a6d8859add512",
+  "digest": "ef88bd49064674ef",
+  "track": {
+    "id": "fast",
+    "name": "Rapide",
+    "length_m": 4822.612131230305
+  },
+  "laps": 1,
+  "race_time_s": 113.89,
+  "classification": [
+    {
+      "position": 1,
+      "car": "car03",
+      "number": 3,
+      "driver": "racer_patient",
+      "vehicle": "prototype",
+      "grid": 3,
+      "status": "finished",
+      "laps": 1,
+      "total_time_s": 81.24946206976905,
+      "gap_s": 0.0,
+      "laps_down": 0,
+      "best_lap_s": 81.24946206976905,
+      "best_lap": 1,
+      "overtakes": 3,
+      "lapped_cars_passed": 0,
+      "attempts": 3
+    },
+    {
+      "position": 2,
+      "car": "car02",
+      "number": 2,
+      "driver": "racer_bold",
+      "vehicle": "touring_race",
+      "grid": 2,
+      "status": "finished",
+      "laps": 1,
+      "total_time_s": 87.83936549404163,
+      "gap_s": 6.589903424272578,
+      "laps_down": 0,
+      "best_lap_s": 87.83936549404163,
+      "best_lap": 1,
+      "overtakes": 0,
+      "lapped_cars_passed": 0,
+      "attempts": 0
+    },
+    {
+      "position": 3,
+      "car": "car04",
+      "number": 4,
+      "driver": "racer_rookie",
+      "vehicle": "touring_race",
+      "grid": 4,
+      "status": "finished",
+      "laps": 1,
+      "total_time_s": 90.34498151471183,
+      "gap_s": 9.09551944494278,
+      "laps_down": 0,
+      "best_lap_s": 90.34498151471183,
+      "best_lap": 1,
+      "overtakes": 0,
+      "lapped_cars_passed": 0,
+      "attempts": 0
+    },
+    {
+      "position": 4,
+      "car": "car01",
+      "number": 1,
+      "driver": "racer_steady",
+      "vehicle": "club_sport",
+      "grid": 1,
+      "status": "finished",
+      "laps": 1,
+      "total_time_s": 113.88382215141746,
+      "gap_s": 32.63436008164841,
+      "laps_down": 0,
+      "best_lap_s": 113.88382215141746,
+      "best_lap": 1,
+      "overtakes": 0,
+      "lapped_cars_passed": 0,
+      "attempts": 0
+    }
+  ],
+  "statistics": {
+    "starters": 4,
+    "finished": 4,
+    "retired": 0,
+    "attempts": {
+      "success": 3,
+      "abandoned": 0,
+      "cancelled": 0,
+      "unfinished": 0
+    },
+    "lapping_attempts": 0,
+    "position_changes": {
+      "overtake": 3,
+      "start": 3
+    },
+    "safety_braking": 0,
+    "off_track": 0,
+    "contacts": 0,
+    "closest_m": 0.7709458886682987,
+    "closest_s": 38.08,
+    "closest_cars": [
+      "car03",
+      "car04"
+    ]
+  },
+  "attempts": [
+    {
+      "id": 1,
+      "attacker": "car03",
+      "target": "car01",
+      "kind": "straight",
+      "side": "right",
+      "corner": 2,
+      "lapping": false,
+      "started_s": 17.7,
+      "start_m": 462.0077201925204,
+      "start_gap_m": 32.178941783835114,
+      "attacker_speed_mps": 35.809108983193894,
+      "target_speed_mps": 38.44873474197579,
+      "foreseen_lead_m": 204.2377777240473,
+      "level_s": 21.1,
+      "ended_s": 21.400000000000002,
+      "end_m": 655.156486853298,
+      "end_speed_mps": 64.57325236846422,
+      "target_end_speed_mps": 44.847919135462305,
+      "outcome": "success",
+      "reason": "clear_ahead"
+    },
+    {
+      "id": 2,
+      "attacker": "car03",
+      "target": "car04",
+      "kind": "braking",
+      "side": "right",
+      "corner": 3,
+      "lapping": false,
+      "started_s": 31.3,
+      "start_m": 1405.6229701620352,
+      "start_gap_m": 82.27180291407763,
+      "attacker_speed_mps": 72.4709798111277,
+      "target_speed_mps": 60.219124473349204,
+      "foreseen_lead_m": 5.51242752393523,
+      "level_s": 37.7,
+      "ended_s": 38.7,
+      "end_m": 1928.114794060679,
+      "end_speed_mps": 41.07033541962629,
+      "target_end_speed_mps": 35.57464211149887,
+      "outcome": "success",
+      "reason": "clear_ahead"
+    },
+    {
+      "id": 3,
+      "attacker": "car03",
+      "target": "car02",
+      "kind": "straight",
+      "side": "left",
+      "corner": 4,
+      "lapping": false,
+      "started_s": 43.0,
+      "start_m": 2110.466892482474,
+      "start_gap_m": 30.662556880648935,
+      "attacker_speed_mps": 48.055723459077754,
+      "target_speed_mps": 51.104384486256514,
+      "foreseen_lead_m": 43.91803945551419,
+      "level_s": 48.800000000000004,
+      "ended_s": 49.4,
+      "end_m": 2535.3158356033614,
+      "end_speed_mps": 78.2278786238502,
+      "target_end_speed_mps": 67.69322017479759,
+      "outcome": "success",
+      "reason": "clear_ahead"
+    }
+  ],
+  "contacts": [],
+  "cars": [
+    {
+      "id": "car01",
+      "reaction_s": 0.2062187073702339,
+      "laps": [
+        {
+          "lap": 1,
+          "lap_time_s": 113.88382215141746,
+          "behind_s": 10.699999999999998,
+          "held_s": 0.0,
+          "slipstream_s": 0.33999999999999986,
+          "aside_s": 0.0,
+          "beside_s": 9.000000000000002,
+          "danger_s": 0.0,
+          "attempts": [],
+          "attacked": [
+            1
+          ],
+          "zones": [
+            [
+              "behind",
+              10.453226222189999,
+              203.8231548882626
+            ],
+            [
+              "slipstream",
+              167.22281655700198,
+              179.3872840826663
+            ],
+            [
+              "beside",
+              174.3420022457266,
+              285.52574785507744
+            ],
+            [
+              "beside",
+              498.0410605847394,
+              765.2125587064912
+            ],
+            [
+              "behind",
+              635.2982875777868,
+              804.126387329362
+            ]
+          ],
+          "kind": "influenced"
+        }
+      ]
+    },
+    {
+      "id": "car02",
+      "reaction_s": 0.2127107106189574,
+      "laps": [
+        {
+          "lap": 1,
+          "lap_time_s": 87.83936549404163,
+          "behind_s": 11.999999999999996,
+          "held_s": 0.0,
+          "slipstream_s": 3.990000000000002,
+          "aside_s": 0.0,
+          "beside_s": 16.700000000000003,
+          "danger_s": 0.0,
+          "attempts": [],
+          "attacked": [
+            3
+          ],
+          "zones": [
+            [
+              "behind",
+              0.0,
+              10.977947372287547
+            ],
+            [
+              "beside",
+              192.07289126570774,
+              271.2914645613591
+            ],
+            [
+              "beside",
+              1885.850958209441,
+              2101.5537701404705
+            ],
+            [
+              "beside",
+              2146.2591442233997,
+              2760.0735783675127
+            ],
+            [
+              "behind",
+              2488.291110362331,
+              3061.382349526473
+            ],
+            [
+              "slipstream",
+              2741.3222704465684,
+              2965.842222818844
+            ]
+          ],
+          "kind": "influenced"
+        }
+      ]
+    },
+    {
+      "id": "car03",
+      "reaction_s": 0.22795794604316977,
+      "laps": [
+        {
+          "lap": 1,
+          "lap_time_s": 81.24946206976905,
+          "behind_s": 40.60000000000001,
+          "held_s": 23.62,
+          "slipstream_s": 18.17,
+          "aside_s": 28.300000000000004,
+          "beside_s": 0.0,
+          "danger_s": 0.0,
+          "attempts": [
+            1,
+            2,
+            3
+          ],
+          "attacked": [],
+          "zones": [
+            [
+              "slipstream",
+              0.0,
+              139.46629665303868
+            ],
+            [
+              "held",
+              0.0,
+              99.31493295278517
+            ],
+            [
+              "behind",
+              0.0,
+              636.017391093339
+            ],
+            [
+              "aside",
+              139.04151315201446,
+              211.12352235607568
+            ],
+            [
+              "held",
+              139.46629665303868,
+              462.3659794096158
+            ],
+            [
+              "slipstream",
+              252.19480937567576,
+              503.5114897228975
+            ],
+            [
+              "aside",
+              465.6257358143028,
+              829.2739120112353
+            ],
+            [
+              "held",
+              1150.2446609809886,
+              1171.77258433539
+            ],
+            [
+              "behind",
+              1233.8772394317502,
+              2488.8144843716127
+            ],
+            [
+              "held",
+              1244.604352050125,
+              1406.3476766591764
+            ],
+            [
+              "aside",
+              1412.8805424395537,
+              2073.38001910567
+            ],
+            [
+              "held",
+              1768.1505970642313,
+              1783.8833965522238
+            ],
+            [
+              "held",
+              1784.7016009728588,
+              1814.740804096266
+            ],
+            [
+              "held",
+              1928.9620872766577,
+              2110.9477240821006
+            ],
+            [
+              "slipstream",
+              2057.178825193008,
+              2169.90468217645
+            ],
+            [
+              "aside",
+              2115.310739219264,
+              2803.8517138253615
+            ]
+          ],
+          "kind": "hindered"
+        }
+      ]
+    },
+    {
+      "id": "car04",
+      "reaction_s": 0.3469712844028756,
+      "laps": [
+        {
+          "lap": 1,
+          "lap_time_s": 90.34498151471183,
+          "behind_s": 61.900000000000006,
+          "held_s": 10.090000000000003,
+          "slipstream_s": 31.070000000000004,
+          "aside_s": 0.0,
+          "beside_s": 21.299999999999997,
+          "danger_s": 0.0,
+          "attempts": [],
+          "attacked": [
+            2
+          ],
+          "zones": [
+            [
+              "slipstream",
+              0.0,
+              157.27452824650385
+            ],
+            [
+              "behind",
+              0.0,
+              3147.346850697749
+            ],
+            [
+              "held",
+              0.0,
+              98.78698973087513
+            ],
+            [
+              "held",
+              129.81375026636584,
+              276.8321658094092
+            ],
+            [
+              "slipstream",
+              170.03920621817653,
+              649.7109005615838
+            ],
+            [
+              "beside",
+              187.64499108606515,
+              360.960006717617
+            ],
+            [
+              "slipstream",
+              1168.9297904450002,
+              1361.4059609367914
+            ],
+            [
+              "beside",
+              1493.929809607237,
+              2048.0101345668986
+            ],
+            [
+              "slipstream",
+              1817.7253501526761,
+              2135.536420734926
+            ],
+            [
+              "held",
+              2020.9690868027167,
+              2091.9236786370498
+            ],
+            [
+              "beside",
+              2096.063539199376,
+              2490.023718981367
+            ],
+            [
+              "slipstream",
+              2881.32513675773,
+              2964.2756875643986
+            ],
+            [
+              "slipstream",
+              3037.2023047492767,
+              3052.31588494994
+            ]
+          ],
+          "kind": "hindered"
+        }
+      ]
+    }
+  ],
+  "columns": [
+    {
+      "name": "time_s",
+      "unit": "s",
+      "description": "Horloge commune, nulle au départ des premières voitures"
+    },
+    {
+      "name": "car",
+      "unit": "",
+      "description": "Identifiant de la voiture"
+    },
+    {
+      "name": "lap",
+      "unit": "1",
+      "description": "Tour en cours, à partir de 1 ; l'élan appartient au premier"
+    },
+    {
+      "name": "x_m",
+      "unit": "m",
+      "description": "Position X de la voiture"
+    },
+    {
+      "name": "y_m",
+      "unit": "m",
+      "description": "Position Y de la voiture"
+    },
+    {
+      "name": "track_distance_m",
+      "unit": "m",
+      "description": "Position le long de l'axe du circuit, commune aux voitures"
+    },
+    {
+      "name": "lateral_offset_m",
+      "unit": "m",
+      "description": "Écart à l'axe du circuit, positif à gauche"
+    },
+    {
+      "name": "progress_m",
+      "unit": "m",
+      "description": "Position le long de l'axe depuis le départ, tours compris"
+    },
+    {
+      "name": "driven_m",
+      "unit": "m",
+      "description": "Distance réellement parcourue par la voiture"
+    },
+    {
+      "name": "speed_mps",
+      "unit": "m/s",
+      "description": "Vitesse"
+    },
+    {
+      "name": "acceleration_mps2",
+      "unit": "m/s²",
+      "description": "Accélération longitudinale"
+    },
+    {
+      "name": "heading_rad",
+      "unit": "rad",
+      "description": "Cap de la voiture, sens trigonométrique depuis l'axe X"
+    },
+    {
+      "name": "position",
+      "unit": "1",
+      "description": "Position provisoire dans la course"
+    },
+    {
+      "name": "state",
+      "unit": "",
+      "description": "Situation de la voiture : grid, launch, return, attack, free, behind, held, finished, retired"
+    }
+  ],
+  "config": {
+    "track": {
+      "id": "fast",
+      "name": "Rapide",
+      "description": "Circuit fictif rapide, longues lignes droites, une chicane et des courbes ouvertes.",
+      "start_line_m": 250.0,
+      "width_m": 12.0,
+      "format_version": "1.1.0",
+      "sectors_m": [
+        1640.0,
+        3275.0
+      ],
+      "segments": [
+        {
+          "type": "straight",
+          "length_m": "auto"
+        },
+        {
+          "type": "corner",
+          "radius_m": 120.0,
+          "angle_deg": -80.0,
+          "transition_m": 40.0
+        },
+        {
+          "type": "straight",
+          "length_m": 250.0
+        },
+        {
+          "type": "corner",
+          "radius_m": 300.0,
+          "angle_deg": 35.0,
+          "transition_m": 60.0
+        },
+        {
+          "type": "straight",
+          "length_m": 200.0
+        },
+        {
+          "type": "corner",
+          "radius_m": 180.0,
+          "angle_deg": -65.0,
+          "transition_m": 50.0
+        },
+        {
+          "type": "straight",
+          "length_m": 450.0
+        },
+        {
+          "type": "corner",
+          "radius_m": 90.0,
+          "angle_deg": -90.0,
+          "transition_m": 35.0
+        },
+        {
+          "type": "straight",
+          "length_m": 850.0
+        },
+        {
+          "type": "corner",
+          "radius_m": 110.0,
+          "angle_deg": 40.0,
+          "transition_m": 30.0
+        },
+        {
+          "type": "straight",
+          "length_m": 30.0
+        },
+        {
+          "type": "corner",
+          "radius_m": 110.0,
+          "angle_deg": -70.0,
+          "transition_m": 30.0
+        },
+        {
+          "type": "straight",
+          "length_m": 150.0
+        },
+        {
+          "type": "corner",
+          "radius_m": 250.0,
+          "angle_deg": -70.0,
+          "transition_m": 60.0
+        },
+        {
+          "type": "straight",
+          "length_m": "auto"
+        },
+        {
+          "type": "corner",
+          "radius_m": 150.0,
+          "angle_deg": -60.0,
+          "transition_m": 45.0
+        }
+      ]
+    },
+    "laps": 1,
+    "seed": 5,
+    "environment": {
+      "gravity_mps2": 9.80665,
+      "air_density_kgpm3": 1.225,
+      "grip_multiplier": 1.0
+    },
+    "simulation": {
+      "step_m": 0.5,
+      "closure_tolerance": 1e-09,
+      "max_sweeps": 200,
+      "physics_model": "auto"
+    },
+    "settings": {
+      "grid": {
+        "spacing_m": 8.0,
+        "first_slot_m": 1.0,
+        "columns": 2,
+        "lateral_m": null,
+        "pole_side": "left"
+      },
+      "rules": {
+        "classified_share": 0.9,
+        "flag_for_all": true
+      },
+      "slipstream": {
+        "enabled": true,
+        "reduction": 0.3,
+        "core_m": 5.0,
+        "length_m": 60.0,
+        "width_share": 1.0
+      },
+      "overtaking": true,
+      "hold_share": 0.6,
+      "time_step_s": 0.01,
+      "decision_period_s": 0.1,
+      "sampling_s": 0.5,
+      "history_s": 1.0
+    },
+    "entries": [
+      {
+        "number": 1,
+        "car": {
+          "id": "club_sport",
+          "name": "Club Sport",
+          "mass_kg": 980.0,
+          "wheel_radius_m": 0.3,
+          "aerodynamics": {
+            "drag_coefficient": 0.36,
+            "frontal_area_m2": 1.85,
+            "downforce_coefficient": 0.05
+          },
+          "tires": {
+            "friction_coefficient": 1.05,
+            "longitudinal_friction_ratio": 1.0,
+            "rolling_resistance_coefficient": 0.012
+          },
+          "engine": {
+            "max_power_kw": 120.0,
+            "power_curve": [
+              [
+                1500,
+                0.17
+              ],
+              [
+                3000,
+                0.4
+              ],
+              [
+                4500,
+                0.66
+              ],
+              [
+                6000,
+                0.9
+              ],
+              [
+                7000,
+                1.0
+              ],
+              [
+                7600,
+                0.96
+              ]
+            ]
+          },
+          "transmission": {
+            "efficiency": 0.92,
+            "gear_ratios": [
+              3.1,
+              2.05,
+              1.52,
+              1.2,
+              0.98,
+              0.82
+            ],
+            "final_drive_ratio": 4.1,
+            "driven_load_fraction": 0.58
+          },
+          "brakes": {
+            "max_force_n": 14000.0
+          },
+          "description": "Petite sportive légère fictive, propulsion, sans appui aérodynamique notable.",
+          "chassis": {
+            "wheelbase_m": 2.35,
+            "center_of_gravity_height_m": 0.45,
+            "front_weight_fraction": 0.48,
+            "front_downforce_fraction": 0.46,
+            "front_drive_fraction": 0.0,
+            "front_brake_fraction": 0.67,
+            "tire_load_sensitivity": 0.1,
+            "tire_reference_load_n": 2400.0
+          },
+          "setup": {
+            "downforce_coefficient": [
+              0.0,
+              0.4
+            ],
+            "induced_drag_factor": 0.25,
+            "final_drive_ratio": [
+              3.28,
+              5.12
+            ],
+            "front_brake_fraction": [
+              0.55,
+              0.8
+            ]
+          },
+          "body": {
+            "length_m": 3.9,
+            "width_m": 1.72
+          },
+          "reserved": {
+            "gear_shift_time_s": 0.25
+          }
+        },
+        "driver": {
+          "id": "racer_steady",
+          "name": "Quartz",
+          "description": "Régulier. Rapide, commet peu d'erreurs, et ne tente un dépassement que s'il est clair.",
+          "grip_usage": 0.955,
+          "grip_variation": 0.008,
+          "braking_precision_s": 0.03,
+          "reaction_time_s": 0.2,
+          "command_time_s": 0.2,
+          "lateral_precision_m": 0.12,
+          "mistake_probability": 0.004,
+          "mistake_delay_s": 0.1,
+          "seed": 41,
+          "braking_bias_s": 0.0,
+          "pace_variation": 0.015,
+          "pace_memory": 0.8,
+          "race": {
+            "following_time_s": 0.5,
+            "minimum_gap_m": 1.5,
+            "overtaking_lead_m": 1.5,
+            "start_reaction_s": 0.22,
+            "start_variation_s": 0.02
+          }
+        }
+      },
+      {
+        "number": 2,
+        "car": {
+          "id": "touring_race",
+          "name": "Touring Race",
+          "mass_kg": 1280.0,
+          "wheel_radius_m": 0.34,
+          "aerodynamics": {
+            "drag_coefficient": 0.48,
+            "frontal_area_m2": 2.05,
+            "downforce_coefficient": 1.2
+          },
+          "tires": {
+            "friction_coefficient": 1.42,
+            "longitudinal_friction_ratio": 1.05,
+            "rolling_resistance_coefficient": 0.013
+          },
+          "engine": {
+            "max_power_kw": 380.0,
+            "power_curve": [
+              [
+                2500,
+                0.28
+              ],
+              [
+                4000,
+                0.52
+              ],
+              [
+                5500,
+                0.77
+              ],
+              [
+                6500,
+                0.92
+              ],
+              [
+                7500,
+                1.0
+              ],
+              [
+                8500,
+                0.97
+              ]
+            ]
+          },
+          "transmission": {
+            "efficiency": 0.93,
+            "gear_ratios": [
+              2.75,
+              2.05,
+              1.6,
+              1.3,
+              1.1,
+              0.95
+            ],
+            "final_drive_ratio": 3.6,
+            "driven_load_fraction": 0.6
+          },
+          "brakes": {
+            "max_force_n": 26000.0
+          },
+          "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+          "chassis": {
+            "wheelbase_m": 2.65,
+            "center_of_gravity_height_m": 0.42,
+            "front_weight_fraction": 0.46,
+            "front_downforce_fraction": 0.44,
+            "front_drive_fraction": 0.0,
+            "front_brake_fraction": 0.67,
+            "tire_load_sensitivity": 0.12,
+            "tire_reference_load_n": 3140.0
+          },
+          "setup": {
+            "downforce_coefficient": [
+              0.7,
+              1.6
+            ],
+            "induced_drag_factor": 0.07,
+            "final_drive_ratio": [
+              2.88,
+              4.5
+            ],
+            "front_brake_fraction": [
+              0.55,
+              0.8
+            ]
+          },
+          "body": {
+            "length_m": 4.65,
+            "width_m": 1.95
+          },
+          "reserved": {
+            "gear_shift_time_s": 0.05
+          }
+        },
+        "driver": {
+          "id": "racer_bold",
+          "name": "Silex",
+          "description": "Offensif. Suit de près et tente des dépassements incertains.",
+          "grip_usage": 0.97,
+          "grip_variation": 0.012,
+          "braking_precision_s": 0.035,
+          "reaction_time_s": 0.18,
+          "command_time_s": 0.15,
+          "lateral_precision_m": 0.18,
+          "mistake_probability": 0.012,
+          "mistake_delay_s": 0.12,
+          "seed": 42,
+          "braking_bias_s": 0.0,
+          "pace_variation": 0.022,
+          "pace_memory": 0.6,
+          "race": {
+            "following_time_s": 0.35,
+            "minimum_gap_m": 1.2,
+            "overtaking_lead_m": -1.0,
+            "start_reaction_s": 0.2,
+            "start_variation_s": 0.03
+          }
+        }
+      },
+      {
+        "number": 3,
+        "car": {
+          "id": "prototype",
+          "name": "Prototype",
+          "mass_kg": 950.0,
+          "wheel_radius_m": 0.345,
+          "aerodynamics": {
+            "drag_coefficient": 0.55,
+            "frontal_area_m2": 1.75,
+            "downforce_coefficient": 2.4
+          },
+          "tires": {
+            "friction_coefficient": 1.55,
+            "longitudinal_friction_ratio": 1.05,
+            "rolling_resistance_coefficient": 0.014
+          },
+          "engine": {
+            "max_power_kw": 520.0,
+            "power_curve": [
+              [
+                3500,
+                0.36
+              ],
+              [
+                5000,
+                0.58
+              ],
+              [
+                6500,
+                0.8
+              ],
+              [
+                7500,
+                0.94
+              ],
+              [
+                8200,
+                1.0
+              ],
+              [
+                9000,
+                0.98
+              ]
+            ]
+          },
+          "transmission": {
+            "efficiency": 0.94,
+            "gear_ratios": [
+              2.6,
+              2.02,
+              1.64,
+              1.38,
+              1.19,
+              1.05,
+              0.95
+            ],
+            "final_drive_ratio": 3.4,
+            "driven_load_fraction": 0.6
+          },
+          "brakes": {
+            "max_force_n": 36000.0
+          },
+          "description": "Prototype puissant fictif, propulsion, appui aérodynamique élevé.",
+          "chassis": {
+            "wheelbase_m": 3.0,
+            "center_of_gravity_height_m": 0.32,
+            "front_weight_fraction": 0.46,
+            "front_downforce_fraction": 0.44,
+            "front_drive_fraction": 0.0,
+            "front_brake_fraction": 0.6,
+            "tire_load_sensitivity": 0.12,
+            "tire_reference_load_n": 2330.0
+          },
+          "setup": {
+            "downforce_coefficient": [
+              1.6,
+              2.8
+            ],
+            "induced_drag_factor": 0.035,
+            "final_drive_ratio": [
+              2.72,
+              4.25
+            ],
+            "front_brake_fraction": [
+              0.5,
+              0.72
+            ]
+          },
+          "body": {
+            "length_m": 4.8,
+            "width_m": 1.95
+          },
+          "reserved": {
+            "gear_shift_time_s": 0.03
+          }
+        },
+        "driver": {
+          "id": "racer_patient",
+          "name": "Basalte",
+          "description": "Patient. Garde ses distances et attend une occasion nette.",
+          "grip_usage": 0.94,
+          "grip_variation": 0.008,
+          "braking_precision_s": 0.035,
+          "reaction_time_s": 0.24,
+          "command_time_s": 0.3,
+          "lateral_precision_m": 0.14,
+          "mistake_probability": 0.003,
+          "mistake_delay_s": 0.1,
+          "seed": 43,
+          "braking_bias_s": 0.0,
+          "pace_variation": 0.018,
+          "pace_memory": 0.85,
+          "race": {
+            "following_time_s": 0.75,
+            "minimum_gap_m": 2.5,
+            "overtaking_lead_m": 4.0,
+            "start_reaction_s": 0.26,
+            "start_variation_s": 0.02
+          }
+        }
+      },
+      {
+        "number": 4,
+        "car": {
+          "id": "touring_race",
+          "name": "Touring Race",
+          "mass_kg": 1280.0,
+          "wheel_radius_m": 0.34,
+          "aerodynamics": {
+            "drag_coefficient": 0.48,
+            "frontal_area_m2": 2.05,
+            "downforce_coefficient": 1.2
+          },
+          "tires": {
+            "friction_coefficient": 1.42,
+            "longitudinal_friction_ratio": 1.05,
+            "rolling_resistance_coefficient": 0.013
+          },
+          "engine": {
+            "max_power_kw": 380.0,
+            "power_curve": [
+              [
+                2500,
+                0.28
+              ],
+              [
+                4000,
+                0.52
+              ],
+              [
+                5500,
+                0.77
+              ],
+              [
+                6500,
+                0.92
+              ],
+              [
+                7500,
+                1.0
+              ],
+              [
+                8500,
+                0.97
+              ]
+            ]
+          },
+          "transmission": {
+            "efficiency": 0.93,
+            "gear_ratios": [
+              2.75,
+              2.05,
+              1.6,
+              1.3,
+              1.1,
+              0.95
+            ],
+            "final_drive_ratio": 3.6,
+            "driven_load_fraction": 0.6
+          },
+          "brakes": {
+            "max_force_n": 26000.0
+          },
+          "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+          "chassis": {
+            "wheelbase_m": 2.65,
+            "center_of_gravity_height_m": 0.42,
+            "front_weight_fraction": 0.46,
+            "front_downforce_fraction": 0.44,
+            "front_drive_fraction": 0.0,
+            "front_brake_fraction": 0.67,
+            "tire_load_sensitivity": 0.12,
+            "tire_reference_load_n": 3140.0
+          },
+          "setup": {
+            "downforce_coefficient": [
+              0.7,
+              1.6
+            ],
+            "induced_drag_factor": 0.07,
+            "final_drive_ratio": [
+              2.88,
+              4.5
+            ],
+            "front_brake_fraction": [
+              0.55,
+              0.8
+            ]
+          },
+          "body": {
+            "length_m": 4.65,
+            "width_m": 1.95
+          },
+          "reserved": {
+            "gear_shift_time_s": 0.05
+          }
+        },
+        "driver": {
+          "id": "racer_rookie",
+          "name": "Argile",
+          "description": "Débutant. Son rythme change beaucoup d'un tour à l'autre et ses freinages sont imprécis.",
+          "grip_usage": 0.93,
+          "grip_variation": 0.02,
+          "braking_precision_s": 0.05,
+          "reaction_time_s": 0.26,
+          "command_time_s": 0.3,
+          "lateral_precision_m": 0.25,
+          "mistake_probability": 0.02,
+          "mistake_delay_s": 0.15,
+          "seed": 44,
+          "braking_bias_s": 0.0,
+          "pace_variation": 0.03,
+          "pace_memory": 0.6,
+          "race": {
+            "following_time_s": 0.65,
+            "minimum_gap_m": 2.0,
+            "overtaking_lead_m": 2.0,
+            "start_reaction_s": 0.32,
+            "start_variation_s": 0.06
+          }
+        }
+      }
+    ]
+  },
+  "runtime": {
+    "exported_at": "2026-12-29T15:28:20+00:00",
+    "preparation_s": 8.122797999999875,
+    "compute_time_s": 1.9631773999999496,
+    "python": "3.12.16",
+    "numpy": "2.5.5"
+  }
+}

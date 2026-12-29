@@ -10,6 +10,7 @@ import {
   list,
   nullable,
   num,
+  optional,
   type Read,
   record,
   str,
@@ -120,7 +121,9 @@ const attempt = record({
   target: str,
   kind: str,
   side: str,
+  /** Number on the map since the version 1.1, rank of the braking zone before: see `aimedCorner`. */
   corner: count,
+  braking_zone: optional(count),
   lapping: bool,
   started_s: num,
   start_gap_m: num,

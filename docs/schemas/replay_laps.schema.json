@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/replay_laps.schema.json",
-  "title": "CHRONO Replay, tours (laps.json), version 1.0.0",
+  "title": "CHRONO Replay, tours (laps.json), version 1.1.0",
   "type": "array",
   "items": {
     "type": "object",

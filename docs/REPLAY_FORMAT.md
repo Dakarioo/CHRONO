@@ -1,6 +1,6 @@
 # Format des paquets de relecture
 
-Version 1.0.0. `chrono replay prepare` lit une [course exportée](RACING.md#exports) et écrit un **paquet** : un dossier,
+Version 1.1.0. `chrono replay prepare` lit une [course exportée](RACING.md#exports) et écrit un **paquet** : un dossier,
 ou la même chose dans une archive `.zip`. Le lecteur ne connaît que ce format.
 
 Rien n'y est calculé sur la course. Les seules valeurs nouvelles sont les coordonnées du circuit, données par les
@@ -14,7 +14,7 @@ afficher, une page devrait refaire la géométrie du circuit et charger 14,8 Mo 
 | | Export du moteur (CSV) | Paquet |
 | --- | ---: | ---: |
 | Course courte | 2,9 Mo | 0,42 Mo |
-| Course complète | 14,8 Mo | 1,62 Mo |
+| Course complète | 14,8 Mo | 1,63 Mo |
 | Lu avant la première image, course complète | tout | 0,6 Mo |
 
 ## Contenu
@@ -92,3 +92,8 @@ n'importe quel instant avec une seule tranche. Deux tranches voisines partagent 
 `REPLAY_FORMAT_VERSION` suit la règle des autres formats. Le premier nombre change quand un lecteur existant ne peut plus
 lire les paquets ; le lecteur refuse alors le fichier avec un message. Un champ ajouté change le second nombre, et un
 lecteur plus ancien l'ignore. Un type d'événement inconnu est affiché avec son nom, jamais caché.
+
+**Version 1.1.0.** Elle suit les [exports de course 1.1.0](RACING.md#version-110-du-format) : `braking_zone` dans les
+tentatives, `track_corner` dans les erreurs. Le codage des tables ne change pas. Le lecteur lit les paquets 1.0.0, et
+celui de CHRONO 0.5 lit les paquets 1.1.0. Une course exportée en 1.0.0 peut encore être préparée : ses valeurs sont
+copiées telles quelles, et `race.format_version` garde sa version d'origine.

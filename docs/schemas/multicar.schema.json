@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/multicar.schema.json",
-  "title": "CHRONO, plusieurs voitures sur une horloge commune (multicar.json), versions 1.0.0 et 1.1.0",
+  "title": "CHRONO, plusieurs voitures sur une horloge commune (multicar.json), versions 1.0.0 à 1.2.0",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -67,7 +67,7 @@
   },
   "properties": {
     "format": { "const": "chrono-multicar" },
-    "version": { "enum": ["1.0.0", "1.1.0"] },
+    "version": { "enum": ["1.0.0", "1.1.0", "1.2.0"] },
     "chrono_version": { "type": "string" },
     "interactions": {
       "description": "Vrai pour une course (docs/RACING.md), où les voitures agissent les unes sur les autres. Toujours faux en version 1.0.0.",
