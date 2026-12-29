@@ -141,9 +141,9 @@ test.describe('an imported race', () => {
     );
     await expect(alert).toContainText('positions/0002.bin : ce fichier manque');
     const text = new TextDecoder().decode(readFileSync(join(PACKAGE, 'manifest.json')));
-    const later = new TextEncoder().encode(
-      text.replace('"version": "1.0.0"', '"version": "2.0.0"'),
-    );
+    const changed = text.replace(/"version": "1\.\d+\.\d+"/, '"version": "2.0.0"');
+    expect(changed).not.toBe(text);
+    const later = new TextEncoder().encode(changed);
     await give(
       page,
       archive((files) => (files['manifest.json'] = later)),
