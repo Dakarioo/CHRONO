@@ -146,6 +146,10 @@ uv run chrono replay prepare outputs/race -o outputs/race.zip
 Le lecteur ne simule rien : positions, classement et événements sont ceux du moteur. Entre deux relevés, toutes les
 0,1 s, la position est interpolée et la page l'indique. Mode d'emploi : [docs/REPLAY.md](docs/REPLAY.md).
 
+L'apparence du lecteur est provisoire. Quatre identités possibles se comparent, sur la même course et au même instant, dans
+**[CHRONO / Identity Lab](https://dakarioo.github.io/CHRONO/identity-lab.html)**. Aucune n'est encore choisie :
+[présentation et méthode](docs/IDENTITY_LAB.md).
+
 ## Commandes
 
 | Commande | Rôle |
@@ -206,15 +210,19 @@ perte d'appui derrière une voiture, ni arrêt au stand.
 - [Simulation à plusieurs voitures](docs/MULTICAR_ARCHITECTURE.md)
 - CHRONO Replay : [mode d'emploi](docs/REPLAY.md), [format des paquets](docs/REPLAY_FORMAT.md),
   [développement et publication](docs/REPLAY_DEVELOPMENT.md)
+- Identité visuelle : [les quatre directions](docs/IDENTITY_LAB.md) et
+  [appliquer la direction choisie](docs/IDENTITY_MIGRATION.md)
 - [Exports et télémétrie](docs/TELEMETRY.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - Résultats : [moteur](reports/benchmarks/RESULTS.md),
   [trajectoires, réglages, pilotes](reports/benchmarks/phase_02/RESULTS.md),
   [validation externe, performances](reports/benchmarks/phase_03/RESULTS.md),
-  [courses](reports/benchmarks/phase_04/RESULTS.md) et [lecteur](reports/benchmarks/phase_05/VIEWER.md)
+  [courses](reports/benchmarks/phase_04/RESULTS.md), [lecteur](reports/benchmarks/phase_05/VIEWER.md) et
+  [laboratoire d'identités](reports/benchmarks/phase_06a/LAB.md)
 - Rapports : [phase 01](reports/PHASE_01_REPORT.md), [phase 02](reports/PHASE_02_REPORT.md),
   [phase 03](reports/PHASE_03_REPORT.md), [phase 04](reports/PHASE_04_REPORT.md),
-  [phase 05](reports/PHASE_05_REPORT.md) et [feuille de route](docs/ROADMAP.md)
+  [phase 05](reports/PHASE_05_REPORT.md), [phase 06A](reports/PHASE_06A_REPORT.md) et
+  [feuille de route](docs/ROADMAP.md)
 
 ## Développement
 
