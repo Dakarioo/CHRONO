@@ -20,7 +20,16 @@
         "attempt": { "$ref": "#/$defs/attempt" },
         "kind": { "enum": ["straight", "braking"] },
         "side": { "enum": ["left", "right"] },
-        "corner": { "type": "integer", "minimum": 0 },
+        "corner": {
+          "description": "Numéro du virage visé, celui de la carte. Au format 1.0.0, rang de la zone de freinage.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "braking_zone": {
+          "description": "Rang du virage visé parmi ceux où le pilote freine. Absent au format 1.0.0.",
+          "type": "integer",
+          "minimum": 1
+        },
         "lapping": { "type": "boolean" }
       }
     }

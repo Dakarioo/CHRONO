@@ -76,6 +76,15 @@ class DrivenLap:
         return len({event.corner for event in self.events})
 
 
+def track_corner(plan: DrivingPlan, layout: TrackLayout | None, event: Event) -> int | None:
+    """Rank of the corner of the track where an event happened, ``None`` on a straight."""
+    if layout is None:
+        return None
+    ends = plan.mesh.closed_positions(plan.path.reference_length_m)
+    corner = layout.corner_at(float(np.interp(event.distance_m, *ends)))
+    return corner.number if corner else None
+
+
 @dataclass(frozen=True, eq=False)
 class SessionResult:
     """Laps of one driver with one car on one line."""
@@ -158,12 +167,7 @@ class SessionResult:
 
     def track_corner(self, event: Event) -> int | None:
         """Rank of the corner of the track where an event happened, ``None`` on a straight."""
-        if self.layout is None:
-            return None
-        mesh, path = self.plan.mesh, self.plan.path
-        position = np.interp(event.distance_m, *mesh.closed_positions(path.reference_length_m))
-        corner = self.layout.corner_at(float(position))
-        return corner.number if corner else None
+        return track_corner(self.plan, self.layout, event)
 
     def statistics(self) -> dict[str, Any]:
         """Lap times of the valid laps, errors of all the laps."""

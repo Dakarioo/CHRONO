@@ -37,9 +37,14 @@
                 "required": ["corner", "kind", "distance_m", "value"],
                 "properties": {
                   "corner": {
-                    "description": "Rang du virage dans les freinages du pilote, tel que le moteur l'exporte. distance_m situe l'erreur.",
+                    "description": "Rang de la zone de freinage dans le tour du pilote. Ce n'est pas le numéro du virage sur la carte.",
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "track_corner": {
+                    "description": "Numéro du virage sur la carte, null en ligne droite. Absent des courses exportées au format 1.0.0.",
+                    "type": ["integer", "null"],
+                    "minimum": 1
                   },
                   "kind": { "enum": ["late_braking", "slide", "off_track", "retired"] },
                   "distance_m": { "type": "number", "minimum": 0 },
@@ -72,9 +77,14 @@
           "properties": {
             "lap": { "type": "integer", "minimum": 1 },
             "corner": {
-              "description": "Rang du virage dans les freinages du pilote, tel que le moteur l'exporte. distance_m situe l'erreur.",
+              "description": "Rang de la zone de freinage dans le tour du pilote. Ce n'est pas le numéro du virage sur la carte.",
               "type": "integer",
               "minimum": 0
+            },
+            "track_corner": {
+              "description": "Numéro du virage sur la carte, null en ligne droite. Absent des courses exportées au format 1.0.0.",
+              "type": ["integer", "null"],
+              "minimum": 1
             },
             "kind": { "enum": ["late_braking", "slide", "off_track", "retired"] },
             "distance_m": { "type": "number", "minimum": 0 },

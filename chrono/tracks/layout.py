@@ -135,6 +135,15 @@ class TrackLayout:
                 return corner
         return None
 
+    def nearest_corner(self, position_m: float) -> TrackCorner | None:
+        """Corner at a position, or else the one with the closest apex."""
+        half = 0.5 * self.length_m
+
+        def away_m(corner: TrackCorner) -> float:
+            return abs((corner.apex_m - position_m + half) % self.length_m - half)
+
+        return self.corner_at(position_m) or min(self.corners, key=away_m, default=None)
+
     def sector_at(self, position_m: float) -> Sector:
         """Sector at a position. The finish line belongs to the first one."""
         position = position_m % self.length_m

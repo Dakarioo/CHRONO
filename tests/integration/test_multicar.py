@@ -38,6 +38,7 @@ from chrono.multicar import (
     read_multicar,
     simulate_together,
 )
+from chrono.tracks.layout import track_layout
 from chrono.trajectories import constant_offset
 
 DRIVERS = ("cautious", "attacker", "erratic", "reference")
@@ -359,7 +360,13 @@ def test_the_export(race: MultiCarResult, tmp_path: Path) -> None:
         laps = list(csv.DictReader(file))
     assert len(laps) == 9
     assert float(laps[0]["lap_time_s"]) == pytest.approx(race.cars[0].laps[0].lap_time_s, abs=1e-6)
-    assert (tmp_path / "events.csv").is_file()
+    with (tmp_path / "events.csv").open(encoding="utf-8", newline="") as file:
+        errors = list(csv.DictReader(file))
+    assert errors
+    layout = track_layout(race.track)
+    for row in errors:
+        corner = layout.corner_at(float(row["distance_m"]))
+        assert row["track_corner"] == (str(corner.number) if corner else "")
     read = read_multicar(tmp_path)
     assert read.summary["progress_order"] == list(race.progress_order())
     positions = read.positions()

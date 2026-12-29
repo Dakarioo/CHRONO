@@ -108,7 +108,11 @@ class RaceResult:
 
     @cached_property
     def digest(self) -> str:
-        """Hash of what the cars did: two races that share it are the same, bit for bit."""
+        """Hash of what the cars did: two races that share it are the same, bit for bit.
+
+        A corner counts by its braking zone. Its number on the map only names a place: the races
+        computed before the exports gave it keep the same hash.
+        """
         parts = hashlib.sha256()
         for car, times in zip(self.cars.cars, self.crossings_s, strict=True):
             place = car.positions
@@ -118,6 +122,11 @@ class RaceResult:
             parts.update(np.asarray(positions, dtype=np.uint16).tobytes())
             parts.update(np.asarray(states, dtype=np.uint8).tobytes())
         events = [event.to_dict(rank) for rank, event in enumerate(self.events, start=1)]
+        for event in events:
+            zone = event["data"].get("braking_zone")
+            if zone is not None:
+                known = {k: v for k, v in event["data"].items() if k != "braking_zone"}
+                event["data"] = known | {"corner": zone}
         parts.update(json.dumps(events, sort_keys=True).encode())
         return parts.hexdigest()[:16]
 

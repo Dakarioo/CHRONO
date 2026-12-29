@@ -13,7 +13,7 @@ import jsonschema
 import numpy as np
 import pytest
 
-from chrono import RaceResult, load_race, load_track
+from chrono import RaceResult, RaceSimulation, load_race, load_track
 from chrono.cli import main
 from chrono.core.errors import ConfigurationError
 from chrono.multicar.frame import TrackFrame
@@ -334,15 +334,14 @@ def test_every_provided_race_has_a_package(name: str, tmp_path: Path) -> None:
     assert [check.name for check in checks if not check.passed] == []
 
 
-# Defects of the engine, found by the viewer. They are described in the report of the phase 05.
-# These tests must fail until the engine changes: the exports of a race would change with it.
+# Two defects of the engine, found by the viewer in the phase 05 and corrected since.
 
 
 def turns_of(track: str) -> list[tuple[int, int]]:
     """Number given by the engine and number on the map of each corner where a car brakes."""
-    name = {"fast": "overtake", "technical": "sprint"}[track]
-    race = load_race(name)
-    assert race.track.id == track
+    race = RaceSimulation(track, 1, 1)
+    for number in (1, 2):
+        race.add_entry("touring_race", "racer_steady", number)
     _, control = race.prepare()
     corners = track_layout(race.track).corners
     pairs = []
@@ -352,13 +351,11 @@ def turns_of(track: str) -> list[tuple[int, int]]:
     return pairs
 
 
-def test_the_engine_numbers_the_corners_like_the_map_on_some_tracks() -> None:
-    assert all(number == shown for number, shown in turns_of("technical"))
-
-
-@pytest.mark.xfail(strict=True, reason="le moteur compte les freinages, pas les virages du tracé")
-def test_the_engine_numbers_the_corners_like_the_map() -> None:
-    assert all(number == shown for number, shown in turns_of("fast"))
+@pytest.mark.parametrize("track", ["technical", "fast", "oval"])
+def test_the_engine_numbers_the_corners_like_the_map(track: str) -> None:
+    pairs = turns_of(track)
+    assert pairs
+    assert all(number == shown for number, shown in pairs)
 
 
 @pytest.mark.xfail(strict=True, reason="le moteur compte ces tours à la distance, au mètre près")

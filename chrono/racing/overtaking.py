@@ -134,8 +134,10 @@ class Attempt:
     kind: str
     started_s: float
     start_m: float
-    #: Corner of the plan of the attacker, from 1, and place where it is over.
+    #: Number of the corner on the map of the track, rank of its braking zone in the plan of the
+    #: attacker, both from 1, and place where the corner is over.
     corner: int
+    braking_zone: int
     corner_m: float
     #: Same place for the corner after it: the attempt cannot go beyond.
     last_m: float
@@ -177,6 +179,7 @@ class Attempt:
             "kind": self.kind,
             "side": "left" if self.side > 0 else "right",
             "corner": self.corner,
+            "braking_zone": self.braking_zone,
             "lapping": self.lapping,
             "started_s": self.started_s,
             "start_m": self.start_m % lap_m,

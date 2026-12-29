@@ -36,6 +36,7 @@ from chrono.racing.car import OWN, LineChange, RacingCar
 from chrono.racing.lines import RaceLines
 from chrono.racing.observation import STRAY_M, CarView, Field, bumpers, clashes, side_by_side
 from chrono.racing.overtaking import Attempt, Outcome, Runner, foresee
+from chrono.tracks.layout import track_layout
 
 AXIS = RaceLines.AXIS
 
@@ -91,7 +92,10 @@ class Leader(NamedTuple):
 class Turn(NamedTuple):
     """A corner, as a driver uses it to prepare a pass. Distances in the lap, along the axis."""
 
+    #: Number of the corner in the layout of the track: the one of the maps. 0 without any.
     number: int
+    #: Rank among the braking zones of this driver, from 1. A corner taken flat out has none.
+    zone: int
     braking_m: float
     apex_m: float
     exit_m: float
@@ -321,6 +325,7 @@ class Tactics:
             started_s=clock_s,
             start_m=place,
             corner=turn.number,
+            braking_zone=turn.zone,
             corner_m=lap_m + turn.exit_m,
             last_m=after_lap_m + after.exit_m if after else math.inf,
             start_gap_m=gap,
@@ -527,13 +532,16 @@ def _turns(car: RacingCar, lines: RaceLines) -> tuple[Turn, ...]:
     """Corners of a lap, as the driver knows them."""
     geometry, step = lines.geometry, lines.geometry.step_m
     kappa, count = geometry.curvature_1pm, geometry.count
+    layout = track_layout(geometry.track)
     turns = []
-    for number, corner in enumerate(car.plan.corners, start=1):
+    for zone, corner in enumerate(car.plan.corners, start=1):
         peak = float(kappa[corner.apex])
         after = np.sign(peak) * np.roll(kappa, -corner.apex) < _EXIT_SHARE * abs(peak)
         exit_node = corner.apex + int(after.argmax())
         braking = corner.braking if corner.braking <= corner.apex else corner.braking - count
         side = 1 if peak > 0 else -1
-        turn = Turn(number, braking * step, corner.apex * step, exit_node * step, side)
-        turns.append(turn)
+        apex_m = corner.apex * step
+        mapped = layout.nearest_corner(apex_m)
+        number = mapped.number if mapped else 0
+        turns.append(Turn(number, zone, braking * step, apex_m, exit_node * step, side))
     return tuple(sorted(turns, key=lambda turn: turn.apex_m))

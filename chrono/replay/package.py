@@ -319,14 +319,16 @@ def _laps(export: RaceExport) -> list[dict[str, Any]]:
         }
     errors: dict[tuple[str, int], list[dict[str, Any]]] = defaultdict(list)
     for row in _rows(export.directory / "events.csv"):
-        errors[row["car"], int(row["lap"])].append(
-            {
-                "corner": int(row["corner"]),
-                "kind": row["kind"],
-                "distance_m": float(row["distance_m"]),
-                "value": float(row["value"]),
-            }
-        )
+        error: dict[str, Any] = {
+            "corner": int(row["corner"]),
+            "kind": row["kind"],
+            "distance_m": float(row["distance_m"]),
+            "value": float(row["value"]),
+        }
+        if "track_corner" in row:
+            # The races exported before CHRONO 0.6 do not have it.
+            error["track_corner"] = int(row["track_corner"]) if row["track_corner"] else None
+        errors[row["car"], int(row["lap"])].append(error)
     cars = []
     for car in export.result["cars"]:
         name, laps, clock = car["id"], [], 0.0

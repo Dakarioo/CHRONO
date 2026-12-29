@@ -22,7 +22,7 @@ from chrono.core.errors import ConfigurationError, ExportError
 from chrono.drivers.car import CarStatus, Drive
 from chrono.drivers.model import Driver
 from chrono.drivers.plan import DrivingPlan
-from chrono.drivers.session import TRACE_SAMPLING_S, DrivenLap
+from chrono.drivers.session import TRACE_SAMPLING_S, DrivenLap, track_corner
 from chrono.drivers.telemetry import build_telemetry
 from chrono.physics.environment import Environment
 from chrono.simulation.lap import simulate_lap
@@ -301,7 +301,7 @@ class MultiCarResult:
             self._write_laps(directory / "laps.csv")
             _write(
                 directory / "events.csv",
-                ["car", "lap", "corner", "kind", "distance_m", "value"],
+                ["car", "lap", "corner", "kind", "distance_m", "value", "track_corner"],
                 [
                     [
                         car.id,
@@ -310,6 +310,7 @@ class MultiCarResult:
                         event.kind.value,
                         f"{event.distance_m:.2f}",
                         f"{event.value:.4f}",
+                        track_corner(car.plan, car.layout, event) or "",
                     ]
                     for car in self.cars
                     for lap in car.laps

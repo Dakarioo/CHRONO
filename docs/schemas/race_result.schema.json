@@ -162,8 +162,13 @@
           },
           "side": { "enum": ["left", "right"] },
           "corner": {
-            "description": "Virage visé, à partir de 1 ; 0 sans virage.",
+            "description": "Numéro du virage visé, celui de la carte ; 0 sur un circuit sans virage. Au format 1.0.0, rang de la zone de freinage.",
             "$ref": "#/$defs/count"
+          },
+          "braking_zone": {
+            "description": "Rang, à partir de 1, du virage visé parmi ceux où le pilote freine. Absent au format 1.0.0.",
+            "type": "integer",
+            "minimum": 1
           },
           "lapping": {
             "description": "Voiture attaquée en retard d'au moins un tour.",

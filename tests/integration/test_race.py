@@ -28,6 +28,7 @@ from chrono.racing.lines import CLEARANCE_M
 from chrono.racing.overtaking import Foresight
 from chrono.racing.scenarios import SCENARIOS, run_scenarios
 from chrono.racing.traffic import Limit
+from chrono.tracks.layout import track_layout
 from chrono.tracks.loader import track_from_dict
 
 shared = pytest.mark.xdist_group("race")
@@ -300,6 +301,51 @@ def test_an_attempt_out_of_road_or_of_time_is_abandoned(reason: str) -> None:
         simulation.step()
     assert not control.monitor.contacts
     assert [e.type for e in control.events].count(EventType.OVERTAKE_FAILED) >= 1
+
+
+@pytest.mark.parametrize("track", ["technical", "fast", "oval"])
+def test_an_attempt_names_the_corner_of_the_map(track: str) -> None:
+    """The number of the layout, and not the rank of the braking zone, which is given beside it."""
+    race = field(8, laps=2, track=track, seed=3)
+    result = race.run()
+    layout = track_layout(race.track)
+    apexes = {corner.number: corner.apex_m for corner in layout.corners}
+    assert result.attempts
+    for attempt in result.attempts:
+        plan = result.cars.cars[attempt.attacker].plan
+        inside = layout.corner_at(plan.corners[attempt.braking_zone - 1].apex * plan.mesh.step_m)
+        assert inside is not None
+        assert attempt.corner == inside.number
+        # The corner is over after its apex, and before the next one.
+        since = (attempt.corner_m - apexes[attempt.corner]) % layout.length_m
+        assert since == min((attempt.corner_m - apex) % layout.length_m for apex in apexes.values())
+    told = [event for event in result.events if "corner" in event.data]
+    known = {item.id: item for item in result.attempts}
+    assert {event.data["attempt"] for event in told} == set(known)
+    for event in told:
+        attempt = known[event.data["attempt"]]
+        assert event.data["corner"] == attempt.corner
+        assert event.data["braking_zone"] == attempt.braking_zone
+
+
+def test_a_bend_taken_flat_out_has_a_number_but_no_braking_zone() -> None:
+    _, control = duel("fast").prepare()
+    for car, turns in enumerate(control.tactics._turns):
+        assert [turn.zone for turn in turns] == list(range(1, len(turns) + 1)), car
+        numbers = [turn.number for turn in turns]
+        assert numbers == sorted(set(numbers))
+        assert {turn.number for turn in turns} < {1, 2, 3, 4, 5, 6, 7, 8}
+
+
+def test_the_number_of_a_corner_does_not_change_the_digest_of_a_race() -> None:
+    """The races of CHRONO 0.5, which numbered the corners otherwise, can still be compared."""
+    result = duel("fast").run()
+    digest = result.digest
+    told = next(event for event in result.events if "corner" in event.data)
+    told.data["corner"] += 50
+    assert dataclasses.replace(result).digest == digest
+    told.data["braking_zone"] += 50
+    assert dataclasses.replace(result).digest != digest
 
 
 def test_a_driver_who_asks_for_more_waits_for_more() -> None:

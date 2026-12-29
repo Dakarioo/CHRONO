@@ -129,6 +129,7 @@ class TestDetection:
         for position in (layout.length_m - 1.0, 0.0, 1.0):
             assert layout.corner_at(position) == crossing
         assert layout.corner_at(crossing.end_m + 1.0) is None
+        assert layout.nearest_corner(crossing.end_m + 1.0) == crossing
 
     def test_a_circle_is_one_corner(self) -> None:
         circle = track_from_dict({"id": "circle", "name": "Cercle", "points": CIRCLE})

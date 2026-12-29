@@ -548,6 +548,7 @@ class RaceControl:
             "kind": attempt.kind,
             "side": "left" if attempt.side > 0 else "right",
             "corner": attempt.corner,
+            "braking_zone": attempt.braking_zone,
             "lapping": attempt.lapping,
         }
         if attempt.outcome is None:
