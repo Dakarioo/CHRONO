@@ -17,7 +17,8 @@
     "test": "node tests/unit.mjs",
     "test:coverage": "node tests/unit.mjs --coverage",
     "test:e2e": "playwright test",
-    "benchmark": "node tests/benchmark.mjs"
+    "benchmark": "node tests/benchmark.mjs",
+    "benchmark:lab": "node tests/lab_benchmark.mjs"
   },
   "dependencies": {
     "fflate": "^0.8.4",
