@@ -246,6 +246,12 @@ describe('the keys', () => {
     expect(press('+', {}, tabs)).toBe(true);
   });
 
+  it('leave the arrows to a table wider than its place', () => {
+    const table = '<div class="scroll-x" tabindex="0"></div>';
+    expect(press('ArrowRight', {}, table)).toBe(false);
+    expect(press(' ', {}, table)).toBe(true);
+  });
+
   it('leave the shortcuts of the browser alone', () => {
     expect(press('ArrowLeft', { altKey: true })).toBe(false);
     expect(press('+', { ctrlKey: true })).toBe(false);

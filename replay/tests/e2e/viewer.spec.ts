@@ -245,6 +245,18 @@ test.describe('the page', () => {
     ['the first screen', (page) => page.goto('')],
     ['a race', (page) => openRace(page, 'sprint', 66)],
     [
+      'a race, in wider letters',
+      async (page) => {
+        await openRace(page, 'sprint', 200);
+        await page.addStyleTag({ content: 'table { letter-spacing: 0.12em }' });
+        const laps = page.getByRole('region', { name: 'Tableau des tours' });
+        await laps.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect.poll(() => laps.evaluate((table) => table.scrollLeft)).toBeGreaterThan(0);
+        expect(await timeOf(page)).toBe(200);
+      },
+    ],
+    [
       'the events',
       async (page) => {
         await openRace(page, 'sprint', 66);

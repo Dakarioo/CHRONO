@@ -19,6 +19,7 @@ import type { Clock } from '../playback/clock';
 import { useClock } from '../playback/useClock';
 import { TelemetryPanel } from '../telemetry/TelemetryPanel';
 import { CarBadge } from './CarBadge';
+import { WideTable } from './WideTable';
 
 interface Props {
   race: Race;
@@ -213,7 +214,7 @@ function Laps({
       {own.length === 0 ? (
         <p className="note">Aucun tour terminé à cet instant.</p>
       ) : (
-        <div className="scroll-x">
+        <WideTable label="Tableau des tours">
           <table>
             <thead>
               <tr>
@@ -280,7 +281,7 @@ function Laps({
               })}
             </tbody>
           </table>
-        </div>
+        </WideTable>
       )}
       <p className="note">
         Le premier tour compte depuis le signal. Ses secteurs comptent depuis le passage sur la

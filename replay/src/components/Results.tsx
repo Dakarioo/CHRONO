@@ -5,6 +5,7 @@ import { clockTime, fixed, laps, lapTime, STATUS, word } from '../data/text';
 import { tell } from '../events/describe';
 import type { Clock } from '../playback/clock';
 import { CarBadge } from './CarBadge';
+import { WideTable } from './WideTable';
 
 /** Physical model whose comparison with a measured car is reported below. */
 const COMPARED_MODEL = '2.0.0';
@@ -75,7 +76,7 @@ export function Results({ race, clock, dispatch, colours }: Props) {
           </div>
         ))}
       </dl>
-      <div className="scroll-x">
+      <WideTable label="Tableau du classement final">
         <table data-testid="final">
           <thead>
             <tr>
@@ -142,7 +143,7 @@ export function Results({ race, clock, dispatch, colours }: Props) {
             })}
           </tbody>
         </table>
-      </div>
+      </WideTable>
       <div className="columns">
         <section aria-labelledby="main-title">
           <h3 id="main-title">Événements principaux</h3>

@@ -13,8 +13,8 @@ export const SHORTCUTS: readonly [string, string][] = [
 /** Fields that use the keys themselves: a text, a list. */
 const OWN_KEYS =
   'input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable=""], [contenteditable=true], dialog *';
-/** The tabs use the arrows, not the space bar. */
-const TABS = '[role=tablist] *';
+/** The tabs and the tables that scroll use the arrows, not the space bar. */
+const OWN_ARROWS = '[role=tablist] *, .scroll-x[tabindex]';
 const ACTIVABLE = 'button, a, summary, input, [role=button]';
 
 /** What a key does, or `null` when it is not for the player. */
@@ -35,7 +35,7 @@ export function commandFor(
     case '-':
       return (clock) => clock.changeRate(-1);
   }
-  if (target?.matches(TABS)) return null;
+  if (target?.matches(OWN_ARROWS)) return null;
   switch (event.key) {
     case 'ArrowLeft':
       return event.shiftKey ? (clock) => clock.step(-1) : (clock) => clock.skip(-5);

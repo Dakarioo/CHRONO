@@ -4,6 +4,7 @@ import { clockTime, gapText } from '../data/text';
 import type { Clock } from '../playback/clock';
 import { CarBadge } from './CarBadge';
 import { Icon } from './icons';
+import { WideTable } from './WideTable';
 
 interface Props {
   race: Race;
@@ -32,7 +33,7 @@ export function Moments({ race, clock, ui, dispatch, colours }: Props) {
         Garder cet instant
       </button>
       {records.length > 0 && (
-        <div className="scroll-x">
+        <WideTable label="Tableau des moments">
           <table>
             <thead>
               <tr>
@@ -85,7 +86,7 @@ export function Moments({ race, clock, ui, dispatch, colours }: Props) {
               ))}
             </tbody>
           </table>
-        </div>
+        </WideTable>
       )}
     </section>
   );
