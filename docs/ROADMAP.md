@@ -20,15 +20,18 @@
 | Effet du trafic dans les diagnostics | 04 |
 | Paquets de relecture, comparés à la course valeur par valeur | 05 |
 | CHRONO Replay : circuit, voitures, classement, télémétrie, événements, dépassements, résultats | 05 |
+| Exports : numéro du virage d'une tentative, tours de retard à l'arrivée | 06A |
+| Identity Lab : quatre directions visuelles comparées sur la même course, aucune choisie | 06A |
 
 ## À venir
 
-Rien de ce qui suit n'est implémenté. Le détail de la phase 06 est dans
+Rien de ce qui suit n'est implémenté. Prochaine étape : choisir une direction, puis l'appliquer, voir
+[PHASE_06B_PREPARATION.md](../reports/PHASE_06B_PREPARATION.md). Le détail des autres pistes est dans
 [PHASE_06_RECOMMENDATIONS.md](../reports/PHASE_06_RECOMMENDATIONS.md).
 
 | Sujet | Intérêt |
 | --- | --- |
-| Identité visuelle du lecteur | Apparence actuelle provisoire |
+| Identité visuelle du lecteur, à partir d'une des [quatre directions](IDENTITY_LAB.md) | Apparence actuelle provisoire |
 | Usure des pneus, carburant, arrêts, stratégie | Des courses qui évoluent |
 | Défense, dépassement par l'extérieur, perte d'appui derrière une voiture | Interactions plus fidèles |
 | Course sur une trajectoire optimisée | Les courses suivent l'axe du circuit |

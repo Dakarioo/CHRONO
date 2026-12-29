@@ -121,7 +121,8 @@ le premier relevé d'une voiture ni après le dernier.
 
 - Les limites du moteur s'appliquent toutes : voir [RACING.md](RACING.md#limites). Une course simulée ne prédit aucune
   course réelle.
-- Vue de dessus seulement. Apparence provisoire, sans identité graphique.
+- Vue de dessus seulement. Apparence provisoire : quatre identités possibles sont à comparer dans
+  [Identity Lab](IDENTITY_LAB.md).
 - Pas de régime, de rapport, d'accélérateur ni de frein : l'export d'une course ne les contient pas.
 - Le détail entre deux relevés est perdu. Un événement est daté au pas de calcul (0,01 s), une position à 0,1 s.
 - Sur un petit écran, tout reste accessible en faisant défiler la page, mais un écran large est plus confortable.

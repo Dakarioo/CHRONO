@@ -102,6 +102,21 @@ arrive en coordonnées, et chaque nombre affiché est une valeur enregistrée. L
 l'[interpolation](REPLAY_DEVELOPMENT.md#interpolation) d'une voiture entre deux relevés. Son organisation est décrite
 dans [REPLAY_DEVELOPMENT.md](REPLAY_DEVELOPMENT.md#organisation).
 
+### Laboratoire d'identités
+
+`replay/src/identity-lab/` est une seconde page du même site. Elle reprend du lecteur la lecture des paquets, l'horloge, la
+position des voitures et la caméra. Le lecteur n'importe rien d'elle : on peut la retirer sans le modifier, à un lien près.
+
+```text
+données, horloge, positions du lecteur
+   -> facts.ts  : ce qui s'affiche, une seule fois pour les quatre directions
+   -> kit/      : carte, commandes et courbes sans apparence
+   -> wall/ timing/ plate/ poster/ : jetons, signes, peintre de la carte et trois écrans chacun
+```
+
+Un peintre reçoit les positions déjà calculées. Il choisit des traits et des couleurs, et ne peut pas déplacer une voiture.
+Les directions sont décrites dans [IDENTITY_LAB.md](IDENTITY_LAB.md).
+
 ## Choix de conception
 
 **Une seule écriture de chaque formule.** Les forces sont des fonctions scalaires dans

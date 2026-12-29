@@ -24,6 +24,7 @@ de la branche 22, 24 ou 26 (22.22, 24.15 ou 26.0 au moins).
 | `npm test`, `npm run test:coverage` | Tests unitaires et de composants |
 | `npm run test:e2e` | Parcours dans de vrais navigateurs |
 | `npm run benchmark` | Mesures de vitesse et de mémoire, sur le site construit |
+| `npm run benchmark:lab`, `npm run measure:lab` | Vitesse, puis tailles et contrastes d'[Identity Lab](IDENTITY_LAB.md) |
 
 Avant le premier `test:e2e` ou `benchmark` : `npx playwright install chromium firefox webkit`.
 
@@ -36,6 +37,7 @@ Avant le premier `test:e2e` ou `benchmark` : `npx playwright install chromium fi
 | `rendering/` | Repère du circuit, position à un instant, caméra, dessin sur deux canevas |
 | `components/`, `events/`, `telemetry/` | Panneaux |
 | `app/` | Écrans, état de l'interface, styles |
+| `identity-lab/` | Seconde page, `identity-lab.html` : quatre directions visuelles. Le lecteur n'en importe rien |
 | `tests/` | Tests unitaires et de composants. Les parcours sont dans `replay/tests/e2e/` |
 
 **Une seule horloge.** `Clock` vit hors de React. La carte, le classement et la télémétrie la lisent : ils ne peuvent pas
@@ -44,7 +46,7 @@ se décaler. Elle attend quand une tranche de positions n'est pas encore lue.
 **Deux canevas.** Le circuit n'est redessiné que si la vue change. Les voitures le sont à chaque image, sans passer par
 React. Les panneaux ne se mettent à jour que lorsqu'une valeur affichée change.
 
-**Bibliothèques.** React, uPlot (courbes) et fflate (archives et gzip). Le site fait 378 ko, 127 ko compressés.
+**Bibliothèques.** React, uPlot (courbes) et fflate (archives et gzip). La page du lecteur fait 378 ko, 127 ko compressés.
 
 **Zones sensibles.** `data/codec.ts` et `rendering/pose.ts` : une erreur y déplace des voitures sans rien casser de
 visible. Les tests de fidélité les protègent.
@@ -85,6 +87,7 @@ extrapolé.
 | --- | --- |
 | `tests/unit/test_replay_codec.py`, `tests/integration/test_replay.py` | Le paquet redonne chaque valeur de l'export ; paquets abîmés refusés |
 | `replay/src/tests/fidelity.test.ts` | Ce que le lecteur calcule et affiche, contre les **fichiers bruts du moteur** |
+| `replay/src/tests/lab*.ts*` | Identity Lab : mêmes valeurs dans les douze compositions, jetons, contrastes, numéros sur la carte |
 | Autres tests de `replay/src/tests/` | Lecture, erreurs, horloge, mouvement, événements, écrans |
 | `replay/tests/e2e/` | Parcours complet, import, clavier, tailles d'écran, accessibilité (axe) |
 
@@ -95,22 +98,23 @@ Le dépôt contient une petite course de test (`replay/tests/fixtures/incidents`
 attardés. Pour comparer aussi les deux démonstrations, en entier :
 
 ```bash
-uv run chrono race run sprint -o outputs/phase_05/sprint
-uv run chrono race run full_race -o outputs/phase_05/full_race      # environ 80 s
+uv run chrono race run sprint -o outputs/phase_06a/sprint
+uv run chrono race run full_race -o outputs/phase_06a/full_race      # environ 80 s
 cd replay
-CHRONO_RACES=../outputs/phase_05 npm test
+CHRONO_RACES=../outputs/phase_06a npm test
 ```
 
-Sous PowerShell, écrire d'abord `$env:CHRONO_RACES = "../outputs/phase_05"`.
+Sous PowerShell, écrire d'abord `$env:CHRONO_RACES = "../outputs/phase_06a"`.
 
 ## Refaire les données
 
 | Données | Commande, depuis la racine |
 | --- | --- |
 | Démonstrations (`replay/public/demos`), environ 90 s | `uv run python scripts/build_demos.py` |
-| Une seule, depuis une course déjà exportée | `uv run python scripts/build_demos.py sprint --from outputs/phase_05` |
+| Une seule, depuis une course déjà exportée | `uv run python scripts/build_demos.py sprint --from outputs/phase_06a` |
 | Étude de l'interpolation | `uv run python scripts/replay_interpolation_study.py` |
 | Mesures (`reports/benchmarks/phase_05`) | `cd replay && npm run build && npm run benchmark`, rien d'autre ne tournant |
+| Mesures d'Identity Lab (`reports/benchmarks/phase_06a`) | `cd replay && npm run build && npm run benchmark:lab && npm run measure:lab`, rien d'autre ne tournant |
 
 Course de test :
 
@@ -133,7 +137,8 @@ car ses chemins sont relatifs. `CHRONO_BASE` fixe un chemin absolu si besoin : l
 de GitHub Pages pour ce dépôt.
 
 [replay.yml](../.github/workflows/replay.yml) contrôle le lecteur à chaque modification de `replay/`, puis publie sur
-<https://dakarioo.github.io/CHRONO/> le site qui vient d'être testé. Une erreur de test empêche la publication.
+<https://dakarioo.github.io/CHRONO/> le site qui vient d'être testé, avec Identity Lab à l'adresse `identity-lab.html`. Une
+erreur de test empêche la publication.
 `npm run test:e2e` essaie cette même configuration chez soi : il construit le site avec `CHRONO_BASE=/CHRONO/` et le sert
 depuis `/CHRONO/`.
 
