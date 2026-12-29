@@ -71,7 +71,9 @@ export class Clock {
       return;
     }
     const before = this.current;
-    let time = this.anchorTime + ((now - this.anchorNow) / 1000) * this.speed;
+    // The time of an image is that of its beginning: it may be just before the last one known.
+    const elapsed = Math.max(0, now - this.anchorNow) / 1000;
+    let time = this.anchorTime + elapsed * this.speed;
     const { part } = this;
     if (part && before < part.to && time >= part.to) {
       this.current = part.loop ? part.from : part.to;

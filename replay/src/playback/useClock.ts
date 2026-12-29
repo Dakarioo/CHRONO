@@ -71,11 +71,12 @@ export function usePlayback(
     // A hidden page gets no images: the race waits instead of jumping ahead when it is shown again.
     const visibility = () => {
       cancelAnimationFrame(frame);
-      clock.hold(document.hidden);
-      if (!document.hidden) {
-        clock.tick(performance.now());
-        frame = requestAnimationFrame(loop);
-      }
+      clock.hold(true);
+      if (document.hidden) return;
+      // The clock learns what time it is before going on, or it would catch up with the absence.
+      clock.tick(performance.now());
+      supply();
+      frame = requestAnimationFrame(loop);
     };
     let last = -1;
     const unsubscribe = clock.subscribe(() => {

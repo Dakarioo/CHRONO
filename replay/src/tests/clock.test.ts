@@ -1,8 +1,11 @@
 /** The clock: playback, pause, rates, seeking, sequences; and the keys that drive it. */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderHook } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Clock, RATES } from '../playback/clock';
 import { commandFor } from '../playback/shortcuts';
+import { usePlayback } from '../playback/useClock';
+import { load } from './fixture';
 
 let clock: Clock;
 let now: number;
@@ -154,6 +157,38 @@ describe('the clock', () => {
     expect(clock.rate).toBe(8);
     for (let k = 0; k < 9; k++) clock.changeRate(-1);
     expect(clock.rate).toBe(0.25);
+  });
+});
+
+describe('the playback, in a hidden tab', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('waits, instead of jumping ahead when the page is shown again', async () => {
+    const race = await load();
+    await race.positions.load(0);
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+    });
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    const show = (shown: boolean) => {
+      hidden.mockReturnValue(!shown);
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    const playback = new Clock(race.duration, 0.1);
+    const { unmount } = renderHook(() => usePlayback(playback, race.positions, () => undefined));
+    playback.play();
+    vi.advanceTimersByTime(2000);
+    expect(playback.time).toBeCloseTo(2, 1);
+    show(false);
+    vi.advanceTimersByTime(10_000);
+    show(true);
+    vi.advanceTimersByTime(1000);
+    expect(playback.playing).toBe(true);
+    expect(playback.time).toBeCloseTo(3, 1);
+    unmount();
   });
 });
 
