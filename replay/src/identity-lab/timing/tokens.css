@@ -1,0 +1,73 @@
+/* Chronométrie: tokens. One family, two extremes of its weight, one red for the present instant. */
+
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("../fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.timing {
+  color-scheme: light;
+
+  --surface: #d5d8d4;
+  --surface-raised: #e2e4e0;
+  --surface-sunken: #c6cac5;
+  --line: #a4aaa3;
+  --line-strong: #3b403b;
+  --text: #0e100f;
+  --text-muted: #434844;
+  --accent: #a61e0a;
+  --on-accent: #ffffff;
+  --select: #0e100f;
+  --on-select: #f3f4f1;
+  --attack: #a61e0a;
+  --on-attack: #ffffff;
+  --success: #0d5630;
+  --failure: #8a1a09;
+  --error: #8a1a09;
+  --focus: #0e100f;
+
+  /* The models are told by their name: the map only marks the time at which each car goes by. */
+  --model-1: #0e100f;
+  --model-2: #0e100f;
+  --model-3: #0e100f;
+  --on-model: #f3f4f1;
+  --road: #0e100f;
+  --road-edge: #3b403b;
+
+  --chart-line: #0e100f;
+  --chart-second: #a61e0a;
+  --chart-grid: #a4aaa3;
+  --chart-width: 1.25;
+
+  --font-text: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-figure: var(--font-text);
+  --font-display: var(--font-text);
+  --weight-text: 440;
+  --weight-strong: 700;
+  --weight-figure: 210;
+  --size-note: 12px;
+  --size-text: 14px;
+  --size-data: 15px;
+  --size-title: 13px;
+  --size-hero: min(208px, 30cqi);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 14px;
+  --space-4: 22px;
+  --space-5: 40px;
+  --border: 1px solid var(--line);
+  --border-strong: 1px solid var(--line-strong);
+  --radius: 0;
+  --shadow: none;
+  --icon-size: 18px;
+  --icon-stroke: 1.5;
+  --target: 40px;
+
+  /* Even speed: a hand that goes from one graduation to the next does not slow down. */
+  --motion-fast: 120ms;
+  --motion-enter: 400ms;
+  --motion-ease: linear;
+}

@@ -1,0 +1,1085 @@
+/* Chronométrie: no box, no card. Groups are held by their alignment and by the strokes of scales. */
+
+.timing {
+  height: 100%;
+  background: var(--surface);
+  color: var(--text);
+  font: var(--weight-text) var(--size-text) / 1.35 var(--font-text);
+  font-variant-numeric: tabular-nums;
+
+  & h3,
+  & p,
+  & ol,
+  & dl,
+  & dd,
+  & fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    list-style: none;
+  }
+  & h3 {
+    font-size: var(--size-title);
+    font-weight: var(--weight-strong);
+  }
+  & small,
+  & dt {
+    color: var(--text-muted);
+    font-size: var(--size-note);
+    font-weight: var(--weight-text);
+  }
+  & b {
+    font-weight: var(--weight-strong);
+  }
+  & button,
+  & select {
+    min-height: var(--target);
+    border: 0;
+    border-bottom: var(--border-strong);
+    border-radius: var(--radius);
+    background: none;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  & button:hover,
+  & select:hover {
+    background: var(--surface-raised);
+  }
+  & button:disabled {
+    color: var(--text-muted);
+    border-bottom-style: dotted;
+    cursor: default;
+  }
+  & button[aria-pressed="true"] {
+    background: var(--select);
+    color: var(--on-select);
+  }
+  & :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  & .icon {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke);
+  }
+  & .view,
+  & .picker button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    white-space: nowrap;
+  }
+
+  /* Frame */
+
+  & .face {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    min-height: 780px;
+    padding: var(--space-3) var(--space-5) var(--space-3);
+  }
+  & .top {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-bottom: var(--space-2);
+    border-bottom: var(--border-strong);
+
+    & .brand {
+      font-size: 18px;
+      font-weight: 800;
+    }
+    & .simulated {
+      color: var(--accent);
+      font-weight: var(--weight-strong);
+    }
+    & .turn {
+      margin-left: auto;
+    }
+    & .small-clock ~ .turn {
+      margin-left: 0;
+    }
+    & .small-clock {
+      margin-left: auto;
+    }
+    & .lap,
+    & .clock {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 24px;
+      font-weight: 300;
+      line-height: 1;
+      min-width: 3.3em;
+    }
+  }
+
+  /* Playback: the race as a ruler */
+
+  & footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: var(--surface);
+  }
+
+  & .transport {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+
+    & button {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      padding: 0;
+    }
+    & .play {
+      width: 60px;
+      background: var(--accent);
+      color: var(--on-accent);
+
+      & path {
+        fill: currentColor;
+      }
+    }
+    & .total {
+      font-size: 24px;
+      font-weight: 300;
+      line-height: var(--target);
+    }
+  }
+  & .scrub {
+    position: relative;
+    flex: 1;
+    height: 46px;
+    margin: 0 var(--space-3);
+
+    & .laps {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 32px;
+      overflow: visible;
+      fill: var(--text);
+      font-size: 11px;
+      text-anchor: middle;
+    }
+    & input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: none;
+      appearance: none;
+      cursor: ew-resize;
+    }
+    & input::-webkit-slider-runnable-track {
+      height: 100%;
+      border-bottom: 1px solid var(--line-strong);
+    }
+    & input::-moz-range-track {
+      height: 100%;
+      border-bottom: 1px solid var(--line-strong);
+    }
+    & input::-webkit-slider-thumb {
+      width: 3px;
+      height: 100%;
+      background: var(--accent);
+      appearance: none;
+    }
+    & input::-moz-range-thumb {
+      width: 3px;
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+      background: var(--accent);
+    }
+  }
+
+  /* Elapsed time: the first thing seen, from any distance */
+
+  & .elapsed {
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+
+    & .clock {
+      margin-left: -0.05em;
+      font-size: var(--size-hero);
+      font-weight: var(--weight-figure);
+      letter-spacing: -0.045em;
+      line-height: 0.9;
+      white-space: nowrap;
+    }
+  }
+  & .live {
+    display: block;
+    width: 100%;
+  }
+  & .ruler {
+    height: 104px;
+    border-bottom: var(--border-strong);
+  }
+
+  /* Gaps: the figure is the line, the scale is its proof */
+
+  & .halves {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5);
+  }
+  & .gaps {
+    display: flex;
+    flex-direction: column;
+
+    & .halves {
+      flex: 1;
+    }
+    & table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    & tr {
+      position: relative;
+    }
+    & td {
+      padding: 0;
+      border-bottom: var(--border);
+      white-space: nowrap;
+
+      &:first-child {
+        padding-left: 6px;
+      }
+      &:last-child {
+        padding-right: 6px;
+      }
+    }
+    & .c-pos {
+      width: 32px;
+    }
+    & .c-num {
+      width: 40px;
+    }
+    & .c-who {
+      width: 62px;
+    }
+    & .c-gap {
+      width: 122px;
+    }
+    & .pos {
+      color: var(--text-muted);
+    }
+    & .num button {
+      width: 100%;
+      min-height: 24px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font-size: 21px;
+      line-height: 1.1;
+      text-align: left;
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+    }
+    & .off {
+      background: none;
+    }
+    & .scale:not(.off) {
+      position: relative;
+      background:
+        repeating-linear-gradient(
+          to right,
+          var(--line) 0 1px,
+          transparent 1px calc(100% / var(--tens, 8))
+        )
+        0 100% / 100% 7px no-repeat;
+
+      & i {
+        position: absolute;
+        bottom: 0;
+        width: 3px;
+        height: 20px;
+        margin-left: -1px;
+        background: var(--text);
+        transition: left var(--motion-enter) var(--motion-ease);
+      }
+    }
+    & .gap {
+      font-size: 27px;
+      font-weight: 260;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      text-align: right;
+    }
+    & .over {
+      font-weight: var(--weight-strong);
+    }
+    & tr:hover {
+      background: var(--surface-raised);
+    }
+    & .on,
+    & .on:hover {
+      background: var(--select);
+      color: var(--on-select);
+
+      & .pos {
+        color: inherit;
+      }
+      & i {
+        background: var(--on-select);
+      }
+    }
+  }
+
+  /* Map */
+
+  & .map {
+    position: relative;
+
+    & .view {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      min-height: 32px;
+      padding: 0 var(--space-1);
+      background: var(--surface);
+    }
+  }
+  & .circuit,
+  & .circuit canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Selected car */
+
+  & .car {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-4);
+    padding-top: var(--space-2);
+
+    & h3 {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-2);
+      font-size: 17px;
+
+      & b {
+        padding: 0 7px;
+        background: var(--select);
+        color: var(--on-select);
+      }
+      & em {
+        margin-left: auto;
+        font-style: normal;
+      }
+    }
+    & .speed {
+      min-width: 188px;
+      white-space: nowrap;
+
+      & span {
+        font-size: 72px;
+        font-weight: var(--weight-figure);
+        letter-spacing: -0.04em;
+        line-height: 1;
+      }
+      & small {
+        margin-left: 6px;
+      }
+    }
+    & .tape {
+      align-self: center;
+      height: 46px;
+    }
+    & dl {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+
+      & dd {
+        font-size: 19px;
+        font-weight: 300;
+        line-height: 1.2;
+      }
+    }
+  }
+
+  /* Events */
+
+  & .notes {
+    & ol {
+      margin-top: 2px;
+    }
+    & button {
+      display: grid;
+      grid-template-columns: 58px 22px 1fr;
+      align-items: baseline;
+      width: 100%;
+      min-height: 24px;
+      padding: 2px 0;
+      border: 0;
+      border-top: var(--border);
+      font-size: 13px;
+      line-height: 1.3;
+      text-align: left;
+    }
+    & time {
+      font-weight: var(--weight-strong);
+    }
+    & .icon {
+      align-self: center;
+      width: 14px;
+      height: 14px;
+      stroke-width: 2;
+    }
+  }
+  & .side .notes {
+    & li:first-child span {
+      font-weight: var(--weight-strong);
+      animation: timing-wipe var(--motion-enter) var(--motion-ease);
+    }
+  }
+
+  /* Attempt */
+
+  & .figures {
+    display: flex;
+    padding-top: var(--space-3);
+    gap: var(--space-5);
+
+    & > div {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    & > div:first-child {
+      flex: 1.25;
+    }
+    & > div:last-child {
+      flex: 1;
+    }
+    & dt {
+      font-size: var(--size-title);
+      font-weight: var(--weight-strong);
+      color: var(--text);
+    }
+    & dd {
+      font-size: min(164px, 18cqi);
+      font-weight: var(--weight-figure);
+      letter-spacing: -0.045em;
+      line-height: 0.95;
+      white-space: nowrap;
+
+      & small {
+        margin-left: 0.1em;
+        font-size: max(17px, 0.17em);
+        font-weight: 300;
+        letter-spacing: 0;
+      }
+    }
+  }
+  & .pair {
+    padding-top: var(--space-3);
+
+    & .phase {
+      padding: 4px var(--space-2);
+      margin-bottom: var(--space-2);
+      border: var(--border-strong);
+      font-size: 17px;
+      font-weight: var(--weight-strong);
+      transition: background-color var(--motion-fast) var(--motion-ease);
+
+      &.during,
+      &.level {
+        background: var(--attack);
+        border-color: var(--attack);
+        color: var(--on-attack);
+      }
+      &.after {
+        background: var(--select);
+        color: var(--on-select);
+      }
+    }
+    & > div {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      align-items: baseline;
+      gap: var(--space-2);
+      padding: 5px 0;
+      border-top: var(--border);
+    }
+    & b {
+      font-size: 34px;
+      line-height: 1;
+    }
+    & .attacker b {
+      color: var(--attack);
+    }
+    & small {
+      display: block;
+    }
+    & .value {
+      font-size: 24px;
+      font-weight: 300;
+      line-height: 1.1;
+      text-align: right;
+
+      & small:first-of-type {
+        display: inline;
+      }
+    }
+  }
+  & .plot {
+    position: relative;
+    height: 100%;
+
+    & svg {
+      display: block;
+    }
+    & text {
+      fill: var(--text-muted);
+      font-size: 12px;
+      text-anchor: middle;
+    }
+    & .second,
+    & .zero,
+    & .edge {
+      fill: none;
+      stroke: var(--line-strong);
+    }
+    & .zero {
+      stroke-width: 1.5;
+    }
+  }
+  & .gap-scale {
+    & .done {
+      stroke: var(--chart-line);
+      stroke-width: 2;
+    }
+    & .to-come {
+      stroke: var(--line);
+      stroke-width: 2;
+    }
+    & .hand {
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+    & .moment {
+      & path {
+        stroke: var(--text);
+        stroke-dasharray: 2 3;
+      }
+      & text {
+        fill: var(--text);
+        font-size: 13px;
+        font-weight: 700;
+        text-anchor: start;
+
+        &[data-back="true"] {
+          text-anchor: end;
+        }
+      }
+      & tspan {
+        font-weight: 400;
+      }
+    }
+  }
+  & .strip-scale {
+    & .line {
+      fill: none;
+      stroke: var(--chart-line);
+      stroke-width: 1.5;
+    }
+    & .attacker.line {
+      stroke: var(--attack);
+      stroke-width: 2.5;
+    }
+    & .stroke {
+      stroke: var(--text);
+      stroke-width: 4;
+    }
+    & .attacker .stroke {
+      stroke: var(--attack);
+    }
+    & .number {
+      paint-order: stroke;
+      stroke: var(--surface);
+      stroke-width: 4;
+      fill: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      text-anchor: start;
+    }
+    & .attacker .number {
+      fill: var(--attack);
+    }
+  }
+  & .picker {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--space-1);
+
+    & button {
+      padding: 0;
+    }
+    & select {
+      grid-column: span 4;
+      min-width: 0;
+    }
+    & button ~ button:nth-of-type(n + 3) {
+      grid-column: span 2;
+    }
+    & .again {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+  }
+  & .account dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 var(--space-3);
+    margin-top: var(--space-2);
+
+    & div {
+      padding: 4px 0;
+      border-top: var(--border);
+    }
+    & .wide {
+      grid-column: 1 / -1;
+    }
+    & dd {
+      font-size: var(--size-data);
+      font-weight: var(--weight-strong);
+    }
+    & .icon {
+      width: 14px;
+      height: 14px;
+      margin-right: 6px;
+      stroke-width: 2.5;
+      vertical-align: -2px;
+    }
+    & .good dd {
+      color: var(--success);
+    }
+    & .bad dd {
+      color: var(--failure);
+    }
+  }
+
+  /* Results */
+
+  & .victory {
+    position: relative;
+
+    & h3 {
+      position: absolute;
+      top: var(--space-2);
+      left: 0;
+    }
+    & time {
+      display: block;
+      margin: 34px 0 0 -0.05em;
+      font-size: min(172px, 23cqi);
+      font-weight: var(--weight-figure);
+      letter-spacing: -0.045em;
+      line-height: 0.95;
+      white-space: nowrap;
+    }
+    & p {
+      position: absolute;
+      top: 0;
+      left: 144px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    & b {
+      padding: 0 8px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 22px;
+    }
+    & p small {
+      margin-left: 6px;
+    }
+  }
+  & .counts dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2) var(--space-4);
+
+    & div {
+      border-top: var(--border-strong);
+      padding-top: 4px;
+    }
+    & b {
+      display: block;
+      font-size: 34px;
+      font-weight: 260;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    & small {
+      display: block;
+      line-height: 1.25;
+    }
+  }
+  & .arrivals {
+    & .arrival path {
+      stroke: var(--text);
+      stroke-width: 1.5;
+    }
+    & .arrival text {
+      fill: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      text-anchor: start;
+    }
+    & .on path {
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+    & .on text {
+      fill: var(--accent);
+    }
+  }
+  & .final {
+    min-width: 0;
+
+    & .halves {
+      height: 100%;
+      overflow-x: auto;
+    }
+    & table {
+      width: 100%;
+      height: 100%;
+      border-collapse: collapse;
+    }
+    & th,
+    & td {
+      padding: 0 0 0 var(--space-2);
+      text-align: right;
+      white-space: nowrap;
+    }
+    & th {
+      height: 20px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: var(--weight-text);
+    }
+    & td {
+      border-top: var(--border);
+      font-size: 13px;
+    }
+    & th:first-child,
+    & .pos {
+      padding-left: 2px;
+      text-align: left;
+    }
+    & .pos {
+      color: var(--text-muted);
+    }
+    & .who,
+    & th:nth-child(3),
+    & th:last-child {
+      text-align: left;
+    }
+    & .num button {
+      min-width: 28px;
+      min-height: 26px;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      font-size: 18px;
+      text-align: right;
+      background: none;
+    }
+    & .gap {
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: -0.01em;
+    }
+    & .on {
+      background: var(--select);
+      color: var(--on-select);
+
+      & .pos {
+        color: inherit;
+      }
+    }
+  }
+
+  /* Places */
+
+  & .race,
+  & .pass,
+  & .results {
+    display: grid;
+    gap: var(--space-3) var(--space-5);
+    min-height: 0;
+    padding-bottom: var(--space-2);
+  }
+  & .side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+}
+
+/* Written from its first graduation to its last. The text is there from the first image. */
+@keyframes timing-wipe {
+  from {
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat;
+  }
+  to {
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 2px no-repeat;
+  }
+}
+
+@container stage (min-width: 1080px) {
+  .timing {
+    & .race {
+      grid-template: "elapsed map" 200px "ruler map" auto "gaps side" minmax(0, 1fr) / minmax(
+          0,
+          1.62fr
+        ) minmax(0, 1fr);
+    }
+    & .elapsed {
+      grid-area: elapsed;
+    }
+    & .ruler {
+      grid-area: ruler;
+    }
+    & .gaps {
+      grid-area: gaps;
+    }
+    & .side {
+      grid-area: side;
+    }
+    & .race .map {
+      grid-area: map;
+    }
+    & .pass {
+      grid-template: "figures pair" auto "curve curve" minmax(0, 1.1fr) "map account" minmax(0, 1fr) "lanes account" 146px / minmax(
+          0,
+          1fr
+        ) 372px;
+    }
+    & .figures {
+      grid-area: figures;
+    }
+    & .pair {
+      grid-area: pair;
+    }
+    & .curve {
+      grid-area: curve;
+      border-bottom: var(--border-strong);
+    }
+    & .pass .map {
+      grid-area: map;
+    }
+    & .lanes {
+      grid-area: lanes;
+      display: flex;
+      flex-direction: column;
+    }
+    & .lanes .plot {
+      flex: 1;
+    }
+    & .account {
+      grid-area: account;
+    }
+    & .results {
+      grid-template: "victory counts" auto "after after" 128px "final notes" minmax(0, 1fr) / minmax(
+          0,
+          2.35fr
+        ) minmax(0, 1fr);
+    }
+    & .victory {
+      grid-area: victory;
+    }
+    & .counts {
+      grid-area: counts;
+      padding-top: var(--space-3);
+    }
+    & .after {
+      grid-area: after;
+      display: flex;
+      flex-direction: column;
+    }
+    & .after .plot {
+      flex: 1;
+    }
+    & .final {
+      grid-area: final;
+    }
+    & .results .notes {
+      grid-area: notes;
+      overflow: auto;
+    }
+  }
+}
+
+@container stage (max-width: 1079px) {
+  .timing {
+    & .face {
+      height: auto;
+      min-height: 100cqh;
+      padding: var(--space-3) var(--space-4) 0;
+    }
+    & .race,
+    & .pass,
+    & .results {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: var(--space-4);
+      padding-bottom: var(--space-4);
+    }
+    & .race .map {
+      height: 340px;
+    }
+    & .gaps table {
+      height: 380px;
+    }
+    & .curve {
+      height: 210px;
+    }
+    & .pass .map {
+      height: 200px;
+    }
+    & .lanes .plot {
+      height: 130px;
+    }
+    & .account {
+      order: -1;
+    }
+    & .figures,
+    & .pair {
+      order: -2;
+    }
+    & .after .plot {
+      height: 100px;
+    }
+    & .final .halves {
+      grid-template-columns: minmax(0, 1fr);
+      height: auto;
+    }
+    & .final table + table {
+      margin-top: calc(-1 * var(--space-1));
+    }
+    & .final td {
+      height: 34px;
+    }
+    & footer {
+      padding: var(--space-2) 0;
+      border-top: var(--border-strong);
+    }
+  }
+}
+
+@container stage (max-width: 679px) {
+  .timing {
+    /* On the child: a container query does not reach the container itself. */
+    & > * {
+      --space-4: 16px;
+      --space-5: 16px;
+      --target: 44px;
+    }
+    & .map .view {
+      min-height: var(--target);
+    }
+
+    & .face {
+      padding-inline: var(--space-3);
+    }
+    & .top {
+      flex-wrap: wrap;
+      gap: 2px var(--space-3);
+
+      & p:nth-child(2) {
+        order: 1;
+        flex-basis: 100%;
+        color: var(--text-muted);
+        font-size: var(--size-note);
+      }
+    }
+    & .top .word {
+      display: none;
+    }
+    & .top .clock,
+    & .top .lap {
+      min-width: 0;
+      margin-left: 0;
+      font-size: 20px;
+    }
+    & .ruler {
+      height: 96px;
+    }
+    & .race .map {
+      height: 270px;
+    }
+    & .halves {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .gaps table {
+      height: 440px;
+    }
+    & .car .speed {
+      min-width: 0;
+    }
+    & .car .speed span {
+      font-size: 58px;
+    }
+    & .car dl {
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+    }
+    & .notes button {
+      min-height: 44px;
+    }
+    & .counts dl {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    & .final td {
+      height: 44px;
+    }
+    & .num button {
+      min-height: 43px;
+    }
+    & .transport {
+      flex-wrap: wrap;
+    }
+    & .scrub {
+      flex: 1 0 100%;
+      order: -1;
+      margin: 0;
+    }
+    & .transport .total {
+      margin-left: auto;
+    }
+  }
+}
