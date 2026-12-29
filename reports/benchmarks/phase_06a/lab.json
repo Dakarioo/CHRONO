@@ -1,0 +1,204 @@
+{
+  "directions": {
+    "mur": {
+      "code": {
+        "files": 3,
+        "bytes": 454235,
+        "gzip_bytes": 130789
+      },
+      "fonts": {
+        "files": 2,
+        "bytes": 33712,
+        "gzip_bytes": 33763
+      },
+      "heap_mb": 10.8,
+      "play": {
+        "images_per_second": 60,
+        "late_images": 0,
+        "images": 120,
+        "main_thread_percent": 13.2
+      },
+      "play_slow_processor": {
+        "images_per_second": 59,
+        "late_images": 2,
+        "images": 118,
+        "main_thread_percent": 46
+      },
+      "play_attempt": {
+        "images_per_second": 60,
+        "late_images": 0,
+        "images": 120,
+        "main_thread_percent": 10.6
+      }
+    },
+    "chronometrie": {
+      "code": {
+        "files": 3,
+        "bytes": 454235,
+        "gzip_bytes": 130789
+      },
+      "fonts": {
+        "files": 1,
+        "bytes": 35724,
+        "gzip_bytes": 35757
+      },
+      "heap_mb": 5.2,
+      "play": {
+        "images_per_second": 60,
+        "late_images": 0,
+        "images": 120,
+        "main_thread_percent": 12.3
+      },
+      "play_slow_processor": {
+        "images_per_second": 58.5,
+        "late_images": 3,
+        "images": 117,
+        "main_thread_percent": 54.2
+      },
+      "play_attempt": {
+        "images_per_second": 60,
+        "late_images": 0,
+        "images": 120,
+        "main_thread_percent": 8.7
+      }
+    },
+    "planche": {
+      "code": {
+        "files": 3,
+        "bytes": 454235,
+        "gzip_bytes": 130789
+      },
+      "fonts": {
+        "files": 3,
+        "bytes": 82784,
+        "gzip_bytes": 82868
+      },
+      "heap_mb": 10.8,
+      "play": {
+        "images_per_second": 60,
+        "late_images": 0,
+        "images": 120,
+        "main_thread_percent": 14.9
+      },
+      "play_slow_processor": {
+        "images_per_second": 60,
+        "late_images": 0,
+        "images": 120,
+        "main_thread_percent": 48.8
+      },
+      "play_attempt": {
+        "images_per_second": 60,
+        "late_images": 0,
+        "images": 120,
+        "main_thread_percent": 13.8
+      }
+    },
+    "affiche": {
+      "code": {
+        "files": 3,
+        "bytes": 454235,
+        "gzip_bytes": 130789
+      },
+      "fonts": {
+        "files": 2,
+        "bytes": 95644,
+        "gzip_bytes": 95715
+      },
+      "heap_mb": 5.1,
+      "play": {
+        "images_per_second": 60,
+        "late_images": 0,
+        "images": 121,
+        "main_thread_percent": 12.8
+      },
+      "play_slow_processor": {
+        "images_per_second": 60,
+        "late_images": 0,
+        "images": 120,
+        "main_thread_percent": 46.3
+      },
+      "play_attempt": {
+        "images_per_second": 60,
+        "late_images": 0,
+        "images": 120,
+        "main_thread_percent": 9.4
+      }
+    }
+  },
+  "viewer": {
+    "code": {
+      "files": 3,
+      "bytes": 378333,
+      "gzip_bytes": 127432
+    },
+    "fonts": {
+      "files": 0,
+      "bytes": 0,
+      "gzip_bytes": 0
+    },
+    "play": {
+      "images_per_second": 60,
+      "late_images": 0,
+      "images": 120,
+      "main_thread_percent": 10.9
+    },
+    "play_slow_processor": {
+      "images_per_second": 60,
+      "late_images": 0,
+      "images": 120,
+      "main_thread_percent": 47.3
+    }
+  },
+  "first_ms": {
+    "mur": 47.5,
+    "chronometrie": 33.4,
+    "planche": 58.4,
+    "affiche": null
+  },
+  "change_ms": {
+    "mur": {
+      "count": 6,
+      "median": 37.3,
+      "max": 46.2
+    },
+    "chronometrie": {
+      "count": 6,
+      "median": 46.6,
+      "max": 50.4
+    },
+    "planche": {
+      "count": 6,
+      "median": 43.6,
+      "max": 48
+    },
+    "affiche": {
+      "count": 6,
+      "median": 39.9,
+      "max": 44.1
+    }
+  },
+  "screen_ms": {
+    "count": 18,
+    "median": 36.7,
+    "max": 48.5
+  },
+  "heap_mb": {
+    "opened": 5,
+    "after_one_turn": 11.3,
+    "after_changes": 12
+  },
+  "side_by_side": {
+    "images_per_second": 60,
+    "late_images": 0,
+    "images": 120,
+    "main_thread_percent": 20.9
+  },
+  "environment": {
+    "browser": "Chromium 161.0.8219.4, sans fenêtre, 1440 × 900",
+    "system": "win32 10.0.26300",
+    "processor": "Intel(R) Core(TM) Ultra 9 185H",
+    "other_load_percent": 7,
+    "node": "v26.13.0",
+    "commit": "73ac095"
+  }
+}

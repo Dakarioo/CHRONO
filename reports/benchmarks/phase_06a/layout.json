@@ -1,0 +1,382 @@
+{
+  "directions": {
+    "mur": {
+      "large": {
+        "course": {
+          "smallest_text_px": 12,
+          "largest_text_px": 52,
+          "rows_in_sight": 20,
+          "row_px": 37.73,
+          "map_share": 0.39,
+          "length_in_windows": 1,
+          "least_contrast": 8.14
+        },
+        "depassement": {
+          "smallest_text_px": 12,
+          "largest_text_px": 34,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.36,
+          "length_in_windows": 1,
+          "least_contrast": 8.14
+        },
+        "resultats": {
+          "smallest_text_px": 12,
+          "largest_text_px": 44,
+          "rows_in_sight": 20,
+          "row_px": 32.5,
+          "map_share": null,
+          "length_in_windows": 1,
+          "least_contrast": 8.14
+        }
+      },
+      "laptop": {
+        "course": {
+          "smallest_text_px": 12,
+          "largest_text_px": 52,
+          "rows_in_sight": 16,
+          "row_px": 35.77,
+          "map_share": 0.36,
+          "length_in_windows": 1.19,
+          "least_contrast": 8.14
+        },
+        "depassement": {
+          "smallest_text_px": 12,
+          "largest_text_px": 34,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.38,
+          "length_in_windows": 1.19,
+          "least_contrast": 8.14
+        },
+        "resultats": {
+          "smallest_text_px": 12,
+          "largest_text_px": 44,
+          "rows_in_sight": 15,
+          "row_px": 30.5,
+          "map_share": null,
+          "length_in_windows": 1.19,
+          "least_contrast": 8.14
+        }
+      },
+      "phone": {
+        "course": {
+          "smallest_text_px": 12,
+          "largest_text_px": 52,
+          "rows_in_sight": 7,
+          "row_px": 28.5,
+          "map_share": 0.38,
+          "length_in_windows": 3.18,
+          "least_contrast": 8.14
+        },
+        "depassement": {
+          "smallest_text_px": 12,
+          "largest_text_px": 34,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.38,
+          "length_in_windows": 1.81,
+          "least_contrast": 8.14
+        },
+        "resultats": {
+          "smallest_text_px": 12,
+          "largest_text_px": 44,
+          "rows_in_sight": 8,
+          "row_px": 48.5,
+          "map_share": null,
+          "length_in_windows": 2.4,
+          "least_contrast": 8.14
+        }
+      }
+    },
+    "chronometrie": {
+      "large": {
+        "course": {
+          "smallest_text_px": 11,
+          "largest_text_px": 208,
+          "rows_in_sight": 20,
+          "row_px": 43.47,
+          "map_share": 0.12,
+          "length_in_windows": 1,
+          "least_contrast": 6.11
+        },
+        "depassement": {
+          "smallest_text_px": 11,
+          "largest_text_px": 164,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.14,
+          "length_in_windows": 1,
+          "least_contrast": 6.11
+        },
+        "resultats": {
+          "smallest_text_px": 11,
+          "largest_text_px": 172,
+          "rows_in_sight": 20,
+          "row_px": 38.58,
+          "map_share": null,
+          "length_in_windows": 1,
+          "least_contrast": 6.11
+        }
+      },
+      "laptop": {
+        "course": {
+          "smallest_text_px": 11,
+          "largest_text_px": 208,
+          "rows_in_sight": 16,
+          "row_px": 31.41,
+          "map_share": 0.15,
+          "length_in_windows": 1.08,
+          "least_contrast": 6.11
+        },
+        "depassement": {
+          "smallest_text_px": 11,
+          "largest_text_px": 164,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.12,
+          "length_in_windows": 1.08,
+          "least_contrast": 6.11
+        },
+        "resultats": {
+          "smallest_text_px": 11,
+          "largest_text_px": 172,
+          "rows_in_sight": 16,
+          "row_px": 26.5,
+          "map_share": null,
+          "length_in_windows": 1.08,
+          "least_contrast": 6.11
+        }
+      },
+      "phone": {
+        "course": {
+          "smallest_text_px": 11,
+          "largest_text_px": 117,
+          "rows_in_sight": 2,
+          "row_px": 44.14,
+          "map_share": 0.3,
+          "length_in_windows": 2.55,
+          "least_contrast": 6.11
+        },
+        "depassement": {
+          "smallest_text_px": 11,
+          "largest_text_px": 70.2,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.22,
+          "length_in_windows": 1.61,
+          "least_contrast": 6.11
+        },
+        "resultats": {
+          "smallest_text_px": 11,
+          "largest_text_px": 89.7,
+          "rows_in_sight": 2,
+          "row_px": 44,
+          "map_share": null,
+          "length_in_windows": 2.38,
+          "least_contrast": 6.11
+        }
+      }
+    },
+    "planche": {
+      "large": {
+        "course": {
+          "smallest_text_px": 11,
+          "largest_text_px": 44,
+          "rows_in_sight": 20,
+          "row_px": 30.95,
+          "map_share": 0.45,
+          "length_in_windows": 1,
+          "least_contrast": 6.13
+        },
+        "depassement": {
+          "smallest_text_px": 11,
+          "largest_text_px": 44,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.16,
+          "length_in_windows": 1,
+          "least_contrast": 6.13
+        },
+        "resultats": {
+          "smallest_text_px": 11,
+          "largest_text_px": 44,
+          "rows_in_sight": 20,
+          "row_px": 39.09,
+          "map_share": null,
+          "length_in_windows": 1,
+          "least_contrast": 6.13
+        }
+      },
+      "laptop": {
+        "course": {
+          "smallest_text_px": 11,
+          "largest_text_px": 44,
+          "rows_in_sight": 20,
+          "row_px": 25,
+          "map_share": 0.43,
+          "length_in_windows": 1.11,
+          "least_contrast": 6.13
+        },
+        "depassement": {
+          "smallest_text_px": 11,
+          "largest_text_px": 44,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.17,
+          "length_in_windows": 1.11,
+          "least_contrast": 6.13
+        },
+        "resultats": {
+          "smallest_text_px": 11,
+          "largest_text_px": 44,
+          "rows_in_sight": 18,
+          "row_px": 33.97,
+          "map_share": null,
+          "length_in_windows": 1.11,
+          "least_contrast": 6.13
+        }
+      },
+      "phone": {
+        "course": {
+          "smallest_text_px": 11,
+          "largest_text_px": 40,
+          "rows_in_sight": 0,
+          "row_px": 44,
+          "map_share": 0.29,
+          "length_in_windows": 2.75,
+          "least_contrast": 6.13
+        },
+        "depassement": {
+          "smallest_text_px": 11,
+          "largest_text_px": 40,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.27,
+          "length_in_windows": 2.08,
+          "least_contrast": 6.13
+        },
+        "resultats": {
+          "smallest_text_px": 11,
+          "largest_text_px": 40,
+          "rows_in_sight": 0,
+          "row_px": 44,
+          "map_share": null,
+          "length_in_windows": 2.77,
+          "least_contrast": 6.13
+        }
+      }
+    },
+    "affiche": {
+      "large": {
+        "course": {
+          "smallest_text_px": 11,
+          "largest_text_px": 356,
+          "rows_in_sight": 20,
+          "row_px": 37.75,
+          "map_share": 0.26,
+          "length_in_windows": 1,
+          "least_contrast": 5.78
+        },
+        "depassement": {
+          "smallest_text_px": 13,
+          "largest_text_px": 380,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.15,
+          "length_in_windows": 1,
+          "least_contrast": 5.78
+        },
+        "resultats": {
+          "smallest_text_px": 11,
+          "largest_text_px": 433.44,
+          "rows_in_sight": 20,
+          "row_px": 38.97,
+          "map_share": null,
+          "length_in_windows": 1,
+          "least_contrast": 5.78
+        }
+      },
+      "laptop": {
+        "course": {
+          "smallest_text_px": 11,
+          "largest_text_px": 304,
+          "rows_in_sight": 16,
+          "row_px": 34.75,
+          "map_share": 0.28,
+          "length_in_windows": 1.18,
+          "least_contrast": 5.78
+        },
+        "depassement": {
+          "smallest_text_px": 13,
+          "largest_text_px": 380,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.17,
+          "length_in_windows": 1.18,
+          "least_contrast": 5.78
+        },
+        "resultats": {
+          "smallest_text_px": 11,
+          "largest_text_px": 353.92,
+          "rows_in_sight": 16,
+          "row_px": 36.47,
+          "map_share": null,
+          "length_in_windows": 1.18,
+          "least_contrast": 5.78
+        }
+      },
+      "phone": {
+        "course": {
+          "smallest_text_px": 11,
+          "largest_text_px": 190,
+          "rows_in_sight": 0,
+          "row_px": 26,
+          "map_share": 0.39,
+          "length_in_windows": 2.37,
+          "least_contrast": 5.78
+        },
+        "depassement": {
+          "smallest_text_px": 12,
+          "largest_text_px": 183.3,
+          "rows_in_sight": 0,
+          "row_px": null,
+          "map_share": 0.27,
+          "length_in_windows": 1.87,
+          "least_contrast": 5.78
+        },
+        "resultats": {
+          "smallest_text_px": 11,
+          "largest_text_px": 218.4,
+          "rows_in_sight": 0,
+          "row_px": 44,
+          "map_share": null,
+          "length_in_windows": 2.44,
+          "least_contrast": 5.78
+        }
+      }
+    }
+  },
+  "thumbnails": {
+    "mur": {
+      "between_own_screens": 7.1,
+      "to_other_directions": 57.1,
+      "nearest_is_own": 3
+    },
+    "chronometrie": {
+      "between_own_screens": 4.3,
+      "to_other_directions": 35.3,
+      "nearest_is_own": 3
+    },
+    "planche": {
+      "between_own_screens": 3,
+      "to_other_directions": 40.3,
+      "nearest_is_own": 3
+    },
+    "affiche": {
+      "between_own_screens": 24.5,
+      "to_other_directions": 37.9,
+      "nearest_is_own": 3
+    }
+  }
+}
