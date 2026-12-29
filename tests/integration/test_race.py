@@ -493,6 +493,22 @@ def test_the_history_follows_the_race(race: RaceResult) -> None:
 
 
 @shared
+def test_the_laps_down_agree_with_the_result(race: RaceResult) -> None:
+    final = {line.car: line.laps_down for line in race.history[-1][1]}
+    assert final == {line.car: line.laps_down for line in race.classification[:6]}
+    assert sorted(final.values()) == [0, 0, 0, 0, 1, 3]
+    length = race.cars.track.length_m
+    for _, lines in race.history:
+        for line in lines:
+            assert line.laps_down <= lines[0].laps
+            if line.status is RaceStatus.RUNNING:
+                # Just behind the leader, a car that has not crossed the line yet is not a lap down.
+                assert line.laps_down == line.behind_leader_m // length
+            else:
+                assert line.laps_down == lines[0].laps - line.laps
+
+
+@shared
 def test_a_car_that_retires(race: RaceResult) -> None:
     (event,) = [e for e in race.events if e.type is EventType.RETIREMENT]
     assert event.cars == ("car06",)

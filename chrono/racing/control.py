@@ -612,6 +612,17 @@ class RaceControl:
         """Distance of a car along the axis since the start line, the last one if it stopped."""
         return self._places[k]
 
+    def _laps_down(self, k: int, leader: int) -> int:
+        """Laps that a car is behind the leader, as the final classification counts them.
+
+        On the track, whole laps between the two cars. A car that has finished or retired will not
+        go further: only the laps that it completed count. The distance would be wrong there, since
+        the cars stop a few decimetres after the line, and not all at the same place.
+        """
+        if k in self.over_s or k in self.retired:
+            return max(0, self.laps_done[leader] - self.laps_done[k])
+        return max(0, int((self._places[leader] - self._places[k]) // self._length))
+
     def standings(self) -> tuple[Standing, ...]:
         """Provisional classification, now."""
         order, result = self.order.order, []
@@ -624,7 +635,6 @@ class RaceControl:
                 status = RaceStatus.FINISHED
             elif k in self.retired:
                 status = RaceStatus.RETIRED
-            down = max(0, int((lead - self._places[k]) // self._length))
             result.append(
                 Standing(
                     position=rank + 1,
@@ -635,7 +645,7 @@ class RaceControl:
                     gap_leader_s=self.loops.gap(order[0], k) if rank else 0.0,
                     gap_ahead_s=None if ahead is None else self.loops.gap(ahead, k),
                     gap_behind_s=None if behind is None else self.loops.gap(k, behind),
-                    laps_down=down,
+                    laps_down=self._laps_down(k, order[0]),
                     behind_leader_m=max(0.0, lead - self._places[k]),
                 )
             )
