@@ -110,7 +110,10 @@ export class MapRenderer {
       canvas.height = Math.round(height * ratio);
     }
     if (this.whole) this.camera = fitAll(this.bounds, this.size);
-    this.refresh();
+    // A canvas that changes size is empty. Drawing now, not at the next image, avoids a flicker.
+    cancelAnimationFrame(this.image);
+    this.trackIsOld = true;
+    this.draw(this.time);
   }
 
   setView(view: View): void {

@@ -323,6 +323,29 @@ test.describe('the page', () => {
     await expect(cars(page)).toHaveAttribute('data-time', '66');
   });
 
+  test('never shows an empty map when its size changes', async ({ page }) => {
+    await page.goto('?course=sprint&t=66');
+    await expect(cars(page)).toHaveAttribute('data-time', '66');
+    await page.getByRole('button', { name: 'Résultats' }).click();
+    await expect(page.getByTestId('final')).toBeVisible();
+    const painted = await page.evaluate(
+      () =>
+        new Promise<number>((resolve) => {
+          const box = document.querySelector('.canvases') as HTMLElement;
+          const canvas = box.querySelector('canvas') as HTMLCanvasElement;
+          // Called after the observer of the map, just before the browser shows the image.
+          new ResizeObserver(() => {
+            if (!canvas.width) return;
+            const { data } =
+              canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height) ?? {};
+            resolve(data?.filter((value, rank) => rank % 4 === 3 && value > 0).length ?? 0);
+          }).observe(box);
+          document.querySelector<HTMLElement>('.results header button')?.click();
+        }),
+    );
+    expect(painted).toBeGreaterThan(1000);
+  });
+
   test('moves nothing on its own when the user asks for less motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openRace(page, 'sprint', 66);
