@@ -1,0 +1,79 @@
+/* Mur des stands: tokens. Dark, flat, squared. Colour means a state, never a decoration. */
+
+@font-face {
+  font-family: "B612";
+  src: url("../fonts/b612-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "B612";
+  src: url("../fonts/b612-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+.wall {
+  color-scheme: dark;
+
+  --surface: #131512;
+  --surface-raised: #1c1f1a;
+  --surface-sunken: #0b0d0a;
+  --line: #363b33;
+  --line-strong: #6d7567;
+  --text: #edf0e8;
+  --text-muted: #aab1a2;
+  --accent: #ece35a;
+  --on-accent: #14150c;
+  --select: #ece35a;
+  --on-select: #14150c;
+  --attack: #ff9a4d;
+  --on-attack: #1c0e02;
+  --success: #86d99a;
+  --failure: #ff8c7e;
+  --error: #ff8c7e;
+  --focus: #ffffff;
+
+  /* The three models differ by the shape of their mark, not by its colour. */
+  --model-1: #dde2d5;
+  --model-2: #dde2d5;
+  --model-3: #dde2d5;
+  --on-model: #14150c;
+  --road: #2b2f28;
+  --road-edge: #8b9384;
+
+  --chart-line: #edf0e8;
+  --chart-second: #ff9a4d;
+  --chart-grid: #363b33;
+  --chart-width: 1.5;
+
+  --font-text: "B612", "Segoe UI", system-ui, sans-serif;
+  --font-figure: var(--font-text);
+  --font-display: var(--font-text);
+  --weight-text: 400;
+  --weight-strong: 700;
+  --weight-figure: 700;
+  --size-note: 12px;
+  --size-text: 13px;
+  --size-data: 15px;
+  --size-title: 12px;
+  --size-hero: 52px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --border: 1px solid var(--line);
+  --border-strong: 2px solid var(--line-strong);
+  --radius: 0;
+  --shadow: none;
+  --icon-size: 14px;
+  --icon-stroke: 0;
+  --target: 36px;
+
+  /* Short steps, like a lamp that is switched on. */
+  --motion-fast: 80ms;
+  --motion-enter: 160ms;
+  --motion-ease: steps(2, end);
+}
