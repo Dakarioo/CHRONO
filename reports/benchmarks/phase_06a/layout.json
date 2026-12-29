@@ -7,7 +7,7 @@
           "largest_text_px": 52,
           "rows_in_sight": 20,
           "row_px": 37.73,
-          "map_share": 0.39,
+          "map_share": 0.35,
           "length_in_windows": 1,
           "least_contrast": 8.14
         },
@@ -36,7 +36,7 @@
           "largest_text_px": 52,
           "rows_in_sight": 16,
           "row_px": 35.77,
-          "map_share": 0.36,
+          "map_share": 0.38,
           "length_in_windows": 1.19,
           "least_contrast": 8.14
         },
@@ -123,10 +123,10 @@
         "course": {
           "smallest_text_px": 11,
           "largest_text_px": 208,
-          "rows_in_sight": 16,
-          "row_px": 31.41,
+          "rows_in_sight": 10,
+          "row_px": 46.39,
           "map_share": 0.15,
-          "length_in_windows": 1.08,
+          "length_in_windows": 1.29,
           "least_contrast": 6.11
         },
         "depassement": {
@@ -134,17 +134,17 @@
           "largest_text_px": 164,
           "rows_in_sight": 0,
           "row_px": null,
-          "map_share": 0.12,
-          "length_in_windows": 1.08,
+          "map_share": 0.18,
+          "length_in_windows": 1.29,
           "least_contrast": 6.11
         },
         "resultats": {
           "smallest_text_px": 11,
           "largest_text_px": 172,
-          "rows_in_sight": 16,
-          "row_px": 26.5,
+          "rows_in_sight": 10,
+          "row_px": 42.19,
           "map_share": null,
-          "length_in_windows": 1.08,
+          "length_in_windows": 1.29,
           "least_contrast": 6.11
         }
       },
@@ -184,8 +184,8 @@
           "smallest_text_px": 11,
           "largest_text_px": 44,
           "rows_in_sight": 20,
-          "row_px": 30.95,
-          "map_share": 0.45,
+          "row_px": 27.36,
+          "map_share": 0.39,
           "length_in_windows": 1,
           "least_contrast": 6.13
         },
@@ -213,9 +213,9 @@
           "smallest_text_px": 11,
           "largest_text_px": 44,
           "rows_in_sight": 20,
-          "row_px": 25,
+          "row_px": 25.34,
           "map_share": 0.43,
-          "length_in_windows": 1.11,
+          "length_in_windows": 1.23,
           "least_contrast": 6.13
         },
         "depassement": {
@@ -223,17 +223,17 @@
           "largest_text_px": 44,
           "rows_in_sight": 0,
           "row_px": null,
-          "map_share": 0.17,
-          "length_in_windows": 1.11,
+          "map_share": 0.19,
+          "length_in_windows": 1.23,
           "least_contrast": 6.13
         },
         "resultats": {
           "smallest_text_px": 11,
           "largest_text_px": 44,
-          "rows_in_sight": 18,
-          "row_px": 33.97,
+          "rows_in_sight": 16,
+          "row_px": 38.16,
           "map_share": null,
-          "length_in_windows": 1.11,
+          "length_in_windows": 1.23,
           "least_contrast": 6.13
         }
       },
@@ -243,8 +243,8 @@
           "largest_text_px": 40,
           "rows_in_sight": 0,
           "row_px": 44,
-          "map_share": 0.29,
-          "length_in_windows": 2.75,
+          "map_share": 0.35,
+          "length_in_windows": 2.81,
           "least_contrast": 6.13
         },
         "depassement": {
@@ -274,7 +274,7 @@
           "largest_text_px": 356,
           "rows_in_sight": 20,
           "row_px": 37.75,
-          "map_share": 0.26,
+          "map_share": 0.23,
           "length_in_windows": 1,
           "least_contrast": 5.78
         },
@@ -303,7 +303,7 @@
           "largest_text_px": 304,
           "rows_in_sight": 16,
           "row_px": 34.75,
-          "map_share": 0.28,
+          "map_share": 0.24,
           "length_in_windows": 1.18,
           "least_contrast": 5.78
         },
@@ -342,7 +342,7 @@
           "rows_in_sight": 0,
           "row_px": null,
           "map_share": 0.27,
-          "length_in_windows": 1.87,
+          "length_in_windows": 1.86,
           "least_contrast": 5.78
         },
         "resultats": {
@@ -359,8 +359,8 @@
   },
   "thumbnails": {
     "mur": {
-      "between_own_screens": 7.1,
-      "to_other_directions": 57.1,
+      "between_own_screens": 6.9,
+      "to_other_directions": 57,
       "nearest_is_own": 3
     },
     "chronometrie": {
@@ -369,12 +369,12 @@
       "nearest_is_own": 3
     },
     "planche": {
-      "between_own_screens": 3,
+      "between_own_screens": 3.1,
       "to_other_directions": 40.3,
       "nearest_is_own": 3
     },
     "affiche": {
-      "between_own_screens": 24.5,
+      "between_own_screens": 24.3,
       "to_other_directions": 37.9,
       "nearest_is_own": 3
     }

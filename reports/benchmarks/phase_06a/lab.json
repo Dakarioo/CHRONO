@@ -3,8 +3,8 @@
     "mur": {
       "code": {
         "files": 3,
-        "bytes": 454235,
-        "gzip_bytes": 130789
+        "bytes": 457195,
+        "gzip_bytes": 131547
       },
       "fonts": {
         "files": 2,
@@ -16,26 +16,26 @@
         "images_per_second": 60,
         "late_images": 0,
         "images": 120,
-        "main_thread_percent": 13.2
+        "main_thread_percent": 14.1
       },
       "play_slow_processor": {
-        "images_per_second": 59,
-        "late_images": 2,
-        "images": 118,
-        "main_thread_percent": 46
+        "images_per_second": 57,
+        "late_images": 6,
+        "images": 115,
+        "main_thread_percent": 63.2
       },
       "play_attempt": {
         "images_per_second": 60,
         "late_images": 0,
-        "images": 120,
-        "main_thread_percent": 10.6
+        "images": 121,
+        "main_thread_percent": 14.6
       }
     },
     "chronometrie": {
       "code": {
         "files": 3,
-        "bytes": 454235,
-        "gzip_bytes": 130789
+        "bytes": 457195,
+        "gzip_bytes": 131547
       },
       "fonts": {
         "files": 1,
@@ -47,26 +47,26 @@
         "images_per_second": 60,
         "late_images": 0,
         "images": 120,
-        "main_thread_percent": 12.3
+        "main_thread_percent": 17.4
       },
       "play_slow_processor": {
-        "images_per_second": 58.5,
-        "late_images": 3,
-        "images": 117,
-        "main_thread_percent": 54.2
+        "images_per_second": 56.5,
+        "late_images": 7,
+        "images": 113,
+        "main_thread_percent": 67.4
       },
       "play_attempt": {
         "images_per_second": 60,
         "late_images": 0,
         "images": 120,
-        "main_thread_percent": 8.7
+        "main_thread_percent": 8.8
       }
     },
     "planche": {
       "code": {
         "files": 3,
-        "bytes": 454235,
-        "gzip_bytes": 130789
+        "bytes": 457195,
+        "gzip_bytes": 131547
       },
       "fonts": {
         "files": 3,
@@ -78,26 +78,26 @@
         "images_per_second": 60,
         "late_images": 0,
         "images": 120,
-        "main_thread_percent": 14.9
+        "main_thread_percent": 14.4
       },
       "play_slow_processor": {
-        "images_per_second": 60,
-        "late_images": 0,
-        "images": 120,
-        "main_thread_percent": 48.8
+        "images_per_second": 59,
+        "late_images": 2,
+        "images": 118,
+        "main_thread_percent": 59.9
       },
       "play_attempt": {
         "images_per_second": 60,
         "late_images": 0,
         "images": 120,
-        "main_thread_percent": 13.8
+        "main_thread_percent": 15.3
       }
     },
     "affiche": {
       "code": {
         "files": 3,
-        "bytes": 454235,
-        "gzip_bytes": 130789
+        "bytes": 457195,
+        "gzip_bytes": 131547
       },
       "fonts": {
         "files": 2,
@@ -108,20 +108,20 @@
       "play": {
         "images_per_second": 60,
         "late_images": 0,
-        "images": 121,
-        "main_thread_percent": 12.8
+        "images": 120,
+        "main_thread_percent": 14.7
       },
       "play_slow_processor": {
-        "images_per_second": 60,
-        "late_images": 0,
-        "images": 120,
-        "main_thread_percent": 46.3
+        "images_per_second": 57.5,
+        "late_images": 5,
+        "images": 115,
+        "main_thread_percent": 54.4
       },
       "play_attempt": {
         "images_per_second": 60,
         "late_images": 0,
         "images": 120,
-        "main_thread_percent": 9.4
+        "main_thread_percent": 12.4
       }
     }
   },
@@ -140,58 +140,58 @@
       "images_per_second": 60,
       "late_images": 0,
       "images": 120,
-      "main_thread_percent": 10.9
+      "main_thread_percent": 15.2
     },
     "play_slow_processor": {
       "images_per_second": 60,
       "late_images": 0,
       "images": 120,
-      "main_thread_percent": 47.3
+      "main_thread_percent": 59.7
     }
   },
   "first_ms": {
-    "mur": 47.5,
-    "chronometrie": 33.4,
-    "planche": 58.4,
+    "mur": 62.4,
+    "chronometrie": 35,
+    "planche": 66,
     "affiche": null
   },
   "change_ms": {
     "mur": {
       "count": 6,
-      "median": 37.3,
-      "max": 46.2
+      "median": 44.7,
+      "max": 46.8
     },
     "chronometrie": {
       "count": 6,
-      "median": 46.6,
-      "max": 50.4
+      "median": 41.4,
+      "max": 43.3
     },
     "planche": {
       "count": 6,
-      "median": 43.6,
-      "max": 48
+      "median": 37.1,
+      "max": 46.3
     },
     "affiche": {
       "count": 6,
-      "median": 39.9,
-      "max": 44.1
+      "median": 39.8,
+      "max": 48.3
     }
   },
   "screen_ms": {
     "count": 18,
-    "median": 36.7,
-    "max": 48.5
+    "median": 36.1,
+    "max": 50
   },
   "heap_mb": {
-    "opened": 5,
-    "after_one_turn": 11.3,
+    "opened": 5.1,
+    "after_one_turn": 11.4,
     "after_changes": 12
   },
   "side_by_side": {
     "images_per_second": 60,
     "late_images": 0,
     "images": 120,
-    "main_thread_percent": 20.9
+    "main_thread_percent": 23.8
   },
   "environment": {
     "browser": "Chromium 161.0.8219.4, sans fenêtre, 1440 × 900",
@@ -199,6 +199,6 @@
     "processor": "Intel(R) Core(TM) Ultra 9 185H",
     "other_load_percent": 7,
     "node": "v26.13.0",
-    "commit": "73ac095"
+    "commit": "d259736"
   }
 }
