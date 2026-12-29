@@ -1,7 +1,7 @@
 {
   "format": "chrono-multicar",
-  "version": "1.1.0",
-  "chrono_version": "0.5.0",
+  "version": "1.2.0",
+  "chrono_version": "0.6.0",
   "interactions": true,
   "track": {
     "id": "named_corners",
@@ -1167,8 +1167,8 @@
     }
   ],
   "runtime": {
-    "exported_at": "2026-12-29T10:56:23+00:00",
-    "compute_time_s": 3.5795765000002575,
+    "exported_at": "2026-12-29T15:30:14+00:00",
+    "compute_time_s": 4.334719599999971,
     "python": "3.12.16",
     "numpy": "2.5.5"
   }

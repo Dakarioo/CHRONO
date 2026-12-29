@@ -5,11 +5,19 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { initialUi, reduce } from '../app/state';
 import type { RaceEvent } from '../data/format';
 import type { Race } from '../data/race';
-import { lastEvent, outcomeText, reasonText, tell, typeOf, whereabouts } from '../events/describe';
+import {
+  aimedCorner,
+  lastEvent,
+  outcomeText,
+  reasonText,
+  tell,
+  typeOf,
+  whereabouts,
+} from '../events/describe';
 import { sequenceOf } from '../events/Overtakes';
 import { modelColours } from '../rendering/theme';
 import { align, lastAt, runs } from '../telemetry/series';
-import { DEMOS, load } from './fixture';
+import { DEMOS, load, OLD_PACKAGE } from './fixture';
 
 describe.each(['sprint', 'full_race', 'incidents'])('the journal of %s', (name) => {
   let race: Race;
@@ -48,6 +56,36 @@ describe.each(['sprint', 'full_race', 'incidents'])('the journal of %s', (name) 
       if (inside) expect(text).toMatch(new RegExp(`^virage ${inside.number}\\b`));
       else expect(text).toMatch(/^entre les virages \d+ et \d+$|^virage/);
     }
+  });
+
+  it('names the corner of the map at which every attempt aims', () => {
+    const { length_m } = race.track;
+    for (const attempt of race.attempts) {
+      const corner = aimedCorner(race, attempt);
+      const start = race.events.find(
+        (event) => event.type === 'overtake_attempt' && event.data.attempt === attempt.id,
+      );
+      if (!corner || start?.place_m == null) throw new Error(`attempt ${attempt.id}`);
+      // It is ahead of the car when the attempt starts, by less than half a lap.
+      const ahead = (corner.end_m - start.place_m + length_m) % length_m;
+      expect(ahead).toBeLessThan(length_m / 2);
+    }
+  });
+});
+
+describe('a package of CHRONO 0.5, in the version 1.0 of the format', () => {
+  it('is still read, and does not pass a braking zone off as a corner', async () => {
+    const race = await load(OLD_PACKAGE);
+    expect(race.manifest.version).toBe('1.0.0');
+    expect(race.attempts.map((attempt) => attempt.corner)).toEqual([2, 3, 4]);
+    for (const attempt of race.attempts) {
+      expect(attempt.braking_zone).toBeNull();
+      expect(aimedCorner(race, attempt)).toBeNull();
+    }
+    for (const event of race.events) expect(tell(race, event).length).toBeGreaterThan(8);
+    const last = race.positions.count - 1;
+    await race.positions.load(last);
+    expect(race.positions.peek(last)).toBeTruthy();
   });
 });
 

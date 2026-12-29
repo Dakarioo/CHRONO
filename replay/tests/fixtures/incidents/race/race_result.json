@@ -1,7 +1,7 @@
 {
   "format": "chrono-race",
-  "version": "1.0.0",
-  "chrono_version": "0.5.0",
+  "version": "1.1.0",
+  "chrono_version": "0.6.0",
   "race_model_version": "1.0.0",
   "race_id": "96b98ad818ab560a",
   "digest": "a6752335ea1658b3",
@@ -157,6 +157,7 @@
       "kind": "straight",
       "side": "right",
       "corner": 2,
+      "braking_zone": 2,
       "lapping": false,
       "started_s": 22.400000000000002,
       "start_m": 529.8706587911358,
@@ -179,6 +180,7 @@
       "kind": "straight",
       "side": "right",
       "corner": 2,
+      "braking_zone": 2,
       "lapping": false,
       "started_s": 26.6,
       "start_m": 656.779406300755,
@@ -201,6 +203,7 @@
       "kind": "straight",
       "side": "left",
       "corner": 1,
+      "braking_zone": 1,
       "lapping": false,
       "started_s": 46.800000000000004,
       "start_m": 1424.9116432129526,
@@ -223,6 +226,7 @@
       "kind": "straight",
       "side": "left",
       "corner": 1,
+      "braking_zone": 1,
       "lapping": false,
       "started_s": 81.60000000000001,
       "start_m": 1426.260122964741,
@@ -245,6 +249,7 @@
       "kind": "straight",
       "side": "left",
       "corner": 1,
+      "braking_zone": 1,
       "lapping": true,
       "started_s": 152.6,
       "start_m": 1423.9449978467335,
@@ -1886,9 +1891,9 @@
     ]
   },
   "runtime": {
-    "exported_at": "2026-12-29T10:56:23+00:00",
-    "preparation_s": 3.76779549999992,
-    "compute_time_s": 3.5795765000002575,
+    "exported_at": "2026-12-29T15:30:14+00:00",
+    "preparation_s": 4.374808999999914,
+    "compute_time_s": 4.334719599999971,
     "python": "3.12.16",
     "numpy": "2.5.5"
   }

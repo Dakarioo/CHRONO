@@ -1,6 +1,6 @@
 {
   "format": "chrono-race-events",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "race_id": "96b98ad818ab560a",
   "events": [
     {
@@ -208,6 +208,7 @@
         "kind": "straight",
         "side": "right",
         "corner": 2,
+        "braking_zone": 2,
         "lapping": false,
         "gap_m": 18.629917374425418,
         "speed_difference_mps": -1.8900578987302303,
@@ -247,6 +248,7 @@
         "kind": "straight",
         "side": "right",
         "corner": 2,
+        "braking_zone": 2,
         "lapping": false,
         "outcome": "success",
         "reason": "clear_ahead"
@@ -268,6 +270,7 @@
         "kind": "straight",
         "side": "right",
         "corner": 2,
+        "braking_zone": 2,
         "lapping": false,
         "gap_m": 28.94893806453797,
         "speed_difference_mps": 1.0506608433078242,
@@ -307,6 +310,7 @@
         "kind": "straight",
         "side": "right",
         "corner": 2,
+        "braking_zone": 2,
         "lapping": false,
         "outcome": "success",
         "reason": "clear_ahead"
@@ -372,6 +376,7 @@
         "kind": "straight",
         "side": "left",
         "corner": 1,
+        "braking_zone": 1,
         "lapping": false,
         "gap_m": 23.95645381765553,
         "speed_difference_mps": -3.556276814738709,
@@ -441,6 +446,7 @@
         "kind": "straight",
         "side": "left",
         "corner": 1,
+        "braking_zone": 1,
         "lapping": false,
         "outcome": "success",
         "reason": "clear_ahead"
@@ -477,6 +483,7 @@
         "kind": "straight",
         "side": "left",
         "corner": 1,
+        "braking_zone": 1,
         "lapping": false,
         "gap_m": 26.875890811367753,
         "speed_difference_mps": -2.2590014536404013,
@@ -603,6 +610,7 @@
         "kind": "straight",
         "side": "left",
         "corner": 1,
+        "braking_zone": 1,
         "lapping": false,
         "outcome": "success",
         "reason": "clear_ahead"
@@ -788,6 +796,7 @@
         "kind": "straight",
         "side": "left",
         "corner": 1,
+        "braking_zone": 1,
         "lapping": true,
         "gap_m": 19.532614820283698,
         "speed_difference_mps": -1.7079871502375,
@@ -810,6 +819,7 @@
         "kind": "straight",
         "side": "left",
         "corner": 1,
+        "braking_zone": 1,
         "lapping": true,
         "outcome": "success",
         "reason": "clear_ahead"

@@ -1,7 +1,7 @@
 {
  "format": "chrono-replay",
- "version": "1.0.0",
- "chrono_version": "0.5.0",
+ "version": "1.1.0",
+ "chrono_version": "0.6.0",
  "race": {
   "race_id": "96b98ad818ab560a",
   "digest": "a6752335ea1658b3",
@@ -9,8 +9,8 @@
   "seed": 11,
   "laps": 4,
   "race_time_s": 163.48,
-  "format_version": "1.0.0",
-  "chrono_version": "0.5.0",
+  "format_version": "1.1.0",
+  "chrono_version": "0.6.0",
   "race_model_version": "1.0.0",
   "physics_model_version": "2.0.0",
   "sampling_s": 0.1,
@@ -187,19 +187,19 @@
   },
   "events": {
    "path": "events.json",
-   "bytes": 12671,
-   "sha256": "ef53412e38285c8a4e012627e100026c2dd58cde6b02ea9debf695e6f4b77a9d"
+   "bytes": 12926,
+   "sha256": "127a18c97b5cb9eb949d43386e3711d63ab4e983022b4726b4f28effbb0a6395"
   },
   "laps": {
    "path": "laps.json",
-   "bytes": 4552,
-   "sha256": "e7e4550218743c729bbc7a475fe49b668fd76d7b4274e466f40d26aed248f960"
+   "bytes": 4674,
+   "sha256": "36cc0fbda75bf81a559d7d048dfa29f373a8a704e34fbbb6df8f4268792487ad"
   }
  },
  "history": {
   "path": "history.bin",
-  "bytes": 5086,
-  "sha256": "8d16bddeb06c276d3884717c910264744e8b3e4925cd095d83ec94148b76f502",
+  "bytes": 5077,
+  "sha256": "38b5a40c830b0e11371107adc2c083b31e798c4e93d5970fd89a49efa19ab5c1",
   "rows_per_car": 165,
   "columns": [
    {
@@ -412,13 +412,13 @@
  "source": [
   {
    "path": "race_events.json",
-   "bytes": 17820,
-   "sha256": "0e85b6588c46645d6912c2d108012369c4dde9db3a1e03f56f7140e3c0904b94"
+   "bytes": 18090,
+   "sha256": "f0bad9cbdea560b095c365a7bb406fd6f595c3129c9c84affaf62c8e836443cd"
   },
   {
    "path": "classification_history.csv",
    "bytes": 57077,
-   "sha256": "eeed929d424c0803909736b81ed4b54ff15ffc53242fefc862f0e2a9303fae2f"
+   "sha256": "ffe0d5b1a1324adb296271378556b2e5cfe442ad5b29de03100d1b22923f09e9"
   },
   {
    "path": "laps.csv",

@@ -8,7 +8,7 @@
       "cars": 8,
       "laps": 5,
       "race_time_s": 333.72,
-      "bytes": 415552,
+      "bytes": 416260,
       "digest": "65d0247b77c95685"
     },
     {
@@ -19,7 +19,7 @@
       "cars": 20,
       "laps": 10,
       "race_time_s": 690.37,
-      "bytes": 1616996,
+      "bytes": 1625560,
       "digest": "3df3bf0a403bd7f3"
     }
   ]

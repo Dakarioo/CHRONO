@@ -9,6 +9,8 @@ import type { Source } from '../data/source';
 const ROOT = join(import.meta.dirname, '..', '..');
 export const PACKAGE = join(ROOT, 'tests', 'fixtures', 'incidents', 'package');
 export const EXPORT = join(ROOT, 'tests', 'fixtures', 'incidents', 'race');
+/** Package written by CHRONO 0.5.0, in the version 1.0 of the format. */
+export const OLD_PACKAGE = join(ROOT, 'tests', 'fixtures', 'format_1_0');
 export const DEMOS = join(ROOT, 'public', 'demos');
 
 export class DiskSource implements Source {

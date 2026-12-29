@@ -358,10 +358,16 @@ def test_the_engine_numbers_the_corners_like_the_map(track: str) -> None:
     assert all(number == shown for number, shown in pairs)
 
 
-@pytest.mark.xfail(strict=True, reason="le moteur compte ces tours à la distance, au mètre près")
-def test_the_last_provisional_classification_agrees_with_the_result() -> None:
-    """Cars at the flag: the laps down of the last record are those of the result."""
-    package = read_replay(ROOT / "replay" / "public" / "demos" / "full_race")
+@pytest.mark.parametrize("name", ["sprint", "full_race", "incidents"])
+def test_the_last_provisional_classification_agrees_with_the_result(name: str) -> None:
+    """Cars at the flag, or stopped: the last record counts the laps like the result."""
+    directory = ROOT / "replay" / "public" / "demos" / name
+    if name == "incidents":
+        directory = ROOT / "replay" / "tests" / "fixtures" / name / "package"
+    package = read_replay(directory)
     history = package.history()
-    for line in package.documents["result"]["classification"]:
+    lines = [line for line in package.documents["result"]["classification"] if line["grid"]]
+    assert len(lines) == len(history)
+    for line in lines:
         assert history[line["car"]]["laps_down"][-1] == line["laps_down"], line["car"]
+        assert history[line["car"]]["laps"][-1] == line["laps"], line["car"]
