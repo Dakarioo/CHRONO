@@ -7,7 +7,7 @@
       "tests/*.mjs",
       "*.ts",
       "*.json",
-      "index.html",
+      "*.html",
       "!**/package-lock.json"
     ]
   },

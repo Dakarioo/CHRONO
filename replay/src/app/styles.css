@@ -300,6 +300,9 @@ thead th {
 .home > p {
   max-width: 44rem;
 }
+.home a {
+  color: var(--accent);
+}
 .home section {
   display: grid;
   gap: 0.75rem;

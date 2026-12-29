@@ -1,0 +1,312 @@
+/* Frame of the laboratory. Neutral on purpose: it must not favour any direction. */
+
+:root {
+  --lab-surface: #ffffff;
+  --lab-line: #8c8c8c;
+  --lab-text: #1c1c1c;
+  --lab-bar: 53px;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: #6f6f6f;
+  color: var(--lab-text);
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  /* A place inside its line: beside it, this text would widen the page. */
+  left: 0;
+}
+
+.lab {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100dvh;
+}
+.lab-bar,
+.lab-wait,
+.lab-leave,
+.lab-error {
+  font:
+    13px / 1.35 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+.lab-bar[hidden] {
+  display: none;
+}
+.lab-bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: var(--lab-bar);
+  padding: 6px 12px;
+  background: var(--lab-surface);
+  border-bottom: 1px solid var(--lab-line);
+
+  & h1 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+
+    & span {
+      font-weight: 400;
+    }
+  }
+  & fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  & button,
+  & select,
+  & summary {
+    min-height: 32px;
+    padding: 0 9px;
+    border: 1px solid var(--lab-line);
+    border-radius: 0;
+    background: var(--lab-surface);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  & summary {
+    display: flex;
+    align-items: center;
+    list-style: none;
+  }
+  & button:hover,
+  & summary:hover {
+    background: #ececec;
+  }
+  & button[aria-pressed="true"] {
+    background: var(--lab-text);
+    border-color: var(--lab-text);
+    color: #ffffff;
+  }
+  & .key {
+    opacity: 0.75;
+  }
+  & label > span {
+    margin-right: 4px;
+  }
+}
+.lab-bar :focus-visible,
+.lab-leave:focus-visible,
+.lab-wait a:focus-visible {
+  outline: 3px solid #0a58ca;
+  outline-offset: 2px;
+}
+.lab-choice {
+  display: flex;
+
+  & button + button {
+    margin-left: -1px;
+  }
+}
+.lab-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-left: auto;
+}
+.lab-help {
+  position: relative;
+
+  & > div {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: min(380px, 92vw);
+    max-height: 76dvh;
+    overflow: auto;
+    padding: 14px 16px;
+    background: var(--lab-surface);
+    border: 1px solid var(--lab-line);
+  }
+  & h2 {
+    margin: 0 0 4px;
+    font-size: 13px;
+  }
+  & p {
+    margin: 0 0 12px;
+  }
+  & dl {
+    margin: 0 0 12px;
+
+    & div {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 8px;
+      padding: 2px 0;
+    }
+    & dt {
+      font-weight: 700;
+    }
+    & dd {
+      margin: 0;
+    }
+  }
+  & .check {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 32px;
+    margin-bottom: 8px;
+  }
+}
+.lab-error {
+  grid-row: 2;
+  margin: 0;
+  padding: 8px 12px;
+  background: #8a1c12;
+  color: #ffffff;
+}
+.lab-panes {
+  grid-row: 3;
+  display: grid;
+  min-height: 0;
+
+  &.two {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+}
+/* A direction answers to the width of its pane, not to the one of the window. */
+.lab-pane {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  /* What takes the focus must not stop under the playback, that stays at the bottom. */
+  scroll-padding-bottom: 120px;
+}
+.stage {
+  container: stage / inline-size;
+  width: min(100%, var(--pane, 100%));
+  min-height: 100%;
+  margin-inline: auto;
+
+  /* The page of a direction may be longer than its pane: its ground goes to the end. */
+  & > * {
+    background: inherit;
+  }
+}
+/* Safari keeps the white ground of its own lists: a light text would vanish. The arrow is drawn here,
+   in the colour of the text, and the direction gives the rest. */
+.lab .lab-pane .stage select {
+  padding: 0 20px 0 8px;
+  appearance: none;
+  background-image:
+    linear-gradient(-135deg, currentColor 50%, transparent 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    right 11px center,
+    right 6px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+}
+.lab-leave {
+  position: fixed;
+  z-index: 20;
+  right: 10px;
+  top: 10px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--lab-line);
+  background: var(--lab-surface);
+  color: var(--lab-text);
+  cursor: pointer;
+}
+.lab-leave.asleep:not(:focus-visible) {
+  opacity: 0;
+}
+.lab-wait {
+  padding: 40px;
+  background: var(--lab-surface);
+  min-height: 100dvh;
+}
+
+@media (max-width: 1100px) {
+  .lab-panes.two {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 100%;
+    overflow: auto;
+  }
+  .lab-tools {
+    margin-left: 0;
+  }
+}
+@media (max-width: 700px) {
+  .lab-bar {
+    gap: 6px;
+    padding: 6px 8px;
+
+    & h1 {
+      font-size: 13px;
+    }
+  }
+  .lab-choice {
+    width: 100%;
+
+    & button {
+      flex: 1;
+      min-height: 40px;
+      padding: 0 4px;
+    }
+  }
+  .directions button {
+    font-size: 12px;
+  }
+  .lab-tools {
+    flex-wrap: nowrap;
+    width: 100%;
+
+    & label > span,
+    & .widths {
+      display: none;
+    }
+    & label:first-child {
+      flex: 1;
+      min-width: 0;
+    }
+    & select {
+      width: 100%;
+    }
+    & button,
+    & summary,
+    & select {
+      min-height: 40px;
+    }
+  }
+}
+
+/* The clock still moves the cars and the figures when the user plays: that was asked for. */
+@media (prefers-reduced-motion: reduce) {
+  .lab *,
+  .lab *::before,
+  .lab *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: no direction may bring a movement back. */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: no direction may bring a movement back. */
+    transition: none !important;
+  }
+}

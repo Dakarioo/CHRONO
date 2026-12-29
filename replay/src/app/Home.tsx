@@ -143,6 +143,10 @@ export function Home({ busy, error, onDemo, onImport }: Props) {
             : 'Ce navigateur n’ouvre pas les dossiers : utilisez l’archive .zip.'}
         </p>
       </section>
+      <p className="note">
+        Espace expérimental : <a href="./identity-lab.html">CHRONO / Identity Lab</a> compare quatre
+        directions visuelles sur la même course. Aucune n’est retenue.
+      </p>
     </main>
   );
 }
