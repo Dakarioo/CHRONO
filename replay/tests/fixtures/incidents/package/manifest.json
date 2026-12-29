@@ -1,0 +1,434 @@
+{
+ "format": "chrono-replay",
+ "version": "1.0.0",
+ "chrono_version": "0.5.0",
+ "race": {
+  "race_id": "96b98ad818ab560a",
+  "digest": "a6752335ea1658b3",
+  "name": "Course à incidents",
+  "seed": 11,
+  "laps": 4,
+  "race_time_s": 163.48,
+  "format_version": "1.0.0",
+  "chrono_version": "0.5.0",
+  "race_model_version": "1.0.0",
+  "physics_model_version": "2.0.0",
+  "sampling_s": 0.1,
+  "history_s": 1.0,
+  "time_step_s": 0.01
+ },
+ "track": {
+  "id": "named_corners",
+  "name": "Le Lac",
+  "length_m": 1579.8420094785668
+ },
+ "cars": [
+  {
+   "id": "car03",
+   "number": 3,
+   "driver": {
+    "id": "racer_rookie",
+    "name": "Argile",
+    "description": "Débutant. Son rythme change beaucoup d'un tour à l'autre et ses freinages sont imprécis."
+   },
+   "vehicle": {
+    "id": "club_sport",
+    "name": "Club Sport",
+    "description": "Petite sportive légère fictive, propulsion, sans appui aérodynamique notable.",
+    "length_m": 3.9,
+    "width_m": 1.72
+   },
+   "grid": 1,
+   "starts": true,
+   "reaction_s": 0.38624827288576086,
+   "retires_after": null,
+   "last_s": 156.64
+  },
+  {
+   "id": "car08",
+   "number": 8,
+   "driver": {
+    "id": "erratic",
+    "name": "Mistral",
+    "description": "Irrégulier. Capable de bons tours, mais son rythme et ses freinages changent d'un virage à l'autre."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 2,
+   "starts": true,
+   "reaction_s": 0.26548917816235507,
+   "retires_after": null,
+   "last_s": 110.7
+  },
+  {
+   "id": "car14",
+   "number": 14,
+   "driver": {
+    "id": "racer_steady",
+    "name": "Quartz",
+    "description": "Régulier. Rapide, commet peu d'erreurs, et ne tente un dépassement que s'il est clair."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 3,
+   "starts": true,
+   "reaction_s": 0.2119476908788938,
+   "retires_after": 2.6,
+   "last_s": 111.34
+  },
+  {
+   "id": "car21",
+   "number": 21,
+   "driver": {
+    "id": "racer_bold",
+    "name": "Silex",
+    "description": "Offensif. Suit de près et tente des dépassements incertains."
+   },
+   "vehicle": {
+    "id": "touring_race",
+    "name": "Touring Race",
+    "description": "Voiture de course polyvalente fictive, propulsion, appui aérodynamique modéré.",
+    "length_m": 4.65,
+    "width_m": 1.95
+   },
+   "grid": 4,
+   "starts": true,
+   "reaction_s": 0.1728244665099218,
+   "retires_after": null,
+   "last_s": 163.48
+  },
+  {
+   "id": "car27",
+   "number": 27,
+   "driver": {
+    "id": "racer_steady",
+    "name": "Quartz",
+    "description": "Régulier. Rapide, commet peu d'erreurs, et ne tente un dépassement que s'il est clair."
+   },
+   "vehicle": {
+    "id": "prototype",
+    "name": "Prototype",
+    "description": "Prototype puissant fictif, propulsion, appui aérodynamique élevé.",
+    "length_m": 4.8,
+    "width_m": 1.95
+   },
+   "grid": 5,
+   "starts": true,
+   "reaction_s": 0.22509466888677312,
+   "retires_after": null,
+   "last_s": 156.13
+  },
+  {
+   "id": "car40",
+   "number": 40,
+   "driver": {
+    "id": "racer_patient",
+    "name": "Basalte",
+    "description": "Patient. Garde ses distances et attend une occasion nette."
+   },
+   "vehicle": {
+    "id": "club_sport",
+    "name": "Club Sport",
+    "description": "Petite sportive légère fictive, propulsion, sans appui aérodynamique notable.",
+    "length_m": 3.9,
+    "width_m": 1.72
+   },
+   "grid": null,
+   "starts": false,
+   "reaction_s": null,
+   "retires_after": null,
+   "last_s": null
+  }
+ ],
+ "states": [
+  "grid",
+  "launch",
+  "return",
+  "attack",
+  "free",
+  "behind",
+  "held",
+  "finished",
+  "retired"
+ ],
+ "statuses": [
+  "running",
+  "finished",
+  "classified",
+  "retired",
+  "not_started",
+  "not_classified"
+ ],
+ "files": {
+  "track": {
+   "path": "track.json",
+   "bytes": 89960,
+   "sha256": "cb8bd72285784480331d4333b0eff99d18f2676a1fc3f0e1e56aa7023997358a"
+  },
+  "race": {
+   "path": "race.json",
+   "bytes": 11513,
+   "sha256": "12cf08a5bd78c23675fd8d6f9b87b1890c25bfed9b2814464f4b9cd58db25c83"
+  },
+  "result": {
+   "path": "result.json",
+   "bytes": 2047,
+   "sha256": "63a3be46da657c8ccb88f6a5c77b8cf4d9a1f2b2ff137ab22b35cca469b16bc3"
+  },
+  "events": {
+   "path": "events.json",
+   "bytes": 12671,
+   "sha256": "ef53412e38285c8a4e012627e100026c2dd58cde6b02ea9debf695e6f4b77a9d"
+  },
+  "laps": {
+   "path": "laps.json",
+   "bytes": 4552,
+   "sha256": "e7e4550218743c729bbc7a475fe49b668fd76d7b4274e466f40d26aed248f960"
+  }
+ },
+ "history": {
+  "path": "history.bin",
+  "bytes": 5086,
+  "sha256": "8d16bddeb06c276d3884717c910264744e8b3e4925cd095d83ec94148b76f502",
+  "rows_per_car": 165,
+  "columns": [
+   {
+    "name": "time_s",
+    "unit": "s",
+    "scale": 10000,
+    "description": "Temps depuis le signal"
+   },
+   {
+    "name": "position",
+    "unit": "1",
+    "scale": 1,
+    "description": "Position provisoire"
+   },
+   {
+    "name": "laps",
+    "unit": "1",
+    "scale": 1,
+    "description": "Tours terminés"
+   },
+   {
+    "name": "progress_m",
+    "unit": "m",
+    "scale": 1000,
+    "description": "Distance le long de l'axe depuis la ligne, tours compris"
+   },
+   {
+    "name": "status",
+    "unit": "",
+    "scale": 1,
+    "description": "Statut, rang dans statuses"
+   },
+   {
+    "name": "gap_leader_s",
+    "unit": "s",
+    "scale": 10000,
+    "description": "Écart au premier"
+   },
+   {
+    "name": "gap_ahead_s",
+    "unit": "s",
+    "scale": 10000,
+    "description": "Écart à la voiture de devant"
+   },
+   {
+    "name": "gap_behind_s",
+    "unit": "s",
+    "scale": 10000,
+    "description": "Écart à la voiture de derrière"
+   },
+   {
+    "name": "laps_down",
+    "unit": "1",
+    "scale": 1,
+    "description": "Tours de retard sur le premier"
+   },
+   {
+    "name": "behind_leader_m",
+    "unit": "m",
+    "scale": 1000,
+    "description": "Distance au premier le long de l'axe"
+   }
+  ]
+ },
+ "positions": {
+  "chunk_s": 30.0,
+  "columns": [
+   {
+    "name": "time_s",
+    "unit": "s",
+    "scale": 10000,
+    "description": "Temps depuis le signal"
+   },
+   {
+    "name": "x_m",
+    "unit": "m",
+    "scale": 1000,
+    "description": "Position X"
+   },
+   {
+    "name": "y_m",
+    "unit": "m",
+    "scale": 1000,
+    "description": "Position Y"
+   },
+   {
+    "name": "heading_rad",
+    "unit": "rad",
+    "scale": 100000,
+    "description": "Cap, sens trigonométrique depuis l'axe X"
+   },
+   {
+    "name": "progress_m",
+    "unit": "m",
+    "scale": 1000,
+    "description": "Position le long de l'axe, tours compris"
+   },
+   {
+    "name": "lateral_offset_m",
+    "unit": "m",
+    "scale": 10000,
+    "description": "Écart à l'axe, positif à gauche"
+   },
+   {
+    "name": "speed_mps",
+    "unit": "m/s",
+    "scale": 1000,
+    "description": "Vitesse"
+   },
+   {
+    "name": "acceleration_mps2",
+    "unit": "m/s²",
+    "scale": 1000,
+    "description": "Accélération longitudinale"
+   },
+   {
+    "name": "lap",
+    "unit": "1",
+    "scale": 1,
+    "description": "Tour en cours, à partir de 1"
+   },
+   {
+    "name": "position",
+    "unit": "1",
+    "scale": 1,
+    "description": "Position provisoire dans la course"
+   },
+   {
+    "name": "state",
+    "unit": "",
+    "scale": 1,
+    "description": "Situation, rang dans states"
+   }
+  ],
+  "chunks": [
+   {
+    "path": "positions/0000.bin",
+    "bytes": 10149,
+    "sha256": "7194b439b3e223b702e3185181c5fe90efb3fbfca84160494c21c091e40bcd15",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0001.bin",
+    "bytes": 11229,
+    "sha256": "f954603b3d883e6734300634c6f99a98f3f6e0635f169261993e720acc369941",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0002.bin",
+    "bytes": 11506,
+    "sha256": "a314ffd2cb4f824ddfcdebbeadfc63c2c76eae9ba6319f7dadc95c074f28323c",
+    "rows": [
+     301,
+     301,
+     301,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0003.bin",
+    "bytes": 10949,
+    "sha256": "7f6e6d235098c9f8a26d7ba3c7659a5f18331b4bac4088085e0bfedbaeed7196",
+    "rows": [
+     301,
+     208,
+     215,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0004.bin",
+    "bytes": 7674,
+    "sha256": "9cc38f11512824309f94cee46578dd089a83151208a74853df43305a0cb17dfc",
+    "rows": [
+     301,
+     0,
+     0,
+     301,
+     301
+    ]
+   },
+   {
+    "path": "positions/0005.bin",
+    "bytes": 2427,
+    "sha256": "3bd4a6bbab792213897125223e517487e213bbc70b03f8aece46e8f2668d4eb3",
+    "rows": [
+     68,
+     0,
+     0,
+     136,
+     63
+    ]
+   }
+  ]
+ },
+ "source": [
+  {
+   "path": "race_events.json",
+   "bytes": 17820,
+   "sha256": "0e85b6588c46645d6912c2d108012369c4dde9db3a1e03f56f7140e3c0904b94"
+  },
+  {
+   "path": "classification_history.csv",
+   "bytes": 57077,
+   "sha256": "eeed929d424c0803909736b81ed4b54ff15ffc53242fefc862f0e2a9303fae2f"
+  },
+  {
+   "path": "laps.csv",
+   "bytes": 1111,
+   "sha256": "b3bd2091cd8d7a939563b1c97c178d0f8cde1ee99d12c1ad8eb7569d9f69250a"
+  },
+  {
+   "path": "positions.csv.gz",
+   "bytes": 229704,
+   "sha256": "a1c951862c134239600b266734233d9cdbae77871046807f91eea7b1e38e4c02"
+  }
+ ]
+}

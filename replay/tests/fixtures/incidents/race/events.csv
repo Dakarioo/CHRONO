@@ -1,0 +1,8 @@
+car,lap,corner,kind,distance_m,value
+car03,3,1,slide,409.90,1.1930
+car08,3,3,late_braking,1015.90,0.4500
+car08,3,3,slide,1072.63,14.8933
+car08,3,3,off_track,1099.39,9.8298
+car08,3,3,retired,1128.12,15.0121
+car21,4,1,slide,410.28,1.1205
+car21,4,3,slide,1085.91,1.8546

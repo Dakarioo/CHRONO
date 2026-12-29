@@ -1,0 +1,16 @@
+# A short race with everything that a viewer must be able to show: a car that does not start, one
+# that retires, lapped cars, mistakes. The retirement of the 14 is written here: it is a scenario, not
+# a draw. The seed was picked among twenty because a driver also leaves the track and loses his car:
+# the race itself is what the engine computes, but how often it happens means nothing.
+name: Course à incidents
+description: Six inscrits, cinq partants, un abandon prévu. Sert aux essais de CHRONO Replay.
+track: ../tracks/named_corners.yaml
+laps: 4
+seed: 11
+entries:
+  - {number: 3, car: club_sport, driver: racer_rookie}
+  - {number: 8, car: touring_race, driver: erratic}
+  - {number: 14, car: touring_race, driver: racer_steady, retires_after: 2.6}
+  - {number: 21, car: touring_race, driver: racer_bold}
+  - {number: 27, car: prototype, driver: racer_steady}
+  - {number: 40, car: club_sport, driver: racer_patient, starts: false}

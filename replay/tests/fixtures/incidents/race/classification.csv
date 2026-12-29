@@ -1,0 +1,7 @@
+position,car,number,driver,vehicle,grid,status,laps,total_time_s,gap_s,laps_down,best_lap_s,best_lap,overtakes,lapped_cars_passed,attempts
+1,car27,27,racer_steady,prototype,5,finished,4,156.127805,0.0,0,34.699671,2,3,1,4
+2,car21,21,racer_bold,touring_race,4,finished,4,163.473122,7.345317,0,39.410621,4,0,0,0
+,car03,3,racer_rookie,club_sport,1,not_classified,3,156.630167,,1,50.14799,3,0,0,0
+,car08,8,erratic,touring_race,2,retired,2,,,2,39.861001,2,0,0,0
+,car14,14,racer_steady,touring_race,3,retired,2,,,2,39.327722,2,1,0,1
+,car40,40,racer_patient,club_sport,,not_started,0,,,4,,,0,0,0
