@@ -450,7 +450,7 @@
         height: 24px;
       }
       & span {
-        animation: poster-widen var(--motion-enter) var(--motion-ease);
+        animation: poster-in var(--motion-enter) var(--motion-ease);
       }
     }
   }
@@ -651,7 +651,7 @@
       font-stretch: 120%;
       font-weight: var(--weight-figure);
       line-height: 1;
-      animation: poster-widen var(--motion-enter) var(--motion-ease);
+      animation: poster-in var(--motion-enter) var(--motion-ease);
     }
     & .measure {
       bottom: var(--space-3);
@@ -1093,11 +1093,6 @@
   }
 }
 @keyframes poster-in {
-  from {
-    font-stretch: 50%;
-  }
-}
-@keyframes poster-widen {
   from {
     font-stretch: 50%;
   }

@@ -1028,6 +1028,9 @@
         bottom: var(--space-3);
       }
     }
+    & .car .trace {
+      min-height: 184px;
+    }
     /* Always on a line of its own: a first gap would push the map down. */
     & .status dl > div:last-child {
       flex: 1 0 100%;

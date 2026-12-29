@@ -78,5 +78,9 @@ export function Trace({ clock, series, span, paint, label }: Props) {
       unsubscribe();
     };
   }, [clock, series, span, paint]);
-  return <canvas ref={canvas} className="trace" role="img" aria-label={label} />;
+  return (
+    <div className="trace">
+      <canvas ref={canvas} role="img" aria-label={label} />
+    </div>
+  );
 }

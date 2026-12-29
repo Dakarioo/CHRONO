@@ -206,9 +206,12 @@ function Tower({ race, clock, ui, dispatch }: StageProps) {
 }
 
 const SPAN_S = 60;
+/** Room of the marks of the speed, at the left: laid on the curve, they would hide a part of it. */
+const MARKS_PX = 28;
 
 function speedLine({ context, width, height, tokens, series, ...scene }: TraceScene): void {
-  const { first, last, top, x } = scene;
+  const { first, last, top } = scene;
+  const x = (time: number) => MARKS_PX + (scene.x(time) * (width - MARKS_PX)) / width;
   const y = (speed: number) => height - 1 - (speed / top) * (height - 4);
   context.lineWidth = 1;
   context.strokeStyle = tokens['--chart-grid'];
@@ -216,9 +219,11 @@ function speedLine({ context, width, height, tokens, series, ...scene }: TraceSc
   for (let mark = 100; mark < top * 3.6; mark += 100) {
     const at = Math.round(y(mark / 3.6)) + 0.5;
     context.beginPath();
-    context.moveTo(0, at);
+    context.moveTo(MARKS_PX, at);
     context.lineTo(width, at);
     context.stroke();
+    context.fillStyle = tokens['--text-muted'];
+    context.fillText(String(mark), 0, at + 4);
   }
   context.lineWidth = Number(tokens['--chart-width']) || 1.5;
   context.strokeStyle = tokens['--chart-line'];
@@ -227,13 +232,6 @@ function speedLine({ context, width, height, tokens, series, ...scene }: TraceSc
     context.lineTo(x(series.time[k]), y(series.speed[k]));
   }
   context.stroke();
-  for (let mark = 100; mark < top * 3.6; mark += 100) {
-    const at = Math.round(y(mark / 3.6));
-    context.fillStyle = tokens['--surface'];
-    context.fillRect(0, at - 7, 25, 14);
-    context.fillStyle = tokens['--text-muted'];
-    context.fillText(String(mark), 0, at + 4);
-  }
 }
 
 /** Selected car: figures first, then the last minute. */
