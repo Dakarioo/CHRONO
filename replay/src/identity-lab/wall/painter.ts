@@ -134,8 +134,9 @@ function cars(scene: Scene): void {
 
 export const painter: Painter = {
   insets: ({ width }) => {
-    const side = width < 480 ? 46 : 52;
-    return { top: 48, right: side, bottom: 44, left: side };
+    // On a phone, the button lies under the track, not on it.
+    const [side, bottom] = width < 480 ? [46, 74] : [52, 44];
+    return { top: 48, right: side, bottom, left: side };
   },
   closest: 9,
   track,

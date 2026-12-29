@@ -914,6 +914,13 @@
   }
 }
 
+/* A small laptop: the events take more lines, and the panel of the car must keep its own. */
+@container stage (min-width: 1080px) and (max-width: 1359px) {
+  .wall .board {
+    min-height: 860px;
+  }
+}
+
 @container stage (max-width: 1079px) {
   .wall {
     & .board {

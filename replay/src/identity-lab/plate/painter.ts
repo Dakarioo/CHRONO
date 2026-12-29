@@ -292,7 +292,7 @@ function cars(scene: Scene): void {
 export const painter: Painter = {
   insets: ({ width }) =>
     width < 620
-      ? { top: 34, right: 54, bottom: 50, left: 46 }
+      ? { top: 34, right: 54, bottom: 64, left: 46 }
       : { top: 36, right: 50, bottom: 66, left: 76 },
   closest: 9,
   track,

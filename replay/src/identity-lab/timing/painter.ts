@@ -116,7 +116,8 @@ function cars(scene: Scene): void {
 }
 
 export const painter: Painter = {
-  insets: () => ({ top: 30, right: 34, bottom: 42, left: 34 }),
+  // At the bottom, the room of the button too: it must not hide the number of a car.
+  insets: () => ({ top: 30, right: 34, bottom: 62, left: 34 }),
   closest: 9,
   track,
   cars,

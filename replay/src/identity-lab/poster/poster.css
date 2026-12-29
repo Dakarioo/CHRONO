@@ -111,7 +111,7 @@
     display: grid;
     grid-template: "spine main" minmax(0, 1fr) "spine foot" auto / 76px minmax(0, 1fr);
     height: 100%;
-    min-height: 800px;
+    min-height: 850px;
   }
   & .spine {
     grid-area: spine;
@@ -946,6 +946,9 @@
       font-size: 17px;
     }
   }
+  & .counts {
+    container: counts / inline-size;
+  }
   & .counts dl {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -962,8 +965,9 @@
     }
     & b {
       display: block;
-      font-size: 40px;
-      font-stretch: 78%;
+      /* The longest one, a time, must keep to its column. */
+      font-size: min(40px, 7.2cqi);
+      font-stretch: 70%;
       font-weight: var(--weight-figure);
       line-height: 0.95;
     }
@@ -1383,6 +1387,10 @@
     & .champion {
       height: 250px;
     }
+    & .counts dl b {
+      font-size: 38px;
+      font-stretch: 78%;
+    }
     & .counts dl {
       grid-template-columns: 1fr 1fr;
       gap: var(--space-2) var(--space-3);
@@ -1448,10 +1456,6 @@
     }
     & .podium b {
       font-size: 56px;
-    }
-    & .counts dl b {
-      font-size: 34px;
-      font-stretch: 62%;
     }
     & .counts dl dt {
       font-size: 12px;

@@ -223,6 +223,9 @@ for (const direction of DIRECTIONS) {
         await page.setViewportSize({ width, height });
         for (const screen of SCREENS) {
           await page.getByRole('button', { name: names[screen as keyof typeof names] }).click();
+          await page.evaluate(() =>
+            Promise.all(document.getAnimations().map((animation) => animation.finished)),
+          );
           const found = await page.evaluate(() => {
             const pane = document.querySelector('.lab-pane') as HTMLElement;
             const inside = (element: Element) => {
@@ -235,7 +238,41 @@ for (const direction of DIRECTIONS) {
               box.left + box.width / 2,
               box.top + box.height / 2,
             );
+            // Where the texts of the values are, and those that lie on one another.
+            const pen = document
+              .createElement('canvas')
+              .getContext('2d') as CanvasRenderingContext2D;
+            const values = [...pane.querySelectorAll('[data-cell]:not(.hidden)')]
+              .map((element) => {
+                const range = document.createRange();
+                range.selectNodeContents(element);
+                const name = `${element.getAttribute('data-cell')} ${element.textContent}`;
+                const { left, right, top, bottom } = range.getBoundingClientRect();
+                // The box of a text is higher than its letters: only what is drawn counts.
+                const { fontWeight, fontSize, fontFamily } = getComputedStyle(element);
+                pen.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+                const drawn = pen.measureText(element.textContent ?? '');
+                const box = {
+                  left,
+                  right,
+                  top: top + drawn.fontBoundingBoxAscent - drawn.actualBoundingBoxAscent,
+                  bottom: bottom - drawn.fontBoundingBoxDescent + drawn.actualBoundingBoxDescent,
+                };
+                return { element, name, box };
+              })
+              .filter(({ box }) => box.right > box.left && box.bottom > box.top);
+            const covered: string[] = [];
+            values.forEach((a, k) => {
+              for (const b of values.slice(k + 1)) {
+                if (a.element.contains(b.element) || b.element.contains(a.element)) continue;
+                const across =
+                  Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
+                const down = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
+                if (across > 1 && down > 1) covered.push(`${a.name} / ${b.name}`);
+              }
+            });
             return {
+              covered,
               wide: pane.scrollWidth - pane.clientWidth,
               outside: [...pane.querySelectorAll('button, select, input, h3, .clock')]
                 .filter((element) => !element.closest('[role=region]') && !inside(element))
@@ -247,6 +284,7 @@ for (const direction of DIRECTIONS) {
             };
           });
           expect(found, `${screen}, ${width} × ${height}`).toEqual({
+            covered: [],
             wide: 0,
             outside: [],
             play: true,
