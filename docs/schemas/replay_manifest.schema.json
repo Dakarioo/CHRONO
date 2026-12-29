@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/replay_manifest.schema.json",
+  "title": "CHRONO Replay, inventaire d'un paquet (manifest.json), version 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "chrono_version",
+    "race",
+    "track",
+    "cars",
+    "states",
+    "statuses",
+    "files",
+    "history",
+    "positions",
+    "source"
+  ],
+  "properties": {
+    "format": { "const": "chrono-replay" },
+    "version": { "type": "string", "pattern": "^1\\." },
+    "chrono_version": { "description": "Version de CHRONO qui a écrit le paquet.", "type": "string" },
+    "race": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "race_id",
+        "digest",
+        "name",
+        "seed",
+        "laps",
+        "race_time_s",
+        "format_version",
+        "chrono_version",
+        "race_model_version",
+        "physics_model_version",
+        "sampling_s",
+        "history_s",
+        "time_step_s"
+      ],
+      "properties": {
+        "race_id": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+        "digest": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+        "name": { "type": "string" },
+        "seed": { "type": "integer", "minimum": 0 },
+        "laps": { "type": "integer", "minimum": 1 },
+        "race_time_s": { "type": "number", "exclusiveMinimum": 0 },
+        "format_version": { "type": "string" },
+        "chrono_version": { "description": "Version de CHRONO qui a calculé la course.", "type": "string" },
+        "race_model_version": { "type": "string" },
+        "physics_model_version": { "type": "string" },
+        "sampling_s": {
+          "description": "Durée entre deux relevés de position.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "history_s": {
+          "description": "Durée entre deux classements.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "time_step_s": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "length_m"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "length_m": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "cars": {
+      "description": "Tous les inscrits, par numéro. Les groupes des tables suivent cet ordre, sans les non-partants.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/car" }
+    },
+    "states": {
+      "description": "Situations : la colonne state des positions contient un rang de cette liste.",
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "statuses": {
+      "description": "Statuts : la colonne status du classement contient un rang de cette liste.",
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["track", "race", "result", "events", "laps"],
+      "properties": {
+        "track": { "$ref": "#/$defs/file" },
+        "race": { "$ref": "#/$defs/file" },
+        "result": { "$ref": "#/$defs/file" },
+        "events": { "$ref": "#/$defs/file" },
+        "laps": { "$ref": "#/$defs/file" }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "bytes", "sha256", "rows_per_car", "columns"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "rows_per_car": { "type": "integer", "minimum": 1 },
+        "columns": { "$ref": "#/$defs/columns" }
+      }
+    },
+    "positions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chunk_s", "columns", "chunks"],
+      "properties": {
+        "chunk_s": { "type": "number", "exclusiveMinimum": 0 },
+        "columns": { "$ref": "#/$defs/columns" },
+        "chunks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "bytes", "sha256", "rows"],
+            "properties": {
+              "path": { "$ref": "#/$defs/path" },
+              "bytes": { "type": "integer", "minimum": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "rows": {
+                "description": "Nombre de relevés de chaque partant dans la tranche.",
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "integer", "minimum": 0 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "source": {
+      "description": "Fichiers de la course lus pour écrire le paquet.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/file" }
+    }
+  },
+  "$defs": {
+    "path": {
+      "description": "Chemin relatif, sans remonter dans les répertoires.",
+      "type": "string",
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9_./-]+$"
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "bytes", "sha256"],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "unit", "scale", "description"],
+        "properties": {
+          "name": { "type": "string" },
+          "unit": { "type": "string" },
+          "scale": { "description": "Valeur = entier / scale.", "type": "integer", "minimum": 1 },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "car": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "number",
+        "driver",
+        "vehicle",
+        "grid",
+        "starts",
+        "reaction_s",
+        "retires_after",
+        "last_s"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "number": { "type": "integer", "minimum": 0 },
+        "driver": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "name", "description"],
+          "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "description": { "type": "string" }
+          }
+        },
+        "vehicle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "name", "description", "length_m", "width_m"],
+          "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "description": { "type": "string" },
+            "length_m": { "type": "number", "exclusiveMinimum": 0 },
+            "width_m": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "grid": { "type": ["integer", "null"], "minimum": 1 },
+        "starts": { "type": "boolean" },
+        "reaction_s": { "type": ["number", "null"], "minimum": 0 },
+        "retires_after": {
+          "description": "Tours avant un abandon prévu dans le fichier de course.",
+          "type": ["number", "null"]
+        },
+        "last_s": {
+          "description": "Instant du dernier relevé.",
+          "type": ["number", "null"],
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

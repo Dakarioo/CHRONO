@@ -28,3 +28,5 @@ MULTICAR_FORMAT_VERSION = "1.1.0"
 RACE_MODEL_VERSION = "1.0.0"
 #: Version of the exports of the races.
 RACE_FORMAT_VERSION = "1.0.0"
+#: Version of the packages read by CHRONO Replay, the viewer of the races.
+REPLAY_FORMAT_VERSION = "1.0.0"

@@ -24,6 +24,7 @@ from chrono.drivers.session import Kept
 from chrono.optimization import ObjectiveName, optimize_setup, optimize_trajectory
 from chrono.physics import AUTO, PHYSICS_MODELS, Environment, create_dynamics
 from chrono.race_commands import add_race_commands
+from chrono.replay_commands import add_replay_commands
 from chrono.simulation import ReplayReport, SimulationSettings, replay_lap, simulate_lap
 from chrono.telemetry import LapComparison, LapResult, compare_laps
 from chrono.tracks import list_tracks, load_track
@@ -158,6 +159,7 @@ def _parser() -> argparse.ArgumentParser:
 
     add_analysis_commands(commands)
     add_race_commands(commands)
+    add_replay_commands(commands)
 
     command = commands.add_parser("validate", help="comparer le moteur à des solutions exactes")
     command.add_argument("--step", type=float, default=SimulationSettings().step_m, help="pas (m)")

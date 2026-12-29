@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/replay_laps.schema.json",
+  "title": "CHRONO Replay, tours (laps.json), version 1.0.0",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["car", "laps", "unfinished_lap_errors"],
+    "properties": {
+      "car": { "type": "string" },
+      "laps": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lap", "lap_time_s", "end_s", "sectors_s", "valid", "errors", "traffic"],
+          "properties": {
+            "lap": { "type": "integer", "minimum": 1 },
+            "lap_time_s": { "type": "number", "exclusiveMinimum": 0 },
+            "end_s": {
+              "description": "Instant de la fin du tour, depuis le signal.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sectors_s": {
+              "description": "Temps des secteurs. Au premier tour, ils commencent au passage de la ligne.",
+              "type": "array",
+              "items": { "type": "number", "exclusiveMinimum": 0 }
+            },
+            "valid": { "type": ["boolean", "null"] },
+            "errors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["corner", "kind", "distance_m", "value"],
+                "properties": {
+                  "corner": {
+                    "description": "Rang du virage dans les freinages du pilote, tel que le moteur l'exporte. distance_m situe l'erreur.",
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "kind": { "enum": ["late_braking", "slide", "off_track", "retired"] },
+                  "distance_m": { "type": "number", "minimum": 0 },
+                  "value": { "type": "number" }
+                }
+              }
+            },
+            "traffic": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["kind", "behind_s", "held_s", "slipstream_s", "aside_s"],
+              "properties": {
+                "kind": { "type": "string" },
+                "behind_s": { "type": "number", "minimum": 0 },
+                "held_s": { "type": "number", "minimum": 0 },
+                "slipstream_s": { "type": "number", "minimum": 0 },
+                "aside_s": { "type": "number", "minimum": 0 }
+              }
+            }
+          }
+        }
+      },
+      "unfinished_lap_errors": {
+        "description": "Erreurs d'un tour jamais terminé.",
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lap", "corner", "kind", "distance_m", "value"],
+          "properties": {
+            "lap": { "type": "integer", "minimum": 1 },
+            "corner": {
+              "description": "Rang du virage dans les freinages du pilote, tel que le moteur l'exporte. distance_m situe l'erreur.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "kind": { "enum": ["late_braking", "slide", "off_track", "retired"] },
+            "distance_m": { "type": "number", "minimum": 0 },
+            "value": { "type": "number" }
+          }
+        }
+      }
+    }
+  }
+}

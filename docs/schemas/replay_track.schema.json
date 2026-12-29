@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Dakarioo/CHRONO/blob/main/docs/schemas/replay_track.schema.json",
+  "title": "CHRONO Replay, circuit (track.json), version 1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "description",
+    "length_m",
+    "step_m",
+    "axis",
+    "left",
+    "right",
+    "start_line",
+    "sectors_origin",
+    "sectors",
+    "corners_origin",
+    "corners",
+    "grid"
+  ],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "length_m": { "type": "number", "exclusiveMinimum": 0 },
+    "step_m": {
+      "description": "Pas des nœuds le long de l'axe.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "axis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x_m", "y_m", "heading_rad"],
+      "properties": {
+        "x_m": { "$ref": "#/$defs/numbers" },
+        "y_m": { "$ref": "#/$defs/numbers" },
+        "heading_rad": { "$ref": "#/$defs/numbers" }
+      }
+    },
+    "left": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x_m", "y_m"],
+      "properties": { "x_m": { "$ref": "#/$defs/numbers" }, "y_m": { "$ref": "#/$defs/numbers" } }
+    },
+    "right": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x_m", "y_m"],
+      "properties": { "x_m": { "$ref": "#/$defs/numbers" }, "y_m": { "$ref": "#/$defs/numbers" } }
+    },
+    "start_line": { "$ref": "#/$defs/line" },
+    "sectors_origin": { "type": "string" },
+    "sectors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["number", "start_m", "end_m", "line"],
+        "properties": {
+          "number": { "type": "integer", "minimum": 1 },
+          "start_m": { "type": "number", "minimum": 0 },
+          "end_m": { "type": "number", "exclusiveMinimum": 0 },
+          "line": { "$ref": "#/$defs/line" }
+        }
+      }
+    },
+    "corners_origin": { "type": "string" },
+    "corners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "name",
+          "direction",
+          "start_m",
+          "apex_m",
+          "end_m",
+          "radius_m",
+          "angle_deg",
+          "apex"
+        ],
+        "properties": {
+          "number": { "type": "integer", "minimum": 1 },
+          "name": { "type": "string" },
+          "direction": { "enum": ["left", "right"] },
+          "start_m": { "type": "number", "minimum": 0 },
+          "apex_m": { "type": "number", "minimum": 0 },
+          "end_m": { "type": "number", "minimum": 0 },
+          "radius_m": { "type": "number", "exclusiveMinimum": 0 },
+          "angle_deg": { "type": "number" },
+          "apex": { "$ref": "#/$defs/line" }
+        }
+      }
+    },
+    "grid": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["car", "x_m", "y_m", "heading_rad"],
+        "properties": {
+          "car": { "type": "string" },
+          "x_m": { "type": "number" },
+          "y_m": { "type": "number" },
+          "heading_rad": { "type": "number" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "numbers": { "type": "array", "minItems": 3, "items": { "type": "number" } },
+    "line": {
+      "description": "Ligne en travers de la piste : bord gauche, puis bord droit, en mètres.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } }
+    }
+  }
+}
