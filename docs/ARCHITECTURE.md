@@ -18,8 +18,12 @@
 | `chrono.engineer` | Rapport dont chaque phrase cite ses mesures |
 | `chrono.multicar` | Plusieurs voitures sur une horloge commune |
 | `chrono.racing` | Courses : grille, trafic, aspiration, dépassements, classement, événements, exports |
+| `chrono.replay` | Paquets de relecture : préparation, lecture, comparaison avec la course |
 | `chrono.validation` | Solutions exactes, benchmark, convergence, figures statiques |
-| `chrono.cli`, `chrono.commands`, `chrono.race_commands`, `chrono.console` | Ligne de commande : lit les options, appelle le moteur, affiche |
+| `chrono.cli`, `chrono.commands`, `chrono.race_commands`, `chrono.replay_commands`, `chrono.console` | Ligne de commande : lit les options, appelle le moteur, affiche |
+
+Le lecteur de courses, dans `replay/`, est une page Web séparée du paquet Python : voir
+[Lecteur de courses](#lecteur-de-courses).
 
 Les fichiers des véhicules, circuits, pilotes et courses fournis sont dans `chrono/configs/`. Ils se trouvent dans le
 paquet, et non à la racine du dépôt, pour rester disponibles après une installation par `pip`.
@@ -38,7 +42,7 @@ paquet, et non à la racine du dépôt, pour rester disponibles après une insta
 ```text
 core  <  vehicles, tracks  <  physics  <  simulation, telemetry  <  trajectories
       <  optimization, drivers  <  analysis  <  diagnostics  <  engineer
-      <  multicar  <  racing  <  validation, cli
+      <  multicar  <  racing  <  replay, validation  <  cli
 ```
 
 Un module n'importe que ceux qui le précèdent. Le solveur ne sait donc rien des trajectoires ni des
@@ -84,6 +88,20 @@ Les diagnostics ne connaissent pas la course non plus. `chrono.analysis.influenc
 posent : « une autre voiture a-t-elle changé ce virage ? ». La course y répond ; une session sans course n'a rien à
 fournir.
 
+## Lecteur de courses
+
+```text
+chrono.racing -> export d'une course -> chrono.replay -> paquet -> replay/ (React, TypeScript)
+```
+
+`chrono.replay` lit une course par la fonction publique `read_race`, et le circuit par `chrono.tracks`. Il ne change ni la
+course ni ses fichiers. Le moteur ne le connaît pas.
+
+`replay/` ne lit que des [paquets](REPLAY_FORMAT.md). Aucune formule du moteur n'y est réécrite : la géométrie du circuit
+arrive en coordonnées, et chaque nombre affiché est une valeur enregistrée. La seule opération propre au lecteur est
+l'[interpolation](REPLAY_DEVELOPMENT.md#interpolation) d'une voiture entre deux relevés. Son organisation est décrite
+dans [REPLAY_DEVELOPMENT.md](REPLAY_DEVELOPMENT.md#organisation).
+
 ## Choix de conception
 
 **Une seule écriture de chaque formule.** Les forces sont des fonctions scalaires dans
@@ -122,6 +140,9 @@ pas être écrite sans la mesure dont elle vient.
 **Résultats transmissibles.** Tous les résultats se sérialisent avec `pickle` : une étude peut répartir ses
 calculs entre plusieurs processus. Fixer alors `OPENBLAS_NUM_THREADS=1`, sinon les processus se gênent.
 
+**Un paquet, pas un serveur.** Le lecteur aurait pu interroger un programme Python. Des fichiers prêts à lire le rendent
+utilisable sans Python, publiable tel quel, et comparable à l'export valeur par valeur.
+
 **Validation sans dépendance supplémentaire.** Les classes de paramètres contrôlent leurs valeurs.
 Une clé inconnue, absente ou dupliquée est une erreur : une faute de frappe ne peut pas être ignorée.
 
@@ -144,6 +165,7 @@ facultatif, dans l'extra `plots`.
 | Diagnostiquer | `diagnose_performance`, `diagnose_session`, `diagnose_setup`, `engineer_report` | `Diagnosis`, `Finding`, `EngineerReport` |
 | Plusieurs voitures | `simulate_together`, `MultiCarSimulation`, `CarEntry`, `read_multicar` | `MultiCarResult`, `MultiCarExport` |
 | Courir | `RaceSimulation`, `load_race`, `list_races`, `read_race` | `RaceResult`, `RaceExport` |
+| Revoir, dans `chrono.replay` | `prepare_replay`, `read_replay`, `check_replay` | Manifeste, `ReplayPackage`, liste de `ReplayCheck` |
 
 S'y ajoutent `Environment`, `SimulationSettings`, `RaceSettings`, `GridSettings`, `RaceRules`, `Slipstream`, `DiagnosticThresholds` et `ChronoError`. Le reste peut changer sans
 préavis avant la version 1.0.

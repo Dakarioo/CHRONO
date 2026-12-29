@@ -18,15 +18,18 @@
 | Aspiration (expérimentale), dépassements par l'intérieur | 04 |
 | Classement, arrivée, abandons, journal d'événements, relecture d'une course | 04 |
 | Effet du trafic dans les diagnostics | 04 |
+| Paquets de relecture, comparés à la course valeur par valeur | 05 |
+| CHRONO Replay : circuit, voitures, classement, télémétrie, événements, dépassements, résultats | 05 |
 
 ## À venir
 
-Rien de ce qui suit n'est implémenté. Le détail de la phase 05 est dans
-[PHASE_05_RECOMMENDATIONS.md](../reports/PHASE_05_RECOMMENDATIONS.md).
+Rien de ce qui suit n'est implémenté. Le détail de la phase 06 est dans
+[PHASE_06_RECOMMENDATIONS.md](../reports/PHASE_06_RECOMMENDATIONS.md).
 
 | Sujet | Intérêt |
 | --- | --- |
-| Interface locale : animation d'une course, classement en direct | Voir ce que le moteur calcule déjà |
+| Identité visuelle du lecteur | Apparence actuelle provisoire |
+| Tours de retard provisoires en fin de course, numéro de virage des tentatives | [Deux défauts trouvés en phase 05](../reports/PHASE_05_REPORT.md#26-problèmes-rencontrés) |
 | Usure des pneus, carburant, arrêts, stratégie | Des courses qui évoluent |
 | Défense, dépassement par l'extérieur, perte d'appui derrière une voiture | Interactions plus fidèles |
 | Course sur une trajectoire optimisée | Les courses suivent l'axe du circuit |
@@ -35,4 +38,4 @@ Rien de ce qui suit n'est implémenté. Le détail de la phase 05 est dans
 | Inertie en lacet et vitesse de braquage | Donner une limite physique à la finesse des lignes |
 | Transfert de charge latéral | Équilibre de la voiture en virage |
 | Inertie en rotation et durée des changements de rapport | Accélérations réalistes |
-| Site Web et 3D | Phases ultérieures, à partir des exports CSV et JSON |
+| Vue 3D | Phases ultérieures, à partir des mêmes paquets |

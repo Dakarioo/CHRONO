@@ -27,6 +27,16 @@ voitures est celui de leurs passages sur la dernière ligne franchie par celle d
 
 L'historique est enregistré toutes les secondes (`history_s`).
 
+**Deux précautions de lecture.**
+
+- L'écart au leader d'une voiture date de son passage sur sa dernière ligne de chronométrage. Deux voitures côte à côte
+  n'ont pas forcément franchi la même : leurs écarts peuvent donc différer de quelques dixièmes de l'ordre du classement.
+- `laps_down` divise un retard en mètres par la longueur du tour. Après l'arrivée, une voiture qui a fini avec un tour de
+  moins est à 1 987,5 m du leader sur un circuit de 1 987,9 m : l'historique lui donne 0 tour de retard au lieu de 1.
+  **Seul le classement final fait foi** pour les voitures arrivées. Ce défaut a été trouvé en phase 05 et n'est pas
+  corrigé :
+  [rapport](../reports/PHASE_05_REPORT.md#26-problèmes-rencontrés).
+
 ## Arrivée
 
 Règle par défaut, générique :

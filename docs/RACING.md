@@ -152,6 +152,13 @@ Les autres fichiers pèsent 2,1 Mo. `sampling_s` règle la fréquence des positi
 `race_result.json` contient le circuit, les voitures et les pilotes en entier. Il suffit donc pour refaire la course,
 même si les fichiers d'origine ont changé. `read_race` relit un dossier et refuse une version majeure inconnue.
 
+Pour voir la course, `chrono replay prepare` transforme ce dossier en [paquet](REPLAY_FORMAT.md) pour
+[CHRONO Replay](REPLAY.md). Il faut les positions, dans n'importe lequel des trois formats.
+
+`corner`, dans les tentatives et dans `events.csv`, est le rang du virage **parmi ceux où le pilote freine**. Sur un
+circuit qui a un virage pris à fond, comme `fast`, ce n'est pas le numéro de `chrono corners`. Pour situer une
+tentative, utiliser sa distance.
+
 ## Effet du trafic sur un tour
 
 | Champ | Sens |

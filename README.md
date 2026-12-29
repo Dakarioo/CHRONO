@@ -7,7 +7,8 @@ CHRONO est un moteur Python de simulation de tours de circuit. À partir d'un v�
 calcule le profil de vitesse le plus rapide permis par les limites physiques du modèle, le temps au tour
 et une télémétrie complète. Il cherche aussi des trajectoires et des réglages plus rapides, fait rouler des pilotes
 virtuels imparfaits, et explique où et pourquoi ils perdent du temps. Il simule enfin des courses de vingt voitures :
-départ arrêté, trafic, aspiration, dépassements et classement.
+départ arrêté, trafic, aspiration, dépassements et classement. Une page Web, [CHRONO Replay](docs/REPLAY.md), permet de
+les revoir.
 
 **CHRONO est un moteur expérimental.** Ce n'est pas un simulateur professionnel certifié. Les véhicules, les
 circuits et les pilotes fournis sont fictifs. Face aux mesures d'une vraie voiture, le moteur est
@@ -122,6 +123,28 @@ Les dépassements sont simulés, jamais tirés au sort. Chaque voiture est un re
 chevauchements à chaque pas : un contact serait signalé, jamais caché. L'aspiration est expérimentale. **Une course
 simulée ne prédit aucune course réelle.** Détail, format et limites : [docs/RACING.md](docs/RACING.md).
 
+## Revoir une course
+
+Le lecteur montre une course déjà calculée : voitures sur le circuit, classement, télémétrie, événements et dépassements.
+Deux courses sont fournies. Il faut [Node.js](https://nodejs.org/) 22.12 ou plus récent, sans Python :
+
+```bash
+cd replay
+npm install
+npm run dev        # puis ouvrir http://localhost:5173/
+```
+
+![Course complète dans CHRONO Replay](reports/figures/phase_05/replay.png)
+
+Pour ouvrir sa propre course, préparer son paquet, puis le choisir sur la page d'accueil :
+
+```bash
+uv run chrono replay prepare outputs/race -o outputs/race.zip
+```
+
+Le lecteur ne simule rien : positions, classement et événements sont ceux du moteur. Entre deux relevés, toutes les
+0,1 s, la position est interpolée et la page l'indique. Mode d'emploi : [docs/REPLAY.md](docs/REPLAY.md).
+
 ## Commandes
 
 | Commande | Rôle |
@@ -141,6 +164,8 @@ simulée ne prédit aucune course réelle.** Détail, format et limites : [docs/
 | `chrono race list`, `grid`, `run`, `show`, `replay` | Préparer, simuler, relire et refaire une course |
 | `chrono race engineer COURSE NUMÉRO` | Analyser une voiture d'une course, trafic compris |
 | `chrono race validate` | Exécuter les scénarios de validation des courses |
+| `chrono replay prepare COURSE -o PAQUET` | Préparer une course exportée pour CHRONO Replay |
+| `chrono replay check PAQUET --race COURSE` | Comparer un paquet à sa course, valeur par valeur |
 | `chrono validate` | Comparer le moteur à douze solutions exactes |
 | `chrono benchmark --convergence` | Comparer les véhicules et étudier le maillage |
 
@@ -178,14 +203,17 @@ perte d'appui derrière une voiture, ni arrêt au stand.
   [aspiration](docs/SLIPSTREAM.md), [dépassements](docs/OVERTAKING.md),
   [classement et événements](docs/CLASSIFICATION.md)
 - [Simulation à plusieurs voitures](docs/MULTICAR_ARCHITECTURE.md)
+- CHRONO Replay : [mode d'emploi](docs/REPLAY.md), [format des paquets](docs/REPLAY_FORMAT.md),
+  [développement et publication](docs/REPLAY_DEVELOPMENT.md)
 - [Exports et télémétrie](docs/TELEMETRY.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - Résultats : [moteur](reports/benchmarks/RESULTS.md),
   [trajectoires, réglages, pilotes](reports/benchmarks/phase_02/RESULTS.md),
-  [validation externe, performances](reports/benchmarks/phase_03/RESULTS.md) et
-  [courses](reports/benchmarks/phase_04/RESULTS.md)
+  [validation externe, performances](reports/benchmarks/phase_03/RESULTS.md),
+  [courses](reports/benchmarks/phase_04/RESULTS.md) et [lecteur](reports/benchmarks/phase_05/VIEWER.md)
 - Rapports : [phase 01](reports/PHASE_01_REPORT.md), [phase 02](reports/PHASE_02_REPORT.md),
-  [phase 03](reports/PHASE_03_REPORT.md), [phase 04](reports/PHASE_04_REPORT.md) et [feuille de route](docs/ROADMAP.md)
+  [phase 03](reports/PHASE_03_REPORT.md), [phase 04](reports/PHASE_04_REPORT.md),
+  [phase 05](reports/PHASE_05_REPORT.md) et [feuille de route](docs/ROADMAP.md)
 
 ## Développement
 
@@ -200,4 +228,7 @@ uv run python scripts/race_study.py data       # données de la phase 03, puis �
 uv run python scripts/race_effects_study.py races   # courses de la phase 04, voir l'en-tête du script
 uv run python scripts/benchmark_phase_04.py cars    # durées des courses, à lancer seul
 uv run python scripts/phase_04_report.py            # tableaux lisibles de la phase 04
+uv run python scripts/build_demos.py                # courses fournies avec le lecteur
 ```
+
+Lecteur, dans `replay/` : `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` et `npm run test:e2e`.
