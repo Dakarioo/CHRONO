@@ -44,10 +44,26 @@ se décaler. Elle attend quand une tranche de positions n'est pas encore lue.
 **Deux canevas.** Le circuit n'est redessiné que si la vue change. Les voitures le sont à chaque image, sans passer par
 React. Les panneaux ne se mettent à jour que lorsqu'une valeur affichée change.
 
-**Bibliothèques.** React, uPlot (courbes) et fflate (archives et gzip). Le site fait 376 ko, 126 ko compressés.
+**Bibliothèques.** React, uPlot (courbes) et fflate (archives et gzip). Le site fait 378 ko, 127 ko compressés.
 
 **Zones sensibles.** `data/codec.ts` et `rendering/pose.ts` : une erreur y déplace des voitures sans rien casser de
 visible. Les tests de fidélité les protègent.
+
+## Du circuit à l'écran
+
+Repère du moteur : X vers la droite, Y **vers le haut**, en mètres. Celui de l'écran : Y vers le bas, en pixels. La caméra
+(`rendering/camera.ts`) est un point `(cx, cy)` du circuit et une échelle `s` en pixels par mètre, la même sur les deux axes :
+
+```text
+px = largeur / 2 + (x - cx) × s
+py = hauteur / 2 - (y - cy) × s
+```
+
+Une voiture de cap θ est tournée de -θ à l'écran. Rien d'autre n'est appliqué : ni déformation, ni décalage pour écarter
+des voitures qui se recouvrent.
+
+**Tolérance.** À un relevé, la position dessinée est celle du moteur à 0,5 mm près, l'arrondi du paquet. Un test compare
+toutes les positions, un autre cherche les voitures dans les pixels de l'image.
 
 ## Interpolation
 
@@ -116,15 +132,19 @@ Le site est un dossier de fichiers statiques. Il fonctionne sans serveur Python 
 car ses chemins sont relatifs. `CHRONO_BASE` fixe un chemin absolu si besoin : le workflow utilise `/CHRONO/`, l'adresse
 de GitHub Pages pour ce dépôt.
 
-[replay.yml](../.github/workflows/replay.yml) contrôle le lecteur à chaque modification, puis publie le site depuis
-`main`. Il faut l'autoriser **une fois** :
+[replay.yml](../.github/workflows/replay.yml) contrôle le lecteur à chaque modification de `replay/`, puis publie sur
+<https://dakarioo.github.io/CHRONO/> le site qui vient d'être testé. Une erreur de test empêche la publication.
+`npm run test:e2e` essaie cette même configuration chez soi : il construit le site avec `CHRONO_BASE=/CHRONO/` et le sert
+depuis `/CHRONO/`.
+
+GitHub Pages est activé sur ce dépôt depuis le 29 décembre 2026. Sur une copie du dépôt, l'activer **une fois** :
 
 1. Sur GitHub, ouvrir *Settings*, puis *Pages*.
 2. Dans *Build and deployment*, choisir la source *GitHub Actions*.
-3. Dans l'onglet *Actions*, ouvrir « Replay » et choisir *Run workflow*.
+3. Remplacer `/CHRONO/` par le nom de la copie dans `replay/playwright.config.ts`.
+4. Dans l'onglet *Actions*, ouvrir « Replay » et choisir *Run workflow*.
 
-Adresse prévue : `https://dakarioo.github.io/CHRONO/`. `npm run test:e2e` essaie cette même configuration chez soi : il
-construit le site avec `CHRONO_BASE=/CHRONO/` et le sert depuis `/CHRONO/`.
+Pour retirer le site : *Settings*, *Pages*, puis *Unpublish site*.
 
 Le site ne contient ni secret, ni traceur, ni appel à un service extérieur.
 

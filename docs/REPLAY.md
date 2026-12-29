@@ -4,7 +4,7 @@ CHRONO Replay est une page Web qui montre une course déjà calculée : circuit 
 télémétrie, événements, résultat. **Elle ne simule rien.** Ce qui s'affiche vient des fichiers écrits par le moteur, et
 la page l'indique quand une position est interpolée entre deux relevés.
 
-![Course complète à 5 min 00 s, voiture suivie et télémétrie](../reports/figures/phase_05/replay.png)
+![Course complète à 5 min 00 s, voiture 13 sélectionnée et sa télémétrie](../reports/figures/phase_05/replay.png)
 
 | Pour | Lire |
 | --- | --- |
@@ -14,7 +14,10 @@ la page l'indique quand une position est interpolée entre deux relevés.
 
 ## Lancer le lecteur
 
-Il faut [Node.js](https://nodejs.org/) 22.12 ou plus récent. Python n'est pas nécessaire pour regarder une course.
+En ligne : <https://dakarioo.github.io/CHRONO/>. Une course ouverte depuis l'ordinateur n'y est pas envoyée.
+
+Chez soi, il faut [Node.js](https://nodejs.org/) 22.12 ou plus récent. Python n'est pas nécessaire pour regarder une
+course.
 
 ```bash
 cd replay
@@ -56,12 +59,13 @@ position s'écarte de plus d'un centimètre du circuit.
 
 ## L'écran
 
-- **Classement**, à gauche : position, places gagnées depuis la grille, écart au leader ou à la voiture précédente, tours,
-  dernier et meilleur tour, situation. Un clic sélectionne la voiture.
+- **Classement**, à gauche : position, places gagnées depuis la grille, numéro, pilote, véhicule, tours, écart au leader ou
+  à la voiture précédente, statut. Un clic sélectionne la voiture. Le dernier changement de place est expliqué dessous.
 - **Carte**, au centre : piste, ligne de départ, secteurs, virages numérotés, voitures à leur taille et avec leur cap. La
   molette ou deux doigts zooment, un glissement déplace la vue, « Suivre la voiture » la garde au centre. « Calques »
   affiche ou cache les virages, les secteurs, la grille et l'axe.
-- **Voiture** : relevé de l'instant, télémétrie, tours terminés. On peut lui comparer une seconde voiture.
+- **Voiture** : relevé de l'instant, télémétrie, événements importants, tours terminés. On peut lui comparer une seconde
+  voiture. Un clic sur une courbe ou sur un événement y place la course.
 - **Événements** : le journal du moteur, filtré par voiture et par type. Un clic place la course à cet instant.
 - **Dépassements** : toutes les tentatives, échecs compris. Un clic revoit la manœuvre, de 4 s avant le début à 3 s après
   la fin, avec ralenti et boucle.
@@ -69,6 +73,8 @@ position s'écarte de plus d'un centimètre du circuit.
 - **Résultats** : classement officiel, événements principaux, et ce qu'il faut en penser.
 
 Le numéro identifie la voiture. La couleur ne donne que son modèle.
+
+![Relecture d'un dépassement : les deux voitures suivies, l'issue pas encore annoncée](../reports/figures/phase_05/overtake.png)
 
 ## Clavier
 
@@ -86,7 +92,8 @@ Une liste ou un champ de texte garde ses propres touches.
 ## Lien vers un instant
 
 `?course=sprint&t=66` ouvre la course courte à 66 s. `course` accepte l'identifiant d'une course fournie. `&mesures`
-ajoute la fréquence d'affichage et la durée de dessin.
+ajoute la fréquence d'affichage et la durée de dessin. Exemple :
+<https://dakarioo.github.io/CHRONO/?course=full_race&t=300>.
 
 ## Ce que valent les images
 

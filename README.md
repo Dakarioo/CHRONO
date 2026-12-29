@@ -7,8 +7,8 @@ CHRONO est un moteur Python de simulation de tours de circuit. À partir d'un v�
 calcule le profil de vitesse le plus rapide permis par les limites physiques du modèle, le temps au tour
 et une télémétrie complète. Il cherche aussi des trajectoires et des réglages plus rapides, fait rouler des pilotes
 virtuels imparfaits, et explique où et pourquoi ils perdent du temps. Il simule enfin des courses de vingt voitures :
-départ arrêté, trafic, aspiration, dépassements et classement. Une page Web, [CHRONO Replay](docs/REPLAY.md), permet de
-les revoir.
+départ arrêté, trafic, aspiration, dépassements et classement. Une page Web, [CHRONO Replay](https://dakarioo.github.io/CHRONO/),
+permet de les revoir.
 
 **CHRONO est un moteur expérimental.** Ce n'est pas un simulateur professionnel certifié. Les véhicules, les
 circuits et les pilotes fournis sont fictifs. Face aux mesures d'une vraie voiture, le moteur est
@@ -126,7 +126,8 @@ simulée ne prédit aucune course réelle.** Détail, format et limites : [docs/
 ## Revoir une course
 
 Le lecteur montre une course déjà calculée : voitures sur le circuit, classement, télémétrie, événements et dépassements.
-Deux courses sont fournies. Il faut [Node.js](https://nodejs.org/) 22.12 ou plus récent, sans Python :
+Deux courses sont fournies. **[Ouvrir le lecteur en ligne](https://dakarioo.github.io/CHRONO/)**, ou le lancer chez soi avec
+[Node.js](https://nodejs.org/) 22.12 ou plus récent, sans Python :
 
 ```bash
 cd replay
