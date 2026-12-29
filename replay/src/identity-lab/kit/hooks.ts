@@ -89,6 +89,10 @@ export function usePhase(passage: Passage, clock: Clock): Phase {
   );
 }
 
+/** Whether the engine has recorded the outcome of an attempt, or never will. */
+export const useKnown = (passage: Passage, clock: Clock): boolean =>
+  usePhase(passage, clock) === 'after' || passage.ended === null;
+
 /** Records of a car over the race. `null` while they are being read. */
 export function useSeries(race: Race, car: number): Series | null {
   const [found, setFound] = useState<{ car: number; series: Series } | null>(null);

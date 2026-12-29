@@ -7,6 +7,7 @@ import {
   ClockText,
   cell,
   LapText,
+  OutcomeLine,
   openFact,
   SIMULATED,
   Transport,
@@ -408,13 +409,7 @@ function Compared({ race, clock, passage }: StageProps & { passage: Passage }) {
             {passage.side}, {passage.kind}, {passage.corner}
           </dd>
         </div>
-        <div className={passage.success ? 'words good' : 'words bad'}>
-          <dt>Issue</dt>
-          <dd {...cell('outcome')}>
-            <Icon set={icons} name={passage.success ? 'overtake' : 'overtake_failed'} />{' '}
-            {passage.outcome}, {passage.reason}
-          </dd>
-        </div>
+        <OutcomeLine passage={passage} clock={clock} icons={icons} className="words" />
         {passage.lapping && (
           <div className="words">
             <dt>Enjeu</dt>

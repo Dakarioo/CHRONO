@@ -372,6 +372,25 @@ for (const direction of DIRECTIONS) {
       }
     });
 
+    test('does not tell how an attempt ends while it is going on', async ({ page }) => {
+      // One that succeeds and one that is given up, one second before their end and one second after.
+      for (const [id, end, word] of [
+        [26, 136.3, /réussie|passé/i],
+        [9, 45.1, /annulée/i],
+      ] as const) {
+        const words = async (time: number) => {
+          await page.goto(
+            `identity-lab.html?direction=${direction}&ecran=depassement&tentative=${id}&t=${time}`,
+          );
+          await expect(page.locator('.stage [data-cell=outcome]')).toBeVisible();
+          await expect(page.locator('.stage svg text').first()).toBeAttached();
+          return page.locator('.stage').innerText();
+        };
+        expect(await words(end - 1)).not.toMatch(word);
+        expect(await words(end + 1)).toMatch(word);
+      }
+    });
+
     test('keeps its map still while the journal grows', async ({ page }) => {
       await open(page, `direction=${direction}&plein=1&voiture=17`);
       for (const [width, height] of [

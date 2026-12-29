@@ -11,8 +11,9 @@ import { carLabel } from '../../events/describe';
 import { sequenceOf } from '../../events/Overtakes';
 import { type Clock, RATES, type Rate } from '../../playback/clock';
 import { useClock, useTime } from '../../playback/useClock';
-import type { Fact } from '../facts';
+import type { Fact, Passage } from '../facts';
 import type { LabDispatch } from '../state';
+import { useKnown } from './hooks';
 import { Icon, type IconSet } from './icons';
 import type { StageProps } from './stage';
 
@@ -231,3 +232,35 @@ export function ViewButton({
 
 /** Said on every screen of every direction. */
 export const SIMULATED = 'Course simulée';
+
+interface OutcomeProps {
+  passage: Passage;
+  clock: Clock;
+  icons: IconSet;
+  className?: string;
+}
+
+/**
+ * Outcome of an attempt, once the engine has recorded it, as in CHRONO Replay. Given before, it
+ * would contradict the state of the attempt and leave nothing to watch.
+ */
+export function OutcomeLine({ passage, clock, icons, className = '' }: OutcomeProps) {
+  const { success, outcome, reason } = passage;
+  const known = useKnown(passage, clock);
+  const tone = success ? 'good' : 'bad';
+  return (
+    <div className={known ? `${className} ${tone}` : className}>
+      <dt>Issue</dt>
+      <dd {...cell('outcome')}>
+        {known ? (
+          <>
+            <Icon set={icons} name={success ? 'overtake' : 'overtake_failed'} />{' '}
+            {[outcome, reason].filter(Boolean).join(', ')}
+          </>
+        ) : (
+          'connue à la fin'
+        )}
+      </dd>
+    </div>
+  );
+}

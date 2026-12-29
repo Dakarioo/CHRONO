@@ -7,6 +7,7 @@ import type { Clock } from '../../playback/clock';
 import { useClock } from '../../playback/useClock';
 import { type Finisher, measureAt, notable, type Passage } from '../facts';
 import { cell } from '../kit/controls';
+import { useKnown } from '../kit/hooks';
 import { Live, type LiveScene } from '../kit/Live';
 import { gapOf, holds, stripOf, ticks, useSize } from '../kit/plots';
 import { fontOf } from '../kit/tokens';
@@ -135,10 +136,11 @@ export function GapScale({ duel, passage, clock }: DuelProps) {
   const [ref, size] = useSize<HTMLDivElement>();
   const pads = { top: 58, right: 0, bottom: 26, left: 0 };
   const gap = duel && size.width ? gapOf(duel, size, pads) : null;
+  const known = useKnown(passage, clock);
   const moments = [
     { name: 'Décision', time: passage.started },
     { name: 'À hauteur', time: passage.level },
-    { name: passage.outcome, time: passage.ended },
+    { name: known ? passage.outcome : 'Issue', time: passage.ended },
   ];
   // A name goes down one line when the one before is too close.
   let end = -Infinity;

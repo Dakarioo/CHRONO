@@ -80,7 +80,10 @@ export function stepFor(range: number, count: number): number {
 
 export const ticks = (from: number, to: number, step: number): number[] => {
   const found = [];
-  for (let k = Math.ceil(from / step - 1e-9); k * step <= to + 1e-9; k++) found.push(k * step);
+  for (let k = Math.ceil(from / step - 1e-9); k * step <= to + 1e-9; k++) {
+    // Without this sum, the graduation of zero would be written « -0 ».
+    found.push(k * step + 0);
+  }
   return found;
 };
 

@@ -11,6 +11,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Race } from '../data/race';
 import { clockTime, fixed, gapText, lapTime, STATUS } from '../data/text';
+import { outcomeText, reasonText } from '../events/describe';
 import { DIRECTIONS } from '../identity-lab/directions';
 import { Bench, LAB_RACE, Lab } from '../identity-lab/Lab';
 import { DIRECTION_IDS, SCREENS } from '../identity-lab/state';
@@ -115,6 +116,22 @@ describe.each(DIRECTIONS.map((item) => [item.id, item.name] as const))('%s', (di
     expect(cell('attacker-speed')).toBe(fixed(3.6 * attempt.attacker_speed_mps, 1));
     expect(cell('target-speed')).toBe(fixed(3.6 * attempt.target_speed_mps, 1));
     expect(cell('lasted')).toBe(fixed(attempt.ended_s - attempt.started_s, 1));
+  });
+
+  it('gives the outcome of an attempt when it is over, not before', async () => {
+    race ??= await load();
+    const over = race.attempts.filter((item) => item.ended_s !== null);
+    expect(over).not.toHaveLength(0);
+    for (const attempt of over.slice(0, 2)) {
+      const at = (time: number) =>
+        open(`direction=${direction}&ecran=depassement&tentative=${attempt.id}&t=${time}`);
+      await at((attempt.ended_s ?? 0) - 0.1);
+      expect(cell('outcome')).toBe('connue à la fin');
+      cleanup();
+      await at(attempt.ended_s ?? 0);
+      expect(cell('outcome')).toBe(`${outcomeText(attempt)}, ${reasonText(attempt.reason)}`);
+      cleanup();
+    }
   });
 
   it('gives the result of the engine', async () => {

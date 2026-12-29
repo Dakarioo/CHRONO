@@ -5,6 +5,7 @@ import type { Clock } from '../../playback/clock';
 import { useClock } from '../../playback/useClock';
 import type { Finisher, Passage } from '../facts';
 import { cell } from '../kit/controls';
+import { useKnown } from '../kit/hooks';
 import { lapMarks } from '../kit/marks';
 import { gapOf, holds, stepFor, stripOf, ticks, useSize } from '../kit/plots';
 import type { TraceScene } from '../kit/Trace';
@@ -52,10 +53,11 @@ export function Flat({ race, duel, passage, clock }: Props) {
   const attempt = race.attempts.find((item) => item.id === passage.id);
   const marks = duel && attempt ? marksOf(duel, attempt) : null;
   const [top, foot] = [PADS.top, size.height - PADS.bottom];
+  const known = useKnown(passage, clock);
   const steps = [
     { name: 'décision', place: marks?.start },
     { name: 'à hauteur', place: marks?.level },
-    { name: passage.outcome.toLowerCase(), place: marks?.end },
+    { name: known ? passage.outcome.toLowerCase() : 'issue', place: marks?.end },
   ];
   let end = -Infinity;
   return (

@@ -7,6 +7,7 @@ import {
   ClockText,
   cell,
   LapText,
+  OutcomeLine,
   openFact,
   SIMULATED,
   Transport,
@@ -333,13 +334,7 @@ function Account({ race, clock, passage }: StageProps & { passage: Passage }) {
             {passage.side}, {passage.kind}, {passage.corner}
           </dd>
         </div>
-        <div className="wide">
-          <dt>Issue</dt>
-          <dd {...cell('outcome')}>
-            <Icon set={icons} name={passage.success ? 'overtake' : 'overtake_failed'} />{' '}
-            {passage.outcome}, {passage.reason}
-          </dd>
-        </div>
+        <OutcomeLine passage={passage} clock={clock} icons={icons} className="wide" />
         {passage.lapping && (
           <div className="wide">
             <dt>Enjeu</dt>

@@ -17,12 +17,21 @@ import {
   ClockText,
   cell,
   LapText,
+  OutcomeLine,
   openFact,
   SIMULATED,
   Transport,
   ViewButton,
 } from '../kit/controls';
-import { useFacts, useMeasure, usePhase, useRows, useSelected, useSeries } from '../kit/hooks';
+import {
+  useFacts,
+  useKnown,
+  useMeasure,
+  usePhase,
+  useRows,
+  useSelected,
+  useSeries,
+} from '../kit/hooks';
 import { Icon, iconOf } from '../kit/icons';
 import { marksOfRace } from '../kit/marks';
 import { Scroller } from '../kit/Scroller';
@@ -397,10 +406,11 @@ function Pass(props: StageProps) {
 /** What has been done and what is left, like the list of a procedure. */
 function Steps({ passage, clock }: { passage: Passage; clock: Clock }) {
   const phase = usePhase(passage, clock);
+  const known = useKnown(passage, clock);
   const steps = [
     { key: 'during', name: 'Décision', time: passage.started },
     { key: 'level', name: 'À hauteur', time: passage.level },
-    { key: 'after', name: passage.outcome, time: passage.ended },
+    { key: 'after', name: known ? passage.outcome : 'Issue', time: passage.ended },
   ];
   const time = useClock(
     clock,
@@ -415,7 +425,7 @@ function Steps({ passage, clock }: { passage: Passage; clock: Clock }) {
         {steps.map((step, rank) => (
           <li key={step.key} className={rank < time && step.time !== null ? 'done' : 'to-do'}>
             <span>{step.name}</span>
-            <time>{step.time === null ? 'jamais' : clockTime(step.time, 2)}</time>
+            <time>{step.time === null ? (known ? 'jamais' : '–') : clockTime(step.time, 2)}</time>
           </li>
         ))}
       </ol>
@@ -489,13 +499,7 @@ function Versus({ race, clock, passage }: StageProps & { passage: Passage }) {
             {passage.side}, {passage.kind}, {passage.corner}
           </dd>
         </div>
-        <div className={passage.success ? 'good' : 'bad'}>
-          <dt>Issue</dt>
-          <dd {...cell('outcome')}>
-            <Icon set={icons} name={passage.success ? 'overtake' : 'overtake_failed'} />{' '}
-            {passage.outcome}, {passage.reason}
-          </dd>
-        </div>
+        <OutcomeLine passage={passage} clock={clock} icons={icons} />
         {passage.lapping && (
           <div>
             <dt>Enjeu</dt>
