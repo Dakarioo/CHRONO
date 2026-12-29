@@ -6,6 +6,8 @@
   color: var(--text);
   font: var(--weight-text) var(--size-text) / 1.35 var(--font-text);
   font-variant-numeric: tabular-nums;
+  /* Linux would round the width of a digit to a pixel: at 208 px, they would not be equal. */
+  text-rendering: geometricPrecision;
 
   & h3,
   & p,
