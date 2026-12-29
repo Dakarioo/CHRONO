@@ -1,0 +1,81 @@
+/* Affiche de Grand Prix: tokens. Four flat colours and one typeface that goes from 50 to 150 % wide. */
+
+@font-face {
+  font-family: "Anybody";
+  src: url("../fonts/anybody-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+/* The signs + ° × are drawn far too small in Anybody: a gap would lose its sign. */
+@font-face {
+  font-family: "Anybody Signs";
+  src: url("../fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+2B, U+B0, U+D7;
+}
+
+.poster {
+  color-scheme: light;
+
+  --surface: #ffc8db;
+  --surface-raised: #ffffff;
+  --surface-sunken: #170b33;
+  --line: #e58fb0;
+  --line-strong: #170b33;
+  --text: #170b33;
+  --text-muted: #553968;
+  --accent: #ff6b1a;
+  --on-accent: #170b33;
+  --select: #2b3bff;
+  --on-select: #ffffff;
+  --attack: #ff6b1a;
+  --on-attack: #170b33;
+  --success: #0d5a2c;
+  --failure: #9b1220;
+  --error: #9b1220;
+  --focus: #170b33;
+
+  --model-1: #ffffff;
+  --model-2: #ffd43b;
+  --model-3: #8fd3ff;
+  --on-model: #170b33;
+  --road: #170b33;
+  --road-edge: #170b33;
+
+  --chart-line: #170b33;
+  --chart-second: #ff6b1a;
+  --chart-grid: #e58fb0;
+  --chart-width: 4;
+
+  --font-text: "Anybody Signs", "Anybody", "Arial Narrow", system-ui, sans-serif;
+  --font-figure: var(--font-text);
+  --font-display: var(--font-text);
+  --weight-text: 520;
+  --weight-strong: 800;
+  --weight-figure: 900;
+  --size-note: 13px;
+  --size-text: 14px;
+  --size-data: 16px;
+  --size-title: 15px;
+  --size-hero: min(132px, 19cqi);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 14px;
+  --space-4: 22px;
+  --space-5: 36px;
+  --border: 2px solid var(--line-strong);
+  --border-strong: 6px solid var(--line-strong);
+  --radius: 0;
+  --shadow: none;
+  --icon-size: 18px;
+  --icon-stroke: 0;
+  --target: 40px;
+
+  /* A flat that falls into place: fast, with a clear stop. */
+  --motion-fast: 140ms;
+  --motion-enter: 320ms;
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
