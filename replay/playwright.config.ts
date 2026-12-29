@@ -17,9 +17,9 @@ export default defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
-    // The other engines go through the main journey only.
-    { name: 'firefox', testMatch: 'journey.spec.ts', use: { browserName: 'firefox' } },
-    { name: 'webkit', testMatch: 'journey.spec.ts', use: { browserName: 'webkit' } },
+    // The other engines go through the main journeys only.
+    { name: 'firefox', testMatch: /journey\.spec\.ts$/, use: { browserName: 'firefox' } },
+    { name: 'webkit', testMatch: /journey\.spec\.ts$/, use: { browserName: 'webkit' } },
   ],
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
