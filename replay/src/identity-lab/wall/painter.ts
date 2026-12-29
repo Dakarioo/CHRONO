@@ -88,7 +88,7 @@ function close(scene: Scene): void {
   }
   context.font = fontOf(tokens, 16, '--font-figure', 700);
   const first = (item: Placed) => (matters(scene, item) ? 0 : 1);
-  for (const { car, x, y } of plates.place(items, first, scene.camera.turn)) {
+  for (const { car, x, y } of plates.place({ ...scene, cars: items }, first, scene.camera.turn)) {
     const [fill, ink] = colours(scene, car);
     context.fillStyle = fill;
     context.fillRect(x - 16, y - 11, 32, 22);
@@ -108,7 +108,7 @@ function cars(scene: Scene): void {
   const first = (item: Placed) => (matters(scene, item) ? -1 : item.who.car);
   const boxes = corners(scene).map(({ at }) => ({ ...at, w: 10, h: 10 }));
   const small = isSmall(scene);
-  const places = (small ? smallMarks : marks).place(scene.cars, first, 0, boxes);
+  const places = (small ? smallMarks : marks).place(scene, first, 0, boxes);
   context.strokeStyle = tokens['--text'];
   context.lineWidth = 1.5;
   for (const { car, x, y } of places) {

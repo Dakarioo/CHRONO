@@ -220,6 +220,7 @@ export function ViewButton({
     <button
       type="button"
       className="view"
+      data-over-map
       onClick={() => dispatch({ type: duel ? 'near' : 'follow' })}
     >
       <Icon set={icons} name={on ? 'far' : 'near'} />

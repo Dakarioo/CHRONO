@@ -73,7 +73,7 @@ function cars(scene: Scene): void {
       context.fillStyle = colours(scene, item)[0];
       context.fill(body(scene, item, 2));
     }
-    for (const { car, x, y } of closeDiscs.place(scene.cars, first, camera.turn)) {
+    for (const { car, x, y } of closeDiscs.place(scene, first, camera.turn)) {
       const [fill, ink] = colours(scene, car);
       context.fillStyle = fill;
       context.fillRect(x - 19, y - 18, 38, 36);
@@ -86,7 +86,7 @@ function cars(scene: Scene): void {
   // The number of a corner is a landmark: no car may hide it.
   const small = isSmall(scene);
   const blocked = corners(scene, small ? 20 : 24).map(({ at }) => ({ ...at, w: 7, h: 8 }));
-  const places = (small ? smallDiscs : discs).place(scene.cars, first, 0, blocked);
+  const places = (small ? smallDiscs : discs).place(scene, first, 0, blocked);
   context.strokeStyle = tokens['--road'];
   context.lineWidth = 5;
   for (const { car, x, y } of places) {

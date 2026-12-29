@@ -6,7 +6,7 @@ import { useClock } from '../../playback/useClock';
 import type { Finisher, Passage } from '../facts';
 import { cell } from '../kit/controls';
 import { lapMarks } from '../kit/marks';
-import { gapOf, stepFor, stripOf, ticks, useSize } from '../kit/plots';
+import { gapOf, holds, stepFor, stripOf, ticks, useSize } from '../kit/plots';
 import type { TraceScene } from '../kit/Trace';
 import { between, type Duel, marksOf, valueAt } from '../kit/trajectories';
 
@@ -77,7 +77,7 @@ export function Flat({ race, duel, passage, clock }: Props) {
             return (
               <g key={place}>
                 <path className="tick" d={`M${strip.x(place)} ${foot}v${main ? 9 : 4}`} />
-                {main && place - strip.first > 14 && strip.last - place > 14 && (
+                {main && holds(strip.x(place), size.width) && (
                   <text x={strip.x(place)} y={foot + 22}>
                     {fixed(place, 0)} m
                   </text>
@@ -92,11 +92,12 @@ export function Flat({ race, duel, passage, clock }: Props) {
             if (place === null || place === undefined) return null;
             const x = strip.x(place);
             const row = x - end > 90 ? 0 : 1;
+            const back = x > size.width - 90;
             end = x;
             return (
               <g key={name} className="step">
                 <path d={`M${x} ${row ? 34 : 18}V${foot}`} />
-                <text x={x + 4} y={row ? 44 : 28}>
+                <text x={x + (back ? -4 : 4)} y={row ? 44 : 28} data-back={back}>
                   {name}
                 </text>
               </g>

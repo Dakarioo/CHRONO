@@ -157,8 +157,10 @@ const factOf = (race: Race, event: RaceEvent): Fact => ({
   id: event.id,
   time: event.time_s,
   type: event.type,
-  // A number and its unit stay on the same line.
-  text: tell(race, event).replace(/(\d) (m|s)\b/g, '$1\u00a0$2'),
+  // A line never begins with a unit, a colon or a semicolon.
+  text: tell(race, event)
+    .replace(/(\d) (m|s)\b/g, '$1\u00a0$2')
+    .replace(/ ([:;])/g, '\u00a0$1'),
   cars: event.cars.map((id) => race.ranks.get(id) ?? -1),
   place: event.place_m,
   lapping: event.data.lapping === true,

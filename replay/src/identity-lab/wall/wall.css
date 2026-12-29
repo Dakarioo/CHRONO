@@ -336,7 +336,6 @@
       text-align: right;
     }
     & .over {
-      padding-right: var(--space-3);
       font-size: var(--size-note);
       color: var(--text-muted);
     }
@@ -364,8 +363,8 @@
 
     & .view {
       position: absolute;
+      top: var(--space-2);
       right: var(--space-3);
-      bottom: var(--space-3);
       padding: 0 var(--space-3);
     }
   }
@@ -513,6 +512,11 @@
     &[aria-pressed="true"] {
       outline: 2px solid var(--select);
       outline-offset: -2px;
+    }
+    /* Whatever its state: some of them have an ink of their own. */
+    &[aria-pressed="true"]:not(.attack) {
+      background: var(--select);
+      color: var(--on-select);
     }
   }
   & .journal ol {
@@ -845,7 +849,7 @@
   }
 }
 
-@container stage (min-width: 1080px) {
+@container stage (min-width: 1240px) {
   .wall {
     & .race {
       grid-template: "tower plan plan car" minmax(0, 1fr) "tower states journal journal" auto / 296px 384px minmax(
@@ -892,6 +896,10 @@
       grid-area: journal;
       overflow: auto;
     }
+    /* Room for the longest journal of the race: the map must not move when a line comes. */
+    & .race .journal {
+      min-height: 206px;
+    }
     & .order {
       grid-area: order;
       overflow: auto;
@@ -915,13 +923,38 @@
 }
 
 /* A small laptop: the events take more lines, and the panel of the car must keep its own. */
-@container stage (min-width: 1080px) and (max-width: 1359px) {
+@container stage (min-width: 1240px) and (max-width: 1599px) {
+  .wall .race .journal {
+    min-height: 258px;
+  }
+}
+
+@container stage (min-width: 1240px) and (max-width: 1359px) {
+  .wall .race {
+    grid-template-columns: 292px 300px minmax(0, 1fr) 260px;
+
+    & .states ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    & .journal {
+      min-height: 276px;
+    }
+    & .tower td {
+      padding: 0 2px;
+    }
+    & .tower .gap {
+      padding-right: var(--space-2);
+    }
+  }
+}
+
+@container stage (min-width: 1240px) and (max-width: 1439px) {
   .wall .board {
     min-height: 860px;
   }
 }
 
-@container stage (max-width: 1079px) {
+@container stage (max-width: 1239px) {
   .wall {
     & .board {
       height: auto;
@@ -988,6 +1021,16 @@
     & .race .plan,
     & .pass .plan {
       height: 320px;
+
+      /* Under the track: above it, the button would be as wide as the free room. */
+      & .view {
+        top: auto;
+        bottom: var(--space-3);
+      }
+    }
+    /* Always on a line of its own: a first gap would push the map down. */
+    & .status dl > div:last-child {
+      flex: 1 0 100%;
     }
     & .tower .num button {
       min-height: 40px;

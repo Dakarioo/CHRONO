@@ -55,6 +55,8 @@ export interface Scene {
   view: View;
   time: number;
   cars: readonly Placed[];
+  /** What the direction lays on the map: a button, a legend. No number goes under it. */
+  covers: readonly Box[];
   /** Outline of the road and lines of the track, in metres. */
   road: Path2D;
   edges: Path2D;
@@ -114,6 +116,7 @@ export class Plotter {
   private readonly axis = new Path2D();
   private readonly entrants: Entrant[];
   private size: Size = { width: 0, height: 0 };
+  private covers: readonly Box[] = [];
   private ratio = 1;
   private view: View = { selected: null, pair: null, follow: null, turn: 0 };
   private camera: TurnedCamera = { x: 0, y: 0, scale: 1, turn: 0 };
@@ -144,8 +147,9 @@ export class Plotter {
     this.entrants = race.starters.map((_, car) => entrant(race, car));
   }
 
-  resize(width: number, height: number, ratio: number): void {
+  resize(width: number, height: number, ratio: number, covers: readonly Box[] = []): void {
     this.size = { width, height };
+    this.covers = covers;
     this.ratio = ratio;
     for (const canvas of [this.trackCanvas, this.carCanvas]) {
       canvas.width = Math.round(width * ratio);
@@ -300,6 +304,7 @@ export class Plotter {
       view: this.view,
       time: this.time,
       cars: this.cars,
+      covers: this.covers,
       road: this.road,
       edges: this.edges,
       axis: this.axis,
@@ -333,14 +338,19 @@ export interface Box {
   h: number;
 }
 
+/** Angles from the side of the road at which a number may stand, when both sides are full. */
+const LEANS = [0.6, -0.6, 1.2, -1.2];
+
 /**
- * Places for the numbers beside the cars, without one hiding another.
+ * Places for the numbers beside the cars: inside the drawing, without one hiding another.
  *
  * The number moves away from its car when there is no room, never the car. The last place of each
  * number is tried first, so that it does not jump from one side to the other at each image.
  */
 export class Tags {
   private readonly last = new Map<number, number>();
+  /** Places to try: reaches to the left of the car, and angle from there. */
+  private readonly spots: readonly (readonly [number, number])[];
 
   constructor(
     private readonly reach: number,
@@ -349,50 +359,60 @@ export class Tags {
     /** Radius of the mark of a car, that no text may cover. */
     private readonly mark = 4,
     /**
-     * Places to try, in reaches to the left of the car. With a first place of 0, the number is the
-     * mark of the car: it leaves its place only when another number is already there.
+     * Places beside the road, in reaches to the left of the car. With a first place of 0, the
+     * number is the mark of the car: it leaves its place only when another number is already there.
      */
     private readonly steps: readonly number[] = [1, -1, 1.8, -1.8, 2.7, -2.7, 3.6, -3.6],
-  ) {}
+  ) {
+    const leaning = steps.filter(Boolean).flatMap((step) => LEANS.map((lean) => [step, lean]));
+    this.spots = [...steps.map((step) => [step, 0]), ...leaning] as [number, number][];
+  }
 
   place(
-    cars: readonly Placed[],
+    { cars, size, covers }: Pick<Scene, 'cars' | 'size' | 'covers'>,
     first: (car: Placed) => number,
     turn = 0,
     blocked: readonly Box[] = [],
   ): Tag[] {
-    const taken: Box[] = [...blocked];
+    const taken: Box[] = [...blocked, ...covers];
     if (this.steps[0] !== 0) {
       taken.push(...cars.map(({ at }) => ({ ...at, w: this.mark, h: this.mark })));
     }
     const { width, height, reach } = this;
-    const free = (x: number, y: number) =>
-      taken.every(
-        (box) =>
-          Math.abs(box.x - x) > box.w + width / 2 || Math.abs(box.y - y) > box.h + height / 2,
-      );
+    const over = (spot: Point) => (box: Box) =>
+      Math.abs(box.x - spot.x) <= box.w + width / 2 &&
+      Math.abs(box.y - spot.y) <= box.h + height / 2;
+    const within = ({ x, y }: Point, w: number, h: number) =>
+      x >= w && y >= h && x <= size.width - w && y <= size.height - h;
     const tags: Tag[] = [];
     for (const car of [...cars].sort((a, b) => first(a) - first(b))) {
       const { at, pose, who } = car;
-      // To the left of the car on the track. Y goes down on a screen.
-      const [nx, ny] = [-Math.sin(pose.heading - turn), -Math.cos(pose.heading - turn)];
-      const spots = this.steps.map((step) => ({
-        x: at.x + nx * step * reach,
-        y: at.y + ny * step * reach,
+      const side = pose.heading - turn;
+      const spots = this.spots.map(([step, lean]) => ({
+        // To the left of the car on the track. Y goes down on a screen.
+        x: at.x - Math.sin(side + lean) * step * reach,
+        y: at.y - Math.cos(side + lean) * step * reach,
       }));
+      // A car out of the view keeps its number beside it, out of the view too.
+      const seen = within(at, 0, 0);
+      const inside = (spot: Point) => !seen || within(spot, width / 2, height / 2);
+      const free = (spot: Point) => inside(spot) && !taken.some(over(spot));
       const before = this.last.get(who.car) ?? 0;
-      let chosen = free(spots[before].x, spots[before].y) ? before : -1;
-      if (chosen > 0) {
-        // Back beside the car as soon as there is room for it.
-        const nearer = spots.findIndex((spot, k) => k < chosen && free(spot.x, spot.y));
-        if (nearer >= 0) chosen = nearer;
+      // Back beside the car as soon as there is room for it.
+      let chosen = spots.findIndex((spot, k) => k <= before && free(spot));
+      if (chosen < 0) chosen = spots.findIndex(free);
+      if (chosen < 0) {
+        // No room at all: the place that hides the least.
+        const hidden = spots.map((spot) =>
+          inside(spot) ? taken.filter(over(spot)).length : Number.POSITIVE_INFINITY,
+        );
+        chosen = hidden.indexOf(Math.min(...hidden));
       }
-      if (chosen < 0) chosen = spots.findIndex((spot) => free(spot.x, spot.y));
-      if (chosen < 0) chosen = before;
       this.last.set(who.car, chosen);
       const spot = spots[chosen];
       taken.push({ ...spot, w: width / 2, h: height / 2 });
-      tags.push({ car, ...spot, far: Math.abs(this.steps[chosen]) > 1 });
+      const [step, lean] = this.spots[chosen];
+      tags.push({ car, ...spot, far: Math.abs(step) > 1 || lean !== 0 });
     }
     return tags;
   }

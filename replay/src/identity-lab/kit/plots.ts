@@ -24,6 +24,10 @@ export function useSize<T extends Element>() {
   return [ref, size] as const;
 }
 
+/** Whether a label centred on `x` is whole in a figure: cut in half, it would be another number. */
+export const holds = (x: number, width: number, half = 24): boolean =>
+  x >= half && x <= width - half;
+
 export interface Pads {
   top: number;
   right: number;

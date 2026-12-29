@@ -89,7 +89,7 @@ function cars(scene: Scene): void {
   const first = (item: Placed) =>
     matters(scene, item) ? -1 : item.who.car === scene.view.selected ? -2 : item.who.car;
   const tags = near ? closePlates : plates;
-  for (const { car, x, y, far } of tags.place(scene.cars, first, camera.turn)) {
+  for (const { car, x, y, far } of tags.place(scene, first, camera.turn)) {
     const main = matters(scene, car);
     if (far) {
       context.strokeStyle = tokens['--line-strong'];

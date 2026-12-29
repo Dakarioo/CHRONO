@@ -8,7 +8,7 @@ import { useClock } from '../../playback/useClock';
 import { type Finisher, measureAt, notable, type Passage } from '../facts';
 import { cell } from '../kit/controls';
 import { Live, type LiveScene } from '../kit/Live';
-import { gapOf, stripOf, ticks, useSize } from '../kit/plots';
+import { gapOf, holds, stripOf, ticks, useSize } from '../kit/plots';
 import { fontOf } from '../kit/tokens';
 import { between, type Duel, valueAt } from '../kit/trajectories';
 
@@ -155,7 +155,7 @@ export function GapScale({ duel, passage, clock }: DuelProps) {
                   className="second"
                   d={`M${gap.x(time)} ${size.height - 22}V${size.height - (whole ? 12 : 17)}`}
                 />
-                {whole && time - duel.from > 0.2 && duel.to - time > 0.2 && (
+                {whole && holds(gap.x(time), size.width, 18) && (
                   <text x={gap.x(time)} y={size.height - 1}>
                     {clockTime(time, 0)}
                   </text>
@@ -280,7 +280,7 @@ export function StripScale({ duel, passage, clock }: DuelProps) {
             return (
               <g key={place}>
                 <path className="second" d={`M${strip.x(place)} ${foot}v${main ? 12 : 6}`} />
-                {main && place - strip.first > 12 && strip.last - place > 12 && (
+                {main && holds(strip.x(place), size.width) && (
                   <text x={strip.x(place)} y={size.height - 4}>
                     {fixed(place, 0)} m
                   </text>

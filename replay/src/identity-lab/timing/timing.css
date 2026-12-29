@@ -860,7 +860,7 @@
   }
 }
 
-@container stage (min-width: 1080px) {
+@container stage (min-width: 1240px) {
   .timing {
     & .race {
       grid-template: "elapsed map" 200px "ruler map" auto "gaps side" minmax(0, 1fr) / minmax(
@@ -944,7 +944,33 @@
   }
 }
 
-@container stage (max-width: 1079px) {
+/* The events on two lines each: they need more than the height of a small laptop. */
+@container stage (min-width: 1240px) and (max-width: 1439px) {
+  .timing {
+    & .face {
+      min-height: 930px;
+    }
+    & .results {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+      column-gap: var(--space-4);
+    }
+    & .final .halves {
+      column-gap: var(--space-4);
+    }
+    & .final :is(th, td) + :is(th, td) {
+      padding-left: 5px;
+    }
+    & .counts dl {
+      column-gap: var(--space-3);
+
+      & b {
+        font-size: 24px;
+      }
+    }
+  }
+}
+
+@container stage (max-width: 1239px) {
   .timing {
     & .face {
       height: auto;
@@ -1018,7 +1044,8 @@
     }
     & .top {
       flex-wrap: wrap;
-      gap: 2px var(--space-3);
+      /* Narrow enough for a time of more than ten minutes to stay on the same line. */
+      gap: 2px var(--space-2);
 
       & p:nth-child(2) {
         order: 1;
@@ -1034,7 +1061,7 @@
     & .top .lap {
       min-width: 0;
       margin-left: 0;
-      font-size: 20px;
+      font-size: 18px;
     }
     & .ruler {
       height: 96px;

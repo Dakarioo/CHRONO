@@ -64,7 +64,7 @@ function Laps({ race }: StageProps) {
 
 function Now({ race, clock }: StageProps) {
   return (
-    <section className="moment" aria-label="Temps de course">
+    <section className="moment" aria-label="Temps de course" data-over-map>
       <ClockText clock={clock} />
       <p>
         Tour <LapText race={race} clock={clock} />
@@ -92,7 +92,7 @@ function RaceBill(props: StageProps) {
       <Star {...props} />
       <section className="map" aria-label="Circuit">
         <CircuitMap {...props} painter={painter} />
-        <ul className="key" aria-label="Modèles">
+        <ul className="key" aria-label="Modèles" data-over-map>
           {modelsOf(race).map(({ id, name }, model) => (
             <li key={id}>
               <Chip model={model} name={name} /> {name}

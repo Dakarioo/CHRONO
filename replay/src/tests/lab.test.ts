@@ -5,7 +5,8 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import type { Attempt } from '../data/format';
 import type { Race } from '../data/race';
 import { fixed, gapText, lapTime, STATUS } from '../data/text';
 import { sequenceOf } from '../events/Overtakes';
@@ -25,11 +26,20 @@ import {
   rowsAt,
 } from '../identity-lab/facts';
 import { ICONS, type IconSet, iconOf } from '../identity-lab/kit/icons';
-import { fitIn, type Placed, Tags } from '../identity-lab/kit/plotter';
-import { TOKENS } from '../identity-lab/kit/tokens';
+import {
+  fitIn,
+  type Painter,
+  type Placed,
+  Plotter,
+  type Tag,
+  Tags,
+} from '../identity-lab/kit/plotter';
+import { TOKENS, type Tokens } from '../identity-lab/kit/tokens';
 import { duelOf, headingOf, marksOf } from '../identity-lab/kit/trajectories';
 import { icons as plateIcons } from '../identity-lab/plate/icons';
+import { painter as platePainter } from '../identity-lab/plate/painter';
 import { icons as posterIcons } from '../identity-lab/poster/icons';
+import { painter as posterPainter } from '../identity-lab/poster/painter';
 import {
   addressOf,
   DIRECTION_IDS,
@@ -40,7 +50,10 @@ import {
   SCREENS,
 } from '../identity-lab/state';
 import { icons as timingIcons } from '../identity-lab/timing/icons';
+import { painter as timingPainter } from '../identity-lab/timing/painter';
 import { icons as wallIcons } from '../identity-lab/wall/icons';
+import { painter as wallPainter } from '../identity-lab/wall/painter';
+import type { Size } from '../rendering/camera';
 import { DEMOS, EXPORT, json, load, table } from './fixture';
 
 let race: Race;
@@ -321,8 +334,9 @@ describe('the map', () => {
       at: { x: 100 + 6 * car, y: 100 },
       code: '',
     })) as unknown as Placed[];
+    const scene = { cars, size: { width: 400, height: 300 }, covers: [] };
     const before = JSON.stringify(cars.map((car) => car.at));
-    const tags = new Tags(18, 20, 14).place(cars, (car) => car.who.car);
+    const tags = new Tags(18, 20, 14).place(scene, (car) => car.who.car);
     expect(JSON.stringify(cars.map((car) => car.at))).toBe(before);
     expect(new Set(tags.map((tag) => tag.car.who.car)).size).toBe(5);
     for (const [k, a] of tags.entries())
@@ -330,9 +344,102 @@ describe('the map', () => {
         expect(Math.abs(a.x - b.x) >= 20 || Math.abs(a.y - b.y) >= 14).toBe(true);
     // The same scene again: the numbers stay where they are.
     const again = new Tags(18, 20, 14);
-    const first = again.place(cars, (car) => car.who.car);
-    expect(again.place(cars, (car) => car.who.car)).toEqual(first);
+    const first = again.place(scene, (car) => car.who.car);
+    expect(again.place(scene, (car) => car.who.car)).toEqual(first);
   });
+
+  // Sizes of the map of each direction, from a large window to a phone.
+  it.each([
+    [
+      'wall',
+      wallPainter,
+      [
+        [850, 589],
+        [690, 479],
+        [360, 320],
+      ],
+    ],
+    [
+      'timing',
+      timingPainter,
+      [
+        [504, 318],
+        [776, 340],
+        [332, 270],
+      ],
+    ],
+    [
+      'plate',
+      platePainter,
+      [
+        [1022, 567],
+        [862, 455],
+        [350, 299],
+      ],
+    ],
+    [
+      'poster',
+      posterPainter,
+      [
+        [668, 503],
+        [604, 422],
+        [360, 330],
+      ],
+    ],
+  ] satisfies [string, Painter, number[][]][])(
+    'keeps every number in sight through the race: %s',
+    (_, painter, sizes) => {
+      const tokens = Object.fromEntries(TOKENS.map((name) => [name, '1'])) as Tokens;
+      const placed = vi.spyOn(Tags.prototype, 'place');
+      const attempt = openingAttempt(full) as Attempt;
+      const pair = [attempt.attacker, attempt.target].map((id) => full.ranks.get(id) ?? 0) as [
+        number,
+        number,
+      ];
+      let [numbers, covered] = [0, 0];
+      for (const [width, height] of sizes) {
+        const canvas = () => document.createElement('canvas');
+        const map = new Plotter(full, painter, tokens, canvas(), canvas());
+        map.resize(width, height, 1);
+        const look = (from: number, to: number, step: number) => {
+          for (let time = from; time < to; time += step) {
+            map.draw(time);
+            const { value } = placed.mock.results.at(-1) as { value: Tag[] };
+            const { width: w, height: h } = placed.mock.contexts.at(-1) as unknown as Size;
+            for (const { car, x, y } of value) {
+              const { at } = car;
+              if (at.x < 0 || at.y < 0 || at.x > width || at.y > height) continue;
+              numbers += 1;
+              expect(x).toBeGreaterThanOrEqual(w / 2);
+              expect(y).toBeGreaterThanOrEqual(h / 2);
+              expect(x).toBeLessThanOrEqual(width - w / 2);
+              expect(y).toBeLessThanOrEqual(height - h / 2);
+              covered += Number(
+                value.some(
+                  (other) =>
+                    other.car !== car &&
+                    Math.abs(other.x - x) < w - 1 &&
+                    Math.abs(other.y - y) < h - 1,
+                ),
+              );
+            }
+            placed.mockClear();
+          }
+        };
+        map.setView({ selected: 16, pair: null, follow: null, turn: 0 });
+        look(0, full.duration, 2);
+        map.setView({ selected: 16, pair: null, follow: [16], turn: 0 });
+        look(0, 120, 2);
+        map.setView({ selected: null, pair, follow: pair, turn: headingOf(full, attempt) });
+        look(attempt.started_s - 4, attempt.started_s + 7, 0.5);
+        map.destroy();
+      }
+      placed.mockRestore();
+      expect(numbers).toBeGreaterThan(15_000);
+      // On the crowded grid of a phone, two numbers may still touch. Never more than one in a thousand.
+      expect(covered / numbers).toBeLessThan(0.001);
+    },
+  );
 });
 
 // Tokens and signs --------------------------------------------------------------------------------

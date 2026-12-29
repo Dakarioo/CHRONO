@@ -597,6 +597,10 @@
         font: italic 14px var(--font-text);
         fill: var(--text);
         text-anchor: start;
+
+        &[data-back="true"] {
+          text-anchor: end;
+        }
       }
     }
     & .dimension {
@@ -881,7 +885,7 @@
   }
 }
 
-@container stage (min-width: 1080px) {
+@container stage (min-width: 1240px) {
   .plate {
     & .race {
       grid-template: "drawing drawing order" minmax(0, 1fr) "car notes order" 88px "car notes block" auto / minmax(
@@ -912,6 +916,8 @@
     }
     & .race .notes {
       grid-area: notes;
+      /* Room for the longest notes of the race: the drawing must not move when a line comes. */
+      min-height: 230px;
       border-top: 1px solid var(--line-strong);
       border-left: 1px solid var(--line-strong);
     }
@@ -959,7 +965,30 @@
   }
 }
 
-@container stage (max-width: 1079px) {
+@container stage (min-width: 1240px) and (max-width: 1599px) {
+  /* The twenty lines of the order, the notes and the title block, one above the other. */
+  .plate .sheet {
+    min-height: 862px;
+  }
+  .plate .race .notes {
+    min-height: 299px;
+  }
+}
+
+@container stage (min-width: 1240px) and (max-width: 1365px) {
+  .plate .sheet {
+    min-height: 884px;
+  }
+  .plate .captions,
+  .plate .joined {
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1fr);
+  }
+  .plate .race .notes {
+    min-height: 321px;
+  }
+}
+
+@container stage (max-width: 1239px) {
   .plate {
     & .sheet {
       height: auto;
@@ -1041,7 +1070,7 @@
       padding: 4px;
     }
     & .race .drawing {
-      height: 350px;
+      height: 400px;
 
       & figcaption {
         font-size: 13px;

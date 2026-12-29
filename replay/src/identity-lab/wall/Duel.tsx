@@ -3,7 +3,7 @@ import type { Clock } from '../../playback/clock';
 import { useClock } from '../../playback/useClock';
 import type { Passage } from '../facts';
 import { cell } from '../kit/controls';
-import { gapOf, stepFor, stripOf, ticks, useSize } from '../kit/plots';
+import { gapOf, holds, stepFor, stripOf, ticks, useSize } from '../kit/plots';
 import { between, type Duel, valueAt } from '../kit/trajectories';
 
 interface Props {
@@ -31,9 +31,11 @@ export function StripPlot({ duel, passage, clock }: Props) {
           {ticks(strip.first, strip.last, step).map((place) => (
             <g key={place}>
               <path className="grid" d={`M${strip.x(place)} 14V${size.height - 26}`} />
-              <text x={strip.x(place)} y={size.height - 10}>
-                {fixed(place, 0)} m
-              </text>
+              {holds(strip.x(place), size.width) && (
+                <text x={strip.x(place)} y={size.height - 10}>
+                  {fixed(place, 0)} m
+                </text>
+              )}
             </g>
           ))}
           <path className="target line" d={strip.target} />
@@ -108,7 +110,7 @@ export function GapPlot({ duel, passage, clock }: Props) {
             return (
               <g key={time}>
                 <path className="event" d={`M${x} 8V${size.height - 22}`} />
-                {room && (
+                {room && holds(x, size.width) && (
                   <text x={x} y={size.height - 6}>
                     {clockTime(time)}
                   </text>

@@ -755,10 +755,11 @@
     overflow: auto;
 
     & .moment {
-      --size-hero: 56px;
+      /* A time of more than ten minutes still leaves room for the lap. */
+      --size-hero: 48px;
 
       & .lap {
-        font-size: 34px;
+        font-size: 30px;
       }
       & p {
         font-size: 15px;
@@ -1102,7 +1103,7 @@
   }
 }
 
-@container stage (min-width: 1080px) {
+@container stage (min-width: 1240px) {
   .poster {
     & .race {
       grid-template: "moment moment order" auto "star map order" minmax(0, 1fr) "star news order" auto / 312px minmax(
@@ -1124,6 +1125,8 @@
     }
     & .race .news {
       grid-area: news;
+      /* Room for the longest news of the race: the map must not move when a line comes. */
+      min-height: 248px;
       padding: 0 var(--space-4) var(--space-2);
     }
     & .order {
@@ -1174,7 +1177,23 @@
   }
 }
 
-@container stage (max-width: 1079px) {
+@container stage (min-width: 1240px) and (max-width: 1599px) {
+  .poster .race .news {
+    min-height: 306px;
+  }
+}
+
+@container stage (min-width: 1240px) and (max-width: 1439px) {
+  .poster .race .news {
+    min-height: 352px;
+  }
+  /* After ten minutes, its comma would come down on the track. */
+  .poster .race > .moment {
+    --size-hero: 112px;
+  }
+}
+
+@container stage (max-width: 1239px) {
   .poster {
     /* On the child: a container query does not reach the container itself. */
     & > * {
@@ -1273,6 +1292,12 @@
     & .final td {
       height: 32px;
     }
+  }
+}
+
+@container stage (min-width: 680px) and (max-width: 1239px) {
+  .poster .race > .moment {
+    --size-hero: min(122px, 14.5cqi);
   }
 }
 
@@ -1436,13 +1461,21 @@
 }
 
 /* A small laptop: the same bill, with narrower columns. */
-@container stage (min-width: 1080px) and (max-width: 1359px) {
+@container stage (min-width: 1240px) and (max-width: 1359px) {
   .poster {
     & .race {
       grid-template-columns: 276px minmax(0, 1fr) 324px;
     }
     & .star .giant {
       font-size: 304px;
+    }
+    & .order .over {
+      width: 46px;
+      padding-right: var(--space-2);
+    }
+    & .order tbody .top .who,
+    & .order tbody .top .gap {
+      font-size: 16px;
     }
     & .star .speed {
       font-size: 62px;

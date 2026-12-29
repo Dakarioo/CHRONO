@@ -4,9 +4,8 @@ import { across, beyond, body, matters, REAL_SCALE, stroke } from '../kit/shapes
 import { fontOf } from '../kit/tokens';
 import { annotated, letterOf } from './letters';
 
-/** Radius of the balloon that holds the number of a car, in pixels. */
-const BALLOON = 10.5;
 const balloons = new Tags(25, 23, 23, 5);
+const smallBalloons = new Tags(23, 19, 19, 5);
 const closeBalloons = new Tags(40, 28, 28, 14);
 
 interface XY {
@@ -181,14 +180,18 @@ function notes(scene: Scene): XY[] {
   const taken: XY[] = isRoomy(scene) ? stations(scene).map(({ at }) => at) : [];
   context.lineWidth = 1.25;
   events.reverse().forEach((event, rank) => {
-    const place = event.place_m ?? 0;
-    const at = scene.along(place, 0);
-    let away = -30;
-    let spot = scene.along(place, away / camera.scale);
-    while (taken.some((other) => Math.hypot(other.x - spot.x, other.y - spot.y) < 17)) {
-      away -= 9;
-      spot = scene.along(place, away / camera.scale);
-    }
+    const at = scene.along(event.place_m ?? 0, 0);
+    // Outside the track first, then inside it, further and further until there is room.
+    const spots = [-1, 1].flatMap((side) =>
+      [30, 39, 48, 57, 66].map((away) =>
+        scene.along(event.place_m ?? 0, (side * away) / camera.scale),
+      ),
+    );
+    const clear = (spot: XY) =>
+      taken.every((other) => Math.hypot(other.x - spot.x, other.y - spot.y) >= 17);
+    const inside = ({ x, y }: XY) =>
+      x > 9 && y > 9 && x < scene.size.width - 9 && y < scene.size.height - 9;
+    const spot = spots.find((one) => inside(one) && clear(one)) ?? spots[0];
     taken.push(spot);
     const ink = rank === 0 ? tokens['--accent'] : tokens['--line-strong'];
     context.strokeStyle = ink;
@@ -243,11 +246,21 @@ function cars(scene: Scene): void {
   const blocked: Box[] = near
     ? []
     : [
-        ...corners(scene).map(({ at }) => ({ x: at.x, y: at.y + 6, w: 12, h: 17 })),
+        // The radius is written under the number of the corner, when there is room for it.
+        ...corners(scene).map(({ at }) =>
+          isRoomy(scene) ? { x: at.x, y: at.y + 6, w: 12, h: 17 } : { ...at, w: 10, h: 10 },
+        ),
         ...noted.map((at) => ({ ...at, w: 9, h: 9 })),
       ];
-  const tags = (near ? closeBalloons : balloons).place(scene.cars, first, camera.turn, blocked);
-  const r = near ? 13 : BALLOON;
+  const small = !near && !isRoomy(scene);
+  const tags = (near ? closeBalloons : small ? smallBalloons : balloons).place(
+    scene,
+    first,
+    camera.turn,
+    blocked,
+  );
+  // Radius of the balloon that holds the number of a car.
+  const r = near ? 13 : small ? 9 : 10.5;
   context.strokeStyle = tokens['--line-strong'];
   context.lineWidth = 0.75;
   for (const { car, x, y } of tags) {
@@ -284,7 +297,7 @@ function cars(scene: Scene): void {
     context.strokeStyle = attacker ? tokens['--attack'] : tokens['--line-strong'];
     context.stroke();
     context.fillStyle = main ? tokens['--on-attack'] : tokens['--text'];
-    context.font = fontOf(tokens, near || main ? 14 : 12, '--font-figure', 700);
+    context.font = fontOf(tokens, near || main ? 14 : small ? 11 : 12, '--font-figure', 700);
     context.fillText(`${car.who.number}`, x, y + 1);
   }
 }

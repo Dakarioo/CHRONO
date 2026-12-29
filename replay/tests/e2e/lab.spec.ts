@@ -210,12 +210,38 @@ for (const direction of DIRECTIONS) {
       });
     }
 
+    test('stays legible whatever the state of the cars', async ({ page }) => {
+      await open(page, `direction=${direction}&plein=1`);
+      const seen = new Set<string>();
+      // The selected car on the grid, free, behind another, held up, attacking, then arrived.
+      for (const time of [0, 12, 30, 101.2, 160, 215, 304, 420, 600, 690]) {
+        await seek(page, time);
+        await page.evaluate(() =>
+          Promise.all(document.getAnimations().map((animation) => animation.finished)),
+        );
+        seen.add((await stage(page).locator('[data-cell=state]').first().textContent()) ?? '');
+        const { violations, incomplete } = await new AxeBuilder({ page })
+          .include('.stage')
+          .withRules(['color-contrast'])
+          .analyze();
+        const faint = violations.flatMap(({ nodes }) => nodes);
+        // A text of the colour of its ground: axe takes it for a text that is hidden on purpose.
+        const lost = incomplete
+          .flatMap(({ nodes }) => nodes)
+          .filter((node) => node.any.some(({ data }) => data?.messageKey === 'equalRatio'));
+        expect([...faint, ...lost].map((node) => `${time} s ${node.target}`)).toEqual([]);
+      }
+      expect(seen.size).toBeGreaterThanOrEqual(4);
+    });
+
     test('fits every window, with the playback at hand', async ({ page }) => {
       await open(page, `direction=${direction}`);
       for (const [width, height] of [
         [1920, 1080],
         [1366, 657],
         [1280, 720],
+        [1240, 800],
+        [1080, 810],
         [820, 1180],
         [390, 844],
         [360, 640],
@@ -290,6 +316,80 @@ for (const direction of DIRECTIONS) {
             play: true,
             small: 0,
           });
+        }
+      }
+    });
+
+    test('keeps every text in its place, at every moment', async ({ page }) => {
+      await open(page, `direction=${direction}&plein=1&voiture=17`);
+      for (const [width, height] of [
+        [1440, 900],
+        [1366, 657],
+        [1240, 800],
+        [820, 1180],
+        [390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        for (const screen of ['a', 'b', 'c']) {
+          await page.keyboard.press(screen);
+          // The longest journal, then a time of more than ten minutes and the first arrivals.
+          for (const time of [63, 304, 640]) {
+            await seek(page, time);
+            const outside = await stage(page).evaluate((element) =>
+              [...(element.querySelector('.race, .pass, .results') as Element).children].flatMap(
+                (cell) => {
+                  const place = cell.getBoundingClientRect();
+                  const texts = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+                  const found: string[] = [];
+                  while (texts.nextNode()) {
+                    const { currentNode: text } = texts;
+                    const parent = text.parentElement as HTMLElement;
+                    if (!text.textContent?.trim()) continue;
+                    if (parent.closest('.hidden, [role=region], option')) continue;
+                    // The box of the largest figures is higher than what is drawn.
+                    if (Number.parseFloat(getComputedStyle(parent).fontSize) > 60) continue;
+                    const range = document.createRange();
+                    range.selectNodeContents(text);
+                    const { bottom, right } = range.getBoundingClientRect();
+                    if (bottom > place.bottom + 3 || right > place.right + 3) {
+                      found.push(`${cell.className} : ${text.textContent}`);
+                    }
+                  }
+                  return getComputedStyle(cell).overflowY === 'visible' ? found : [];
+                },
+              ),
+            );
+            expect(outside, `${screen}, ${time} s, ${width} × ${height}`).toEqual([]);
+            // On a large screen, no table has to be moved to be read whole.
+            const cut = await stage(page).evaluate((element) =>
+              [...element.querySelectorAll('[role=region]')]
+                .filter((region) => region.scrollWidth > region.clientWidth + 1)
+                .map((region) => region.getAttribute('aria-label')),
+            );
+            if (width >= 1240) expect(cut, `${screen}, ${width} × ${height}`).toEqual([]);
+          }
+        }
+      }
+    });
+
+    test('keeps its map still while the journal grows', async ({ page }) => {
+      await open(page, `direction=${direction}&plein=1&voiture=17`);
+      for (const [width, height] of [
+        [1440, 900],
+        [1280, 720],
+        [1240, 800],
+        [390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await seek(page, 100);
+        const first = await stage(page).locator('.circuit').boundingBox();
+        for (const time of [0, 30, 63, 215, 304, 420, 600, 690]) {
+          await seek(page, time);
+          const box = await stage(page).locator('.circuit').boundingBox();
+          for (const side of ['x', 'y', 'width', 'height'] as const) {
+            const moved = Math.abs((box?.[side] ?? 0) - (first?.[side] ?? 1e6));
+            expect(moved, `${side} at ${time} s, ${width} × ${height}`).toBeLessThanOrEqual(1);
+          }
         }
       }
     });

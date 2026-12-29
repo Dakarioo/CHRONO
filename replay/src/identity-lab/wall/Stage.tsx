@@ -121,7 +121,7 @@ export function Shape({ model }: { model: number }) {
 
 function Models({ race }: StageProps) {
   return (
-    <ul className="models" aria-label="Modèles">
+    <ul className="models" aria-label="Modèles" data-over-map>
       {modelsOf(race).map(({ id, name }, model) => (
         <li key={id}>
           <Shape model={model} /> {name}
@@ -149,6 +149,8 @@ function Race(props: StageProps) {
   );
 }
 
+const gainOf = (places: number) => (places > 0 ? 'up' : places < 0 ? 'down' : 'same');
+
 function Tower({ race, clock, ui, dispatch }: StageProps) {
   const rows = useRows(race, clock);
   return (
@@ -161,6 +163,7 @@ function Tower({ race, clock, ui, dispatch }: StageProps) {
             <th scope="col">Voiture</th>
             <th scope="col">Pilote</th>
             <th scope="col">Places</th>
+            <th scope="col">Statut</th>
             <th scope="col">Écart au meneur</th>
           </tr>
         </thead>
@@ -184,14 +187,15 @@ function Tower({ race, clock, ui, dispatch }: StageProps) {
               <td className="who" {...cell('driver')}>
                 {row.driver}
               </td>
-              <td className={row.gained > 0 ? 'up' : row.gained < 0 ? 'down' : 'same'}>
+              {/* One column for two facts: the places while the car runs, then how it ended. */}
+              <td className={!row.running ? 'hidden' : gainOf(row.gained)}>
                 {row.gained > 0 ? `▲${row.gained}` : row.gained < 0 ? `▼${-row.gained}` : '='}
-              </td>
-              <td className="gap" {...cell('gap')}>
-                {row.gap}
               </td>
               <td className={row.running ? 'hidden' : 'over'} {...cell('status')}>
                 {row.status}
+              </td>
+              <td className="gap" {...cell('gap')}>
+                {row.gap}
               </td>
             </tr>
           ))}
