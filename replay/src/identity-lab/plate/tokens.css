@@ -1,0 +1,87 @@
+/* Planche technique: tokens. Printed ink on drawing paper, one red kept for what is measured now. */
+
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("../fonts/stix-two-text-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  src: url("../fonts/stix-two-text-latin-wght-italic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sometype Mono";
+  src: url("../fonts/sometype-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.plate {
+  color-scheme: light;
+
+  --surface: #f2f6f5;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e2ebeb;
+  --line: #b5c8ce;
+  --line-strong: #1d4358;
+  --text: #0f2e3d;
+  --text-muted: #45606c;
+  --accent: #b3261e;
+  --on-accent: #ffffff;
+  --select: #cfe3ee;
+  --on-select: #0f2e3d;
+  --attack: #b3261e;
+  --on-attack: #ffffff;
+  --success: #1a6338;
+  --failure: #a3221a;
+  --error: #a3221a;
+  --focus: #b3261e;
+
+  /* Three ways of filling the same shape: solid, open and half solid, as in a legend of sections. */
+  --model-1: #0f2e3d;
+  --model-2: #f2f6f5;
+  --model-3: #7d97a3;
+  --on-model: #0f2e3d;
+  --road: #e2ebeb;
+  --road-edge: #0f2e3d;
+
+  --chart-line: #0f2e3d;
+  --chart-second: #b3261e;
+  --chart-grid: #cddade;
+  --chart-width: 1.25;
+
+  --font-text: "STIX Two Text", Georgia, "Times New Roman", serif;
+  --font-figure: "Sometype Mono", Consolas, monospace;
+  --font-display: var(--font-text);
+  --weight-text: 400;
+  --weight-strong: 600;
+  --weight-figure: 500;
+  --size-note: 13px;
+  --size-text: 15px;
+  --size-data: 13px;
+  --size-title: 15px;
+  --size-hero: 44px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 18px;
+  --space-5: 28px;
+  --border: 0.75px solid var(--line);
+  --border-strong: 1.5px solid var(--line-strong);
+  --radius: 0;
+  --shadow: none;
+  --icon-size: 16px;
+  --icon-stroke: 1.25;
+  --target: 36px;
+
+  /* A line that is being drawn: quick at first, careful at the end. */
+  --motion-fast: 150ms;
+  --motion-enter: 520ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

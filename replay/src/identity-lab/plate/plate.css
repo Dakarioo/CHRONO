@@ -1,0 +1,1126 @@
+/* Planche technique: one sheet, one frame. Rules separate what is measured, never two boxes. */
+
+.plate {
+  height: 100%;
+  background: var(--surface);
+  color: var(--text);
+  font: var(--weight-text) var(--size-text) / 1.3 var(--font-text);
+
+  & h3,
+  & p,
+  & ol,
+  & ul,
+  & dl,
+  & dd,
+  & figure,
+  & fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    list-style: none;
+  }
+  & h3,
+  & caption,
+  & figcaption {
+    font-size: var(--size-title);
+    font-weight: var(--weight-text);
+    text-align: left;
+
+    & > b {
+      font-weight: var(--weight-strong);
+    }
+  }
+  & small {
+    color: var(--text-muted);
+    font-size: var(--size-note);
+  }
+  & dt {
+    color: var(--text-muted);
+    font-size: var(--size-note);
+    font-style: italic;
+  }
+  & b {
+    font-weight: var(--weight-strong);
+  }
+  & time,
+  & code,
+  & .figure,
+  & .lap {
+    font-family: var(--font-figure);
+    font-size: var(--size-data);
+    font-weight: var(--weight-figure);
+  }
+  & button,
+  & select {
+    min-height: var(--target);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--surface-raised);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+  & button:hover,
+  & select:hover {
+    background: var(--surface-sunken);
+  }
+  & button:disabled {
+    border-color: var(--line);
+    color: var(--text-muted);
+    cursor: default;
+  }
+  & button[aria-pressed="true"] {
+    background: var(--select);
+    box-shadow: inset 0 -3px 0 var(--line-strong);
+  }
+  & :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  & .icon {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke);
+    vertical-align: -3px;
+  }
+  & .model {
+    width: 13px;
+    height: 13px;
+    fill: var(--text);
+    stroke: var(--text);
+    stroke-width: 1.2;
+
+    & .fill-1,
+    & .fill-2 {
+      fill: none;
+    }
+  }
+  & .view,
+  & .picker button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    white-space: nowrap;
+  }
+
+  /* The sheet: its edge, then its frame */
+
+  & .sheet {
+    height: 100%;
+    min-height: 800px;
+    padding: 12px;
+  }
+  & .frame {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100%;
+    border: var(--border-strong);
+  }
+  & footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: 6px var(--space-3);
+    border-top: var(--border-strong);
+    background: var(--surface);
+  }
+
+  /* Playback: a dimension line, from the start to the end of the race */
+
+  & .transport {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+
+    & button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      padding: 0;
+    }
+    & .play {
+      width: 60px;
+      background: var(--line-strong);
+      color: var(--surface);
+
+      & path {
+        fill: currentColor;
+      }
+    }
+    & select,
+    & .total {
+      font-family: var(--font-figure);
+      font-size: var(--size-data);
+    }
+  }
+  & .scrub {
+    position: relative;
+    flex: 1;
+    height: var(--target);
+    margin: 0 var(--space-4);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 23px 0 auto;
+      height: 1px;
+      background: var(--line-strong);
+    }
+    & .laps {
+      position: absolute;
+      inset: 6px 0 auto;
+      width: 100%;
+      height: 26px;
+      overflow: visible;
+      fill: var(--text);
+      font: 11px var(--font-figure);
+      text-anchor: middle;
+    }
+    & input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: none;
+      appearance: none;
+      cursor: ew-resize;
+    }
+    & input::-webkit-slider-thumb {
+      width: 16px;
+      height: 16px;
+      margin-top: 12px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      background: radial-gradient(var(--accent) 2.5px, var(--surface) 3px);
+      appearance: none;
+    }
+    & input::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      background: radial-gradient(var(--accent) 2.5px, var(--surface) 3px);
+    }
+  }
+
+  /* Title block */
+
+  & .block {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-top: var(--border-strong);
+
+    & .brand,
+    & .turn,
+    & .instant {
+      padding: 5px var(--space-3);
+    }
+    & .brand {
+      font-size: 20px;
+      font-weight: var(--weight-strong);
+
+      & small {
+        margin-left: var(--space-2);
+        color: var(--accent);
+        font-size: 15px;
+        font-style: italic;
+        font-weight: var(--weight-text);
+      }
+    }
+    & .turn {
+      border-left: var(--border-strong);
+
+      & .lap {
+        font-size: 18px;
+      }
+    }
+    & .instant {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 1px solid var(--line-strong);
+
+      & .clock {
+        font-size: var(--size-hero);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+      }
+    }
+    & dl {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1.15fr 1.2fr 0.6fr;
+
+      & div {
+        padding: 3px var(--space-3) 5px;
+      }
+      & div + div {
+        border-left: 1px solid var(--line-strong);
+      }
+      & dt {
+        font-size: 12px;
+      }
+      & dd {
+        white-space: nowrap;
+      }
+    }
+  }
+
+  /* Tables: three rules, no grid */
+
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 2px solid var(--line-strong);
+    border-bottom: 2px solid var(--line-strong);
+
+    & thead th {
+      padding: 3px 6px;
+      border-bottom: 1px solid var(--line-strong);
+      font-size: var(--size-note);
+      font-style: italic;
+      font-weight: var(--weight-text);
+      white-space: nowrap;
+    }
+    & td {
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+    & .figure,
+    & .num {
+      text-align: right;
+    }
+    & .who {
+      text-align: left;
+    }
+    & tbody tr {
+      position: relative;
+    }
+    & tbody tr:hover {
+      background: var(--surface-sunken);
+    }
+    & .num button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      width: 100%;
+      min-height: 22px;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      font: 600 14px var(--font-figure);
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+    }
+    & tbody .on,
+    & tbody .on:hover {
+      background: var(--select);
+      box-shadow: inset 4px 0 0 var(--line-strong);
+    }
+  }
+  & .order {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+
+    & table {
+      flex: 1;
+    }
+    & th {
+      text-align: right;
+
+      &:nth-child(3) {
+        text-align: left;
+      }
+    }
+    & td:nth-child(3) {
+      width: 44%;
+      padding-left: var(--space-3);
+    }
+    & tbody tr:nth-child(5n) td {
+      border-bottom: var(--border);
+    }
+  }
+  & .key {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--size-note);
+    font-style: italic;
+  }
+
+  /* Drawings */
+
+  & .drawing {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    & figcaption {
+      order: -1;
+      padding: var(--space-2) var(--space-3) 2px;
+    }
+    & .view {
+      position: absolute;
+      right: var(--space-3);
+      bottom: var(--space-3);
+      padding: 0 var(--space-3);
+    }
+  }
+  & .circuit {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  & .circuit canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Selected car */
+
+  & .car {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+
+    & .columns {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 178px minmax(0, 1fr);
+      gap: var(--space-3);
+      min-height: 0;
+    }
+    & dl div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-2);
+      border-bottom: var(--border);
+      line-height: 1.35;
+    }
+    & dd {
+      font: var(--weight-figure) var(--size-data) var(--font-figure);
+      white-space: nowrap;
+    }
+    & .main dd {
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.1;
+    }
+    & dd small {
+      font-family: var(--font-text);
+    }
+    & .words {
+      font-family: var(--font-text);
+      font-size: 14px;
+      font-weight: var(--weight-strong);
+    }
+    & .trace {
+      width: 100%;
+      height: 100%;
+      min-height: 100px;
+    }
+  }
+
+  /* Notes */
+
+  & .notes {
+    padding: var(--space-2) var(--space-3);
+
+    & button {
+      display: grid;
+      grid-template-columns: 22px 60px 1fr;
+      align-items: baseline;
+      width: 100%;
+      min-height: 24px;
+      padding: 1px 0;
+      border: 0;
+      background: none;
+      font-size: 14px;
+      line-height: 1.2;
+      text-align: left;
+
+      &:hover {
+        background: var(--surface-sunken);
+      }
+      &[aria-pressed="true"] {
+        background: var(--select);
+        box-shadow: none;
+      }
+    }
+    & .letter {
+      width: 16px;
+      border: 1px solid var(--line-strong);
+      font-size: 13px;
+      font-weight: var(--weight-strong);
+      line-height: 14px;
+      text-align: center;
+    }
+    & .race li:first-child .letter {
+      background: var(--accent);
+    }
+  }
+  & .race .notes li:first-child {
+    & .letter {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    & span {
+      background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% 1px no-repeat;
+      animation: plate-rule var(--motion-enter) var(--motion-ease);
+    }
+  }
+
+  /* Attempt */
+
+  & .plot {
+    position: relative;
+    width: 100%;
+    height: 100%;
+
+    & svg {
+      display: block;
+      overflow: visible;
+    }
+    & text {
+      fill: var(--text-muted);
+      font: 12px var(--font-figure);
+      text-anchor: middle;
+
+      &.end {
+        text-anchor: end;
+      }
+      &.name {
+        font: italic 13px var(--font-text);
+        text-anchor: end;
+      }
+    }
+    & .grid {
+      stroke: var(--chart-grid);
+      stroke-width: 0.75;
+    }
+    & .axes {
+      fill: none;
+      stroke: var(--line-strong);
+    }
+    & .zero,
+    & .moment {
+      stroke: var(--line-strong);
+    }
+    & .moment {
+      stroke-dasharray: 5 3;
+    }
+    & .line {
+      fill: none;
+      stroke: var(--chart-line);
+      stroke-width: 1.5;
+    }
+    & .now {
+      stroke: var(--accent);
+    }
+    & .point {
+      fill: var(--accent);
+    }
+  }
+  & .flat {
+    & .road {
+      fill: var(--road);
+    }
+    & .edge {
+      fill: none;
+      stroke: var(--road-edge);
+      stroke-width: 1.5;
+    }
+    & .axis {
+      stroke: var(--line-strong);
+      stroke-width: 0.75;
+      stroke-dasharray: 18 5 4 5;
+    }
+    & .tick {
+      stroke: var(--line-strong);
+      stroke-width: 0.75;
+    }
+    & .target.line {
+      stroke-dasharray: 7 3;
+    }
+    & .attacker.line {
+      stroke: var(--attack);
+      stroke-width: 2;
+      stroke-dasharray: 1;
+      animation: plate-draw var(--motion-enter) var(--motion-ease);
+    }
+    & .ghost {
+      fill: none;
+      stroke: var(--text);
+      stroke-width: 0.75;
+
+      &.attacker {
+        stroke: var(--attack);
+      }
+    }
+    & .now-car {
+      fill: var(--surface-raised);
+      stroke: var(--text);
+      stroke-width: 2;
+
+      &.attacker {
+        fill: var(--attack);
+        stroke: var(--attack);
+      }
+    }
+    & .step {
+      & path {
+        stroke: var(--line-strong);
+        stroke-width: 0.75;
+      }
+      & text {
+        font: italic 14px var(--font-text);
+        fill: var(--text);
+        text-anchor: start;
+      }
+    }
+    & .dimension {
+      & .stem,
+      & .witness {
+        stroke: var(--line-strong);
+        stroke-width: 0.75;
+      }
+      & .head {
+        fill: var(--line-strong);
+      }
+      & text {
+        fill: var(--text);
+      }
+      & [data-side="start"] {
+        text-anchor: start;
+      }
+      &.live {
+        & .stem,
+        & .witness {
+          stroke: var(--accent);
+        }
+        & .head,
+        & text {
+          fill: var(--accent);
+        }
+        & text {
+          font-size: 24px;
+          font-weight: 600;
+        }
+      }
+    }
+    & .scale-note {
+      position: absolute;
+      right: 10px;
+      top: -4px;
+      color: var(--text-muted);
+      font-size: var(--size-note);
+      font-style: italic;
+    }
+  }
+  & .developed,
+  & .curve {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+
+    & .plot {
+      flex: 1;
+      min-height: 0;
+    }
+  }
+  & .account {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+  & .picker {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+
+    & select {
+      grid-column: span 4;
+      min-width: 0;
+    }
+    & button {
+      padding: 0;
+    }
+    & button ~ button:nth-of-type(n + 3) {
+      grid-column: span 2;
+    }
+    & .again {
+      background: var(--line-strong);
+      color: var(--surface);
+    }
+  }
+  & .phase {
+    padding: 3px var(--space-2);
+    border: 1px solid var(--line-strong);
+    font-size: 17px;
+    font-style: italic;
+    font-weight: var(--weight-strong);
+
+    &.during,
+    &.level {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: inset 5px 0 0 var(--accent);
+    }
+  }
+  & .compared {
+    & caption {
+      padding-bottom: 4px;
+    }
+    & thead th {
+      font-style: normal;
+      font-size: 17px;
+      text-align: left;
+      white-space: normal;
+      vertical-align: top;
+
+      & b {
+        font: 700 22px var(--font-figure);
+      }
+      & small {
+        display: block;
+        font-weight: var(--weight-text);
+        line-height: 1.15;
+      }
+    }
+    & .attacker b {
+      color: var(--attack);
+    }
+    & tbody th {
+      padding: 2px 6px 2px 0;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-style: italic;
+      font-weight: var(--weight-text);
+      text-align: left;
+    }
+    & tbody td {
+      font: var(--weight-figure) 14px var(--font-figure);
+    }
+    & tbody .words {
+      font: var(--weight-text) 15px var(--font-text);
+    }
+  }
+  & .lines div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    border-bottom: var(--border);
+    line-height: 1.45;
+
+    & dd {
+      font: var(--weight-figure) 14px / 1.45 var(--font-figure);
+      text-align: right;
+    }
+    &.words dd {
+      font: var(--weight-strong) 15px / 1.35 var(--font-text);
+    }
+    &.good dd {
+      color: var(--success);
+    }
+    &.bad dd {
+      color: var(--failure);
+    }
+  }
+
+  /* Results: the figure ends where the table begins */
+
+  & .final {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+  }
+  & .captions {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  & .joined {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    margin-top: var(--space-2);
+    overflow-x: auto;
+
+    & .places {
+      height: calc(100% - 29px);
+      margin-top: 27px;
+    }
+    & table {
+      height: 100%;
+    }
+    & thead tr {
+      height: 26px;
+    }
+    & th {
+      text-align: right;
+
+      &:nth-child(3),
+      &:last-child {
+        text-align: left;
+      }
+    }
+    & tbody .on {
+      box-shadow: none;
+    }
+    & tbody tr:nth-child(5n) td {
+      border-bottom: var(--border);
+    }
+  }
+  & .places {
+    & .last {
+      display: none;
+      text-anchor: start;
+    }
+    & .course {
+      fill: none;
+      stroke: var(--text);
+      stroke-width: 1;
+      opacity: 0.55;
+    }
+    & .model-0 {
+      stroke-dasharray: 2 2.5;
+    }
+    & .model-2 {
+      stroke-dasharray: 9 3;
+    }
+    & .on {
+      stroke: var(--accent);
+      stroke-width: 3;
+      stroke-dasharray: none;
+      opacity: 1;
+    }
+  }
+  & .abstract {
+    padding: var(--space-3);
+    border-bottom: var(--border-strong);
+
+    & h3 {
+      font-style: italic;
+    }
+    & p {
+      font-size: 24px;
+      line-height: 1.2;
+    }
+    & b {
+      color: var(--accent);
+    }
+  }
+  & .counts {
+    padding: var(--space-3);
+
+    & dl {
+      margin-top: 4px;
+      border-top: 2px solid var(--line-strong);
+      border-bottom: 2px solid var(--line-strong);
+    }
+    & div {
+      display: grid;
+      grid-template-columns: 116px 1fr;
+      padding: 2px 0;
+    }
+    & div + div {
+      border-top: var(--border);
+    }
+    & dt {
+      font-size: 14px;
+    }
+    & dd b {
+      display: inline-block;
+      min-width: 3.2em;
+      font: 600 16px var(--font-figure);
+    }
+  }
+
+  /* Places */
+
+  & .race,
+  & .pass,
+  & .results {
+    display: grid;
+    min-height: 0;
+  }
+}
+
+@keyframes plate-rule {
+  from {
+    background-size: 0 1px;
+  }
+}
+@keyframes plate-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@container stage (min-width: 1080px) {
+  .plate {
+    & .race {
+      grid-template: "drawing drawing order" minmax(0, 1fr) "car notes order" 88px "car notes block" auto / minmax(
+          0,
+          0.86fr
+        ) minmax(0, 1fr) 392px;
+    }
+    & .race .order,
+    & .block,
+    & .pass .account,
+    & .results .abstract,
+    & .results .counts,
+    & .results .notes {
+      border-left: var(--border-strong);
+    }
+    & .race .drawing {
+      grid-area: drawing;
+    }
+    & .order {
+      grid-area: order;
+    }
+    & .block {
+      grid-area: block;
+    }
+    & .car {
+      grid-area: car;
+      border-top: 1px solid var(--line-strong);
+    }
+    & .race .notes {
+      grid-area: notes;
+      border-top: 1px solid var(--line-strong);
+      border-left: 1px solid var(--line-strong);
+    }
+    & .pass {
+      grid-template: "developed developed account" minmax(0, 0.92fr) "drawing curve account" minmax(
+          0,
+          0.7fr
+        ) "drawing curve block" auto / minmax(0, 1fr) minmax(0, 1fr) 392px;
+    }
+    & .developed {
+      grid-area: developed;
+    }
+    & .pass .drawing {
+      grid-area: drawing;
+      border-top: 1px solid var(--line-strong);
+    }
+    & .curve {
+      grid-area: curve;
+      border-top: 1px solid var(--line-strong);
+      border-left: 1px solid var(--line-strong);
+    }
+    & .account {
+      grid-area: account;
+      overflow: auto;
+    }
+    & .results {
+      grid-template: "final abstract" auto "final counts" auto "final notes" minmax(0, 1fr) "final block" auto / minmax(
+          0,
+          1fr
+        ) 392px;
+    }
+    & .final {
+      grid-area: final;
+    }
+    & .abstract {
+      grid-area: abstract;
+    }
+    & .counts {
+      grid-area: counts;
+    }
+    & .results .notes {
+      grid-area: notes;
+      overflow: auto;
+    }
+  }
+}
+
+@container stage (max-width: 1079px) {
+  .plate {
+    & .sheet {
+      height: auto;
+      min-height: 100cqh;
+      padding: var(--space-2);
+    }
+    & .frame {
+      height: auto;
+    }
+    & .race,
+    & .pass,
+    & .results {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+
+      & > * {
+        grid-column: 1 / -1;
+        border-bottom: 1px solid var(--line-strong);
+      }
+    }
+    & .block {
+      order: -1;
+      border-top: 0;
+    }
+    & .race .drawing {
+      height: 500px;
+    }
+    & .order tbody tr {
+      height: 25px;
+    }
+    & .car .trace {
+      height: 170px;
+    }
+    & .developed {
+      height: 380px;
+    }
+    & .pass .block {
+      order: -2;
+    }
+    & .account {
+      order: -1;
+    }
+    & .pass .drawing,
+    & .pass .curve {
+      grid-column: span 1;
+      height: 320px;
+    }
+    & .pass .curve {
+      border-left: 1px solid var(--line-strong);
+    }
+    & .abstract {
+      order: -1;
+    }
+    & .final table {
+      height: 640px;
+    }
+    & .captions,
+    & .joined {
+      grid-template-columns: minmax(0, 0.46fr) minmax(0, 1fr);
+    }
+  }
+}
+
+@container stage (max-width: 679px) {
+  .plate {
+    /* On the child: a container query does not reach the container itself. */
+    & > * {
+      --target: 44px;
+      --size-hero: 40px;
+    }
+    /* Under the drawing: on it, the button would hide some cars. */
+    & .drawing .view {
+      position: static;
+      align-self: flex-end;
+      margin: 0 var(--space-3) var(--space-3);
+    }
+
+    & .sheet {
+      padding: 4px;
+    }
+    & .race .drawing {
+      height: 350px;
+
+      & figcaption {
+        font-size: 13px;
+      }
+    }
+    & .race > *,
+    & .pass > *,
+    & .pass .drawing,
+    & .pass .curve,
+    & .results > * {
+      grid-column: 1 / -1;
+      border-left: 0;
+    }
+    & .words dd {
+      max-width: 68%;
+    }
+    & .block dl {
+      grid-template-columns: 1fr 1fr;
+
+      & div:first-child {
+        grid-column: 1 / -1;
+        border-bottom: 1px solid var(--line-strong);
+      }
+      & div:nth-child(2) {
+        border-left: 0;
+      }
+    }
+    & .order tbody tr {
+      height: 44px;
+    }
+    & .car .columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .car .trace {
+      height: 150px;
+    }
+    & .developed {
+      height: 360px;
+    }
+    & .notes button {
+      min-height: 44px;
+      align-items: center;
+    }
+    & .captions h3:last-child {
+      display: none;
+    }
+    & .captions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .joined {
+      display: block;
+
+      & .places {
+        position: sticky;
+        left: 0;
+        width: calc(100% - 26px);
+        height: 380px;
+        margin: 22px 0 var(--space-4);
+      }
+      & .last {
+        display: block;
+      }
+      & table {
+        height: auto;
+      }
+      & tbody tr {
+        height: 44px;
+      }
+    }
+    & .transport {
+      flex-wrap: wrap;
+    }
+    & .scrub {
+      flex: 1 0 100%;
+      order: -1;
+      margin: 0;
+    }
+    & .transport .total {
+      margin-left: auto;
+    }
+  }
+}
